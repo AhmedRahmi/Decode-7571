@@ -41,7 +41,7 @@ CycleSample extends BreadAutonomous {
 
 
         Action driveToDepositLocation = new ParallelAction(
-                drive.actionBuilder(drive.pose)
+                drive.actionBuilder(drive.localizer.getPose())
                         .setTangent(Math.toRadians(135))
                         .splineToSplineHeading(new Pose2d(BreadConstants.TILE_LEN * -2.4, BreadConstants.TILE_LEN * -2.4 - 3, Math.toRadians(45)), Math.PI)
                         .build(),

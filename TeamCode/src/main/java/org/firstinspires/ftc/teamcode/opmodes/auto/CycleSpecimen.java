@@ -34,7 +34,7 @@ public class CycleSpecimen extends BreadAutonomous {
         drive = this.bread.drive.drive;
 
 
-        Action driveToDepo = drive.actionBuilder(drive.pose)
+        Action driveToDepo = drive.actionBuilder(drive.localizer.getPose())
                 .lineToY(BreadConstants.TILE_LEN * -1.5)
                 .build();
 

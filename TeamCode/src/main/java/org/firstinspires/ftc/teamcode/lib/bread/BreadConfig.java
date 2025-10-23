@@ -11,6 +11,14 @@ public class BreadConfig {
         // drive related hardware not included //
 
         // slides system motors
+
+        // REAL STUFF
+        public DcMotorEx conveyor;
+        public DcMotorEx shooter;
+
+
+
+        // OLD!
         public DcMotorEx angleAdjuster;
         public DcMotorEx slides;
 
