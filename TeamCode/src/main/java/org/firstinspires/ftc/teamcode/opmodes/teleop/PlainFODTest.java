@@ -50,7 +50,7 @@ public class PlainFODTest extends LinearOpMode {
                 gyroOffset = imu.getAngleRadians();
             }
 
-            // get more input space out of controller; objectively better
+            // multiply after clipping, that gets more input space out of the thing
 
             double forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
             double strafe  = Range.clip( gamepad1.left_stick_x, -1, 1);
