@@ -17,9 +17,14 @@ public class BreadBot {
     public final BreadDrive drive;
     public Imu imu;
 
-    public BreadHand hand;
-    public BreadSlides slidesSystem;
-    public BreadArm arm;
+
+
+    public BreadIntake intake;
+    public BreadTransfer transfer;
+
+//    public BreadHand hand;
+//    public BreadSlides slidesSystem;
+//    public BreadArm arm;
 
 
 
@@ -34,18 +39,20 @@ public class BreadBot {
         // load imu
         imu = new Imu(hardwareMap.get(BNO055IMU.class, "imu"));
 
-        // load positionable motors, if applicable
 
-        // load positionable servos, if applicable
 
-        // load slides system (extension of PositionableMotor)
-        slidesSystem = new BreadSlides(hardware.slides, BreadConstants.SLI_GEAR_RATIO, BreadConstants.SLI_TPR);
 
-        // load arm system (extension of PositionableMotor)
-        arm = new BreadArm(hardware.angleAdjuster, BreadConstants.ANG_GEAR_RATIO, BreadConstants.ANG_TPR);
 
-        // load hand
-        hand = new BreadHand(hardware.wristServo, hardware.twistServo, hardware.clawServo);
+        intake = new BreadIntake(hardware.intake, BreadConstants.INTAKE_GEAR_RATIO, BreadConstants.INTAKE_TPR);
+        transfer = new BreadTransfer(hardware.conveyor, BreadConstants.CONVEYOR_GEAR_RATIO, BreadConstants.CONVEYOR_TPR, hardware.trigger);
+
+//        slidesSystem = new BreadSlides(hardware.slides, BreadConstants.SLI_GEAR_RATIO, BreadConstants.SLI_TPR);
+//
+//        // load arm system (extension of PositionableMotor)
+//        arm = new BreadArm(hardware.angleAdjuster, BreadConstants.ANG_GEAR_RATIO, BreadConstants.ANG_TPR);
+//
+//        // load hand
+//        hand = new BreadHand(hardware.wristServo, hardware.twistServo, hardware.clawServo);
 
 
     }

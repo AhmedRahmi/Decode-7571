@@ -254,7 +254,7 @@ public class PositionableMotor {
     public void setRawPosition (int position){
         this.motor.setTargetPosition(position);
         this.motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        this.motor.setVelocity(BreadConstants.ANG_MAX_VEL_ROT*BreadConstants.ANG_TPR);
+//        this.motor.setVelocity(BreadConstants.ANG_MAX_VEL_ROT*BreadConstants.ANG_TPR);
     }
     /**
      * @brief Get driven velocity in terms of rotations / second

@@ -16,19 +16,14 @@ public class BreadConfig {
         public DcMotorEx conveyor;
         public DcMotorEx shooter;
 
+        public DcMotorEx intake;
 
 
-        // OLD!
-        public DcMotorEx angleAdjuster;
-        public DcMotorEx slides;
+        public Servo trigger;
 
-        // degree of freedom servos (3)
-        public Servo wristServo;
-        public Servo twistServo;
-        public Servo clawServo;
 
         public boolean complete(){   //make sure all hardware is configured (!null)
-            return (this.angleAdjuster != null && this.slides != null && this.wristServo != null && this.twistServo != null && this.clawServo != null);
+            return (this.conveyor != null && this.intake != null && this.trigger != null && this.shooter != null);
         }
     }
 
@@ -43,20 +38,19 @@ public class BreadConfig {
     public static BreadConfig.Hardware loadHardware(HardwareMap hardwareMap){
         BreadConfig.Hardware hardware = new BreadConfig.Hardware();
 
-        hardware.angleAdjuster = hardwareMap.get(DcMotorEx.class, "angleAdjuster");
-        hardware.angleAdjuster.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        hardware.conveyor = hardwareMap.get(DcMotorEx.class, "transfer");
+        hardware.conveyor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        hardware.slides = hardwareMap.get(DcMotorEx.class, "slides");
+        hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
+        hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        hardware.slides.setDirection(DcMotorSimple.Direction.REVERSE);
-        hardware.slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
+        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        hardware.wristServo = hardwareMap.get(Servo.class, "wrist");
-        hardware.twistServo = hardwareMap.get(Servo.class, "spin");
-        hardware.clawServo = hardwareMap.get(Servo.class, "claw");
 
-        hardware.clawServo.setDirection(Servo.Direction.REVERSE);
-        hardware.wristServo.setDirection(Servo.Direction.REVERSE);
+
+        hardware.trigger = hardwareMap.get(Servo.class, "trigger");
+
 
         return hardware;
     }

@@ -17,7 +17,6 @@ public class IHateInspection extends BreadTeleOp {
 
         setup();
 
-        this.bread.arm.raiseForInspection();
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
