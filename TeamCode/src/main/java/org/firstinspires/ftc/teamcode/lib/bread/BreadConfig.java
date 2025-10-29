@@ -23,7 +23,7 @@ public class BreadConfig {
 
 
         public boolean complete(){   //make sure all hardware is configured (!null)
-            return (this.conveyor != null && this.intake != null && this.trigger != null && this.shooter != null);
+            return (this.conveyor != null && this.intake != null /* && this.trigger != null */ && this.shooter != null);
         }
     }
 
@@ -38,18 +38,21 @@ public class BreadConfig {
     public static BreadConfig.Hardware loadHardware(HardwareMap hardwareMap){
         BreadConfig.Hardware hardware = new BreadConfig.Hardware();
 
-        hardware.conveyor = hardwareMap.get(DcMotorEx.class, "transfer");
+        hardware.conveyor = hardwareMap.get(DcMotorEx.class, "conveyor");
         hardware.conveyor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        hardware.conveyor.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
         hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
         hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
-        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
-
-        hardware.trigger = hardwareMap.get(Servo.class, "trigger");
+//        hardware.trigger = hardwareMap.get(Servo.class, "trigger");
 
 
         return hardware;

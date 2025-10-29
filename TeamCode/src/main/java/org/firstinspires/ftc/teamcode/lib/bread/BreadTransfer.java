@@ -13,7 +13,7 @@ public class BreadTransfer {
     public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo trigger) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
 
-        this.trigger = trigger;
+//        this.trigger = trigger;
     }
 
 
@@ -31,16 +31,16 @@ public class BreadTransfer {
 
     public void passToShooter () {
         spinUp();
-        openTrigger();
+//        openTrigger();
     }
 
 
-    public void openTrigger () {
-        trigger.setPosition(BreadConstants.TRIGGER_OPEN);
-    }
+//    public void openTrigger () {
+//        trigger.setPosition(BreadConstants.TRIGGER_OPEN);
+//    }
 
-    public void closeTrigger () {
-        trigger.setPosition(BreadConstants.TRIGGER_CLOSE);
-    }
+//    public void closeTrigger () {
+//        trigger.setPosition(BreadConstants.TRIGGER_CLOSE);
+//    }
 
 }
