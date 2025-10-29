@@ -116,7 +116,7 @@ public class AprilTagAutonomousDetectionExample extends LinearOpMode
                 }
                 else
                 {
-                    telemetry.addLine("Don't see tag of interest :(");
+                    telemetry.addLine("Don't see tag of interest >.<");
 
                     if(tagOfInterest == null)
                     {
