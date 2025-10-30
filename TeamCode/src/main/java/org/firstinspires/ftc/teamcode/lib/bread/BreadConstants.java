@@ -36,6 +36,7 @@ public class BreadConstants {
     // shooter
     public static double SHOOTER_GEAR_RATIO = 1;
     public static double SHOOTER_TPR = 28;
+    public static double SHOOTER_VELOCITY = 100; /*TODO get value for this */
 
 
     // trigger related //
