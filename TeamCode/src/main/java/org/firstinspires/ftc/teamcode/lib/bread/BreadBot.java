@@ -21,11 +21,8 @@ public class BreadBot {
 
     public BreadIntake intake;
     public BreadTransfer transfer;
-
-//    public BreadHand hand;
-//    public BreadSlides slidesSystem;
-//    public BreadArm arm;
-
+    public BreadShooter shooter;
+    public BreadVision vision;
 
 
     public BreadBot(HardwareMap hardwareMap){
@@ -42,17 +39,9 @@ public class BreadBot {
 
 
 
-
+//        shooter = new BreadShooter();
         intake = new BreadIntake(hardware.intake, BreadConstants.INTAKE_GEAR_RATIO, BreadConstants.INTAKE_TPR);
         transfer = new BreadTransfer(hardware.conveyor, BreadConstants.CONVEYOR_GEAR_RATIO, BreadConstants.CONVEYOR_TPR, hardware.trigger);
-
-//        slidesSystem = new BreadSlides(hardware.slides, BreadConstants.SLI_GEAR_RATIO, BreadConstants.SLI_TPR);
-//
-//        // load arm system (extension of PositionableMotor)
-//        arm = new BreadArm(hardware.angleAdjuster, BreadConstants.ANG_GEAR_RATIO, BreadConstants.ANG_TPR);
-//
-//        // load hand
-//        hand = new BreadHand(hardware.wristServo, hardware.twistServo, hardware.clawServo);
 
 
     }

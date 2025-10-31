@@ -14,20 +14,16 @@ public abstract class BreadTeleOp extends BreadOpMode {
     public double gyroOffset = 0.0;
 
     public enum ControlMode {
-        INTAKE
+        INTAKE,
+        SHOOT
     }
 
-    public enum DepoMode {
-        SAMPLE,
-        SPECIMEN
-    }
+
 
     private ControlMode currentControlMode = ControlMode.INTAKE;
-    private DepoMode currentDepoMode = DepoMode.SAMPLE;
 
 
     private int returnStepNumber = 0;
-    private int depositStepNumber = 0;
 
     public void setup() {
 
@@ -123,7 +119,6 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         //telemetry...//
         telemetry.addData("Control Mode: ", this.currentControlMode);
-        telemetry.addData("Depositing Mode: ", this.currentDepoMode);
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);

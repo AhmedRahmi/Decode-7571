@@ -15,11 +15,11 @@ public class BreadShooter {
     public void spinUp () {
         /* TODO: make ts variable with distance */
 
-        flywheel.setRawVelocity(BreadConstants.SPINTAKE_VELOCITY);
+        flywheel.setRawVelocity(BreadConstants.SHOOTER_VELOCITY);
     }
 
     public boolean isAtSpeed () {
-        return Math.abs (flywheel.getRawVelocity() - BreadConstants.SPINTAKE_VELOCITY) < 100.0;
+        return Math.abs (flywheel.getRawVelocity() - BreadConstants.SHOOTER_VELOCITY) < 100.0;
     }
 
 }
