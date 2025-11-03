@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.lib.pipelines;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Rect;
@@ -13,7 +9,7 @@ import org.openftc.easyopencv.OpenCvPipeline;
 
 
 
-public class TSEDetectionPipeline extends OpenCvPipeline {
+public class ArtifactDetectionPipeline extends OpenCvPipeline {
         Mat YCbCr = new Mat();
         Mat crop1Red;
         Mat crop2Red;
@@ -33,7 +29,7 @@ public class TSEDetectionPipeline extends OpenCvPipeline {
         int spikeMark = 0;
 
         Boolean detectingBlue = false;
-        public TSEDetectionPipeline (Boolean detectingBlue) {
+        public ArtifactDetectionPipeline(Boolean detectingBlue) {
             this.detectingBlue = detectingBlue;
         }
 
