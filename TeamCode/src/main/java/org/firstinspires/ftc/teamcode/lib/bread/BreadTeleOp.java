@@ -85,6 +85,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         switch (this.currentControlMode){
 
+
             case INTAKE:
 
                 boolean runIntake = gamepadEx2.a_pressed;
@@ -103,12 +104,44 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
                     if(trigger) {
-                        bread.transfer.passToShooter();
+                        bread.shooter.spinUp();
+                        currentControlMode = ControlMode.SHOOT;
+
+                        // code for initializing SHOOT
+                        bread.vision.lookUp();
                     } else {
                         bread.transfer.stop();
                     }
 
                 }
+
+                break;
+
+            case SHOOT:
+
+                boolean fire = gamepadEx2.x_pressed;
+                boolean exitShooting = gamepadEx2.a_pressed;
+
+                if(fire) {
+                    if(bread.shooter.isAtSpeed()) {
+                        bread.transfer.passToShooter();
+                    }
+                } else {
+
+                    if(exitShooting) {
+                        currentControlMode = ControlMode.INTAKE;
+
+                        bread.transfer.spinUp();
+                        bread.intake.spinUp();
+
+                        bread.vision.lookDown();
+
+                    }
+
+                    bread.transfer.stop();
+                }
+
+
 
                 break;
 

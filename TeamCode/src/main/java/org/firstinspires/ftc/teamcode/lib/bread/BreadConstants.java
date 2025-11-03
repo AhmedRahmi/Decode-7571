@@ -44,6 +44,11 @@ public class BreadConstants {
     public static double TRIGGER_OPEN = 0.04;
     public static double TRIGGER_CLOSE = 0;
 
+    // camera related //
+
+    public static double CAMERA_UP = 0;
+    public static double CAMERA_DOWN = 0.5;
+
 
 
 }
