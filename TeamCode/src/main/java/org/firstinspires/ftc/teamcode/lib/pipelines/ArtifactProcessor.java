@@ -3,17 +3,15 @@ package org.firstinspires.ftc.teamcode.lib.pipelines;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.telecom.VideoProfile;
 
 import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
 import org.firstinspires.ftc.vision.VisionProcessor;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Rect;
-import org.opencv.core.Scalar;
 import org.opencv.imgproc.Imgproc;
 
-public class TSEDetectionProcessor implements VisionProcessor {
+public class ArtifactProcessor implements VisionProcessor {
     Mat YCbCr = new Mat();
 
     Mat blueMat = new Mat();
@@ -38,12 +36,12 @@ public class TSEDetectionProcessor implements VisionProcessor {
 
     public boolean isReady;
 
-    public TSEDetectionProcessor(boolean detectingBlue) {
+    public ArtifactProcessor(boolean detectingBlue) {
         this.detectingBlue = detectingBlue;
         isReady = true;
     }
 
-    public TSEDetectionProcessor() {
+    public ArtifactProcessor() {
         this.detectingBlue = false;
     }
 

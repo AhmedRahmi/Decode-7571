@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
+
 public class BreadConfig {
     public static class Hardware {
         // drive related hardware not included //
@@ -19,11 +21,18 @@ public class BreadConfig {
         public DcMotorEx intake;
 
 
-        public Servo trigger;
+        public Servo leftGate;
+        public Servo rightGate;
+
+
+        public CameraName camera;
+        public Servo aim;
+
+
 
 
         public boolean complete(){   //make sure all hardware is configured (!null)
-            return (this.conveyor != null && this.intake != null /* && this.trigger != null */ && this.shooter != null);
+            return (this.conveyor != null && this.intake != null && this.rightGate != null && this.leftGate != null && this.shooter != null);
         }
     }
 
@@ -40,19 +49,29 @@ public class BreadConfig {
 
         hardware.conveyor = hardwareMap.get(DcMotorEx.class, "conveyor");
         hardware.conveyor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
 //        hardware.conveyor.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
         hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
         hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
+        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
 //        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-//        hardware.trigger = hardwareMap.get(Servo.class, "trigger");
+
+        hardware.leftGate = hardwareMap.get(Servo.class, "lgate");
+        hardware.rightGate = hardwareMap.get(Servo.class, "rgate");
+
+
+        hardware.camera = hardwareMap.get(CameraName.class, "webcam");
+
+        hardware.aim = hardwareMap.get(Servo.class, "cam");
+
 
 
         return hardware;

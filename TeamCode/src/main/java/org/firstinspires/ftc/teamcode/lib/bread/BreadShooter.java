@@ -8,7 +8,7 @@ public class BreadShooter {
 
 
     PositionableMotor flywheel;
-    public BreadShooter (DcMotorEx flywheel, float gearRatio, float ticksRatio) {
+    public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio) {
         this.flywheel = new PositionableMotor(flywheel, gearRatio, ticksRatio);
     }
 

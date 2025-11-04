@@ -7,13 +7,16 @@ import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 
 public class BreadTransfer {
 
-    Servo trigger;
+    Servo leftGate;
+    Servo rightGate;
+
     PositionableMotor conveyor;
 
-    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo trigger) {
+    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
 
-//        this.trigger = trigger;
+        this.leftGate = leftGate;
+        this.rightGate = rightGate;
     }
 
 
@@ -31,16 +34,18 @@ public class BreadTransfer {
 
     public void passToShooter () {
         spinUp();
-//        openTrigger();
+        openGate();
     }
 
 
-//    public void openTrigger () {
-//        trigger.setPosition(BreadConstants.TRIGGER_OPEN);
-//    }
+    public void openGate () {
+        leftGate.setPosition(BreadConstants.TRIGGER_OPEN);
+        rightGate.setPosition(BreadConstants.TRIGGER_OPEN);
+    }
 
-//    public void closeTrigger () {
-//        trigger.setPosition(BreadConstants.TRIGGER_CLOSE);
-//    }
+    public void closeGate () {
+        leftGate.setPosition(BreadConstants.TRIGGER_CLOSE);
+        rightGate.setPosition(BreadConstants.TRIGGER_CLOSE);
+    }
 
 }
