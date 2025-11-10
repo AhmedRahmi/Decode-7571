@@ -9,16 +9,16 @@ import org.firstinspires.ftc.vision.VisionProcessor;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Rect;
-import org.opencv.imgproc.Imgproc;
 
 public class ArtifactProcessor implements VisionProcessor {
-    Mat YCbCr = new Mat();
 
-    Mat blueMat = new Mat();
-    Mat redMat = new Mat();
-    Mat blueSubmat = new Mat();
+    Mat rMat = new Mat();
+    Mat gMat = new Mat();
+    Mat bMat = new Mat ();
+
     Mat redSubmat = new Mat();
-
+    Mat greenSubmat = new Mat();
+    Mat blueSubmat = new Mat();
 
 
     Rect rectLeft = new Rect (1, 200, 426, 279); // right
@@ -29,26 +29,10 @@ public class ArtifactProcessor implements VisionProcessor {
     public double scoreMiddle;
     public double scoreRight;
 
-    private int spikeMark = 0;
-
-    public int getSpikeMark() {return spikeMark;}
-    private boolean detectingBlue;
-
     public boolean isReady;
+    public ArtifactProcessor() {}
 
-    public ArtifactProcessor(boolean detectingBlue) {
-        this.detectingBlue = detectingBlue;
-        isReady = true;
-    }
-
-    public ArtifactProcessor() {
-        this.detectingBlue = false;
-    }
-
-    public void setDetectingBlue (boolean detectingBlue) {
-        this.detectingBlue = detectingBlue;
-        isReady = true;
-    }
+   
     @Override
     public void init(int width, int height, CameraCalibration cameraCalibration){}
 
@@ -56,35 +40,24 @@ public class ArtifactProcessor implements VisionProcessor {
     public Object processFrame (Mat frame, long captureTimeNS) {
         if(!isReady) {return null;}
 
-        Imgproc.cvtColor(frame, YCbCr, Imgproc.COLOR_RGB2YCrCb);
 
-        Core.extractChannel(YCbCr,redMat, 2);
-        Core.extractChannel(YCbCr,blueMat, 1);
+        Core.extractChannel(frame,gMat, 2);
+        Core.extractChannel(frame, rMat, 1);
+        Core.extractChannel(frame, bMat, 0);
 
-        scoreLeft   = getTSEValue(blueMat,redMat,rectLeft);
-        scoreMiddle = getTSEValue(blueMat,redMat,rectMiddle);
-        scoreRight  = getTSEValue(blueMat,redMat,rectRight);
-
-        if(scoreLeft > scoreMiddle && scoreLeft > scoreRight) {
-            spikeMark = 1;
-        }
-
-        else if(scoreMiddle > scoreRight && scoreMiddle > scoreLeft) {
-            spikeMark = 2;
-        }
-
-        else if (scoreRight > scoreLeft && scoreRight > scoreMiddle){ spikeMark = 3; }
+        scoreLeft   = getArtifactColor(rMat,gMat,bMat,rectLeft);
+        scoreMiddle = getArtifactColor(rMat,gMat,bMat,rectMiddle);
+        scoreRight  = getArtifactColor(rMat,gMat,bMat,rectRight);
 
         return null;
     }
 
-    private double getTSEValue (Mat blueInput, Mat redInput, Rect area) {
-        blueSubmat = blueInput.submat(area);
+    private double getArtifactColor (Mat redInput, Mat greenInput, Mat blueInput, Rect area) {
         redSubmat = redInput.submat(area);
+        blueSubmat = blueInput.submat(area);
+        greenSubmat = greenInput.submat(area);
 
-        double value =  Core.mean(blueSubmat).val[0] - Core.mean(redSubmat).val[0];
-
-        if(detectingBlue) value *= -1;
+        double value = Core.mean(greenSubmat).val[0] - (Core.mean(redSubmat).val[0] + Core.mean(blueSubmat).val[0]) * 0.5;
 
         return value;
     }
