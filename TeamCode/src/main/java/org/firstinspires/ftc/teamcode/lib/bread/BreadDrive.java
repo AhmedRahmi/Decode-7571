@@ -30,15 +30,30 @@ public class BreadDrive {
     public MecanumDrive drive;
     public BNO055IMU imu;
 
-    public double movement_x = 0;
-    public double movement_y = 0;
-    public double movement_turn = 0;
+    private double currentForwardVel = 0;
+    private double currentLateralVel = 0;
+    private double currentAngularVel = 0;
+
+    private Pose2d currentPose = 0;
+
+
+    private double targetForwardVel = 0;
+    private double targetLateralVel = 0;
+    private double targetAngularVel = 0;
+
+
+    private double lastTargetUpdate = 0;
+
+
+
 
     private ElapsedTime deltaTimer;
+    private MecanumDrive drive1;
 
     public BreadDrive(HardwareMap hardwareMap){
-
         this.drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+
+        lastTargetUpdate = deltaTimer.seconds();
     }
 
     public void initGyro(BNO055IMU IMU){
@@ -54,54 +69,12 @@ public class BreadDrive {
         parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
         imu.initialize(parameters);
     }
-//
-//    /**
-//     * @param startPose
-//     * @return passthrough to rr drive trajectory builder
-//     */
-//    public TrajectoryBuilder trajectoryBuilder(Pose2d startPose){
-//        return this.roadrunnerDrive.trajectoryBuilder(startPose);
-//    }
-//
-//    /**
-//     * @brief follow a trajectory synchronously, blocking until complete
-//     *
-//     * @param trajectory
-//     */
-//      public void followTrajectory(Trajectory trajectory){
-//          this.roadrunnerDrive.followTrajectory(trajectory);
-//      }
-//
-//
-//    public void setPoseEstimate(Pose2d pose){
-//        this.roadrunnerDrive.setPoseEstimate(pose);
-//
-//        this.setPoseOffset(new Vector2d(0, 0));
-//    }
-//
-//    public void setPoseOffset(Vector2d offset){
-//        this.poseOffset = new Vector2d(offset.getX(), offset.getY());
-//    }
-//
-//    public void addToPoseOffset(Vector2d offset){
-//        this.poseOffset = this.poseOffset.plus(offset);
-//    }
-//
-//    public Pose2d getPoseEstimate(){
-//        Pose2d corrected = new Pose2d(this.roadrunnerDrive.getPoseEstimate().vec().plus(this.poseOffset), this.roadrunnerDrive.getPoseEstimate().getHeading());
-//
-//        return corrected;
-//    }
-//
-//    public void driveFieldOriented(double x, double y, double r){
-//        this.desiredMovement = new Pose2d(x, y, r);
-//    }
 
     public MecanumDrive getDrive(){
         return drive;
     }
 
-    public void roadRunnerDriveFieldOriented(double forward, double strafe, double rotate){
+    public void roadRunnerDriveFieldOriented(double forward, double strafe, double rotate) {
         drive.setDrivePowers(
                 new PoseVelocity2d(
                         new Vector2d(
@@ -112,7 +85,6 @@ public class BreadDrive {
                 )
         );
     }
-
     public void noRoadRunnerDriveFieldOriented(double forward, double strafe, double rotate){
          double fl = forward + strafe + rotate;
          double fr = forward - strafe - rotate;
@@ -121,29 +93,57 @@ public class BreadDrive {
          drive.setMotorPowers(fl, bl, br, fr);
     }
 
-    public void updatePoseEstimate () {
-        drive.updatePoseEstimate();
+    public void setPowers(double v, double v1, double v2, double v3){
+        this.drive.setMotorPowers(v, v1, v2, v3);
     }
 
 
 
-//    public void setMotorVelocities(int v){
-//        this.roadrunnerDrive.setMotorVelocities(v);
-//    }
-//
-//    public void setMotorPositions(int v, int v1, int v2, int v3){
-//        this.roadrunnerDrive.setMotorPositions(v, v1, v2, v3);
-//    }
-//
-//    public void setMotorPositions(int v){
-//        this.roadrunnerDrive.setMotorPositions(v);
-//    }
-//
-//    public void setMode(DcMotor.RunMode runMode) {
-//        this.roadrunnerDrive.setMode(runMode);
-//    }
 
-    public void setPowers(double v, double v1, double v2, double v3){
-        this.drive.setMotorPowers(v, v1, v2, v3);
+    public void updateController () {
+        PoseVelocity2d currentVel = drive.updatePoseEstimate();
+
+        currentPose = drive.localizer.getPose();
+
+
+        currentForwardVel = currentVel.linearVel.x;
+        currentLateralVel = currentVel.linearVel.y;
+        currentAngularVel = currentVel.angVel;
+
+
+        double forward = BreadConstants.FORWARD_P * (targetForwardVel - currentForwardVel);
+        double strafe = BreadConstants.LATERAL_P * (targetLateralVel - currentLateralVel);
+        double turn = BreadConstants.ANGULAR_P * (targetAngularVel - currentAngularVel);
+
+
+        drive.setDrivePowers(new PoseVelocity2d(
+                new Vector2d(forward, strafe),
+                turn
+        ));
+
+    }
+
+
+    public void setTargetVelocity (double forward, double strafe, double turn) {
+        // convert stick input to velocity target
+        forward *= BreadConstants.MAX_FORWARD_VEL;
+        strafe *= BreadConstants.MAX_LATERAL_VEL;
+        turn *= BreadConstants.MAX_ANGULAR_VEL;
+
+        // follow max acceleration limits
+        double currentTime = deltaTimer.seconds();
+
+        double dt = (currentTime - lastTargetUpdate);
+
+        double forwardAcceleration = (forward - targetForwardVel) / dt;
+        double lateralAcceleration = (strafe - targetLateralVel) / dt;
+        double angularAcceleration = (turn - targetAngularVel) / dt;
+
+        targetForwardVel += dt * Range.clip(forwardAcceleration, -BreadConstants.MAX_FORWARD_ACC, BreadConstants.MAX_FORWARD_ACC);
+        targetLateralVel += dt * Range.clip(lateralAcceleration, -BreadConstants.MAX_LATERAL_ACC, BreadConstants.MAX_LATERAL_ACC);
+        targetAngularVel += dt * Range.clip(angularAcceleration, -BreadConstants.MAX_ANGULAR_ACC, BreadConstants.MAX_ANGULAR_ACC);
+
+        lastTargetUpdate = currentTime;
+
     }
 }
