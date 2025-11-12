@@ -34,7 +34,7 @@ public class BreadDrive {
     private double currentLateralVel = 0;
     private double currentAngularVel = 0;
 
-    private Pose2d currentPose = 0;
+    private Pose2d currentPose = null;
 
 
     private double targetForwardVel = 0;
