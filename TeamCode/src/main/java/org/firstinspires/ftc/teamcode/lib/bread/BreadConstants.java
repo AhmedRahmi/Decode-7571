@@ -21,6 +21,19 @@ public class BreadConstants {
     public static double BOT_WIDTH = 17.5;
     public static double TILE_LEN = 24;
 
+    // drive / teleop pid related //
+    public static double FORWARD_P = 1;
+    public static double LATERAL_P = 1;
+    public static double ANGULAR_P = 1;
+
+    public static double MAX_FORWARD_VEL = 40; // inches/sec, just a guess
+    public static double MAX_LATERAL_VEL = 40; // note should not be same in final because mecanum is less efficient strafing
+    public static double MAX_ANGULAR_VEL = Math.PI; // we using radians/sec IG
+
+
+    public static double MAX_FORWARD_ACC = 40;
+    public static double MAX_LATERAL_ACC = 40;
+    public static double MAX_ANGULAR_ACC = Math.PI;
 
     // intake related //
 
