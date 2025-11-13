@@ -53,6 +53,9 @@ public class BreadDrive {
     public BreadDrive(HardwareMap hardwareMap){
         this.drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
+
+        deltaTimer = new ElapsedTime();
+
         lastTargetUpdate = deltaTimer.seconds();
     }
 

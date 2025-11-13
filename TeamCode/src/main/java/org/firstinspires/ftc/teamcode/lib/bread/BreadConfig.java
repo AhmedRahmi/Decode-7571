@@ -55,22 +55,23 @@ public class BreadConfig {
 
         hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
         hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
 //        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
         hardware.leftGate = hardwareMap.get(Servo.class, "lgate");
         hardware.rightGate = hardwareMap.get(Servo.class, "rgate");
+        hardware.rightGate.setDirection(Servo.Direction.REVERSE);
 
 
-        hardware.camera = hardwareMap.get(CameraName.class, "webcam");
+//        hardware.camera = hardwareMap.get(CameraName.class, "webcam");
 
-        hardware.aim = hardwareMap.get(Servo.class, "cam");
+//        hardware.aim = hardwareMap.get(Servo.class, "cam");
 
 
 

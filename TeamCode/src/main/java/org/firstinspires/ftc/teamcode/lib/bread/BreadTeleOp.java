@@ -79,19 +79,16 @@ public abstract class BreadTeleOp extends BreadOpMode {
             this.bread.drive.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
         }
 
-        //overall controller states
-
-        // arm details
 
         switch (this.currentControlMode){
 
 
             case INTAKE:
 
-                boolean runIntake = gamepadEx2.a_pressed;
-                boolean tuah = gamepadEx2.b_pressed;
+                boolean runIntake = gamepad2.b;
+                boolean tuah = gamepad2.x;
 
-                boolean trigger = gamepadEx2.x_pressed;
+                boolean trigger = gamepad2.right_trigger > 0.95;
 
                 if(runIntake) {
                     bread.intake.spinUp();
@@ -101,16 +98,15 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     bread.intake.spitOut();
                 } else {
                     bread.intake.stop();
-
+                    bread.shooter.spinUp();
 
                     if(trigger) {
-                        bread.shooter.spinUp();
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.vision.lookUp();
-                    } else {
-                        bread.transfer.stop();
+                        bread.shooter.spinUp();
+
+//                        bread.vision.lookUp();
                     }
 
                 }
@@ -119,26 +115,20 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
             case SHOOT:
 
-                boolean fire = gamepadEx2.x_pressed;
-                boolean exitShooting = gamepadEx2.a_pressed;
+                boolean fire = gamepad2.right_trigger > 0.95;
+                boolean exitShooting = gamepad2.b;
+
 
                 if(fire) {
-                    if(bread.shooter.isAtSpeed()) {
-                        bread.transfer.passToShooter();
-                    }
+                    bread.transfer.spinUp();
                 } else {
 
                     if(exitShooting) {
                         currentControlMode = ControlMode.INTAKE;
 
-                        bread.transfer.spinUp();
-                        bread.intake.spinUp();
-
-                        bread.vision.lookDown();
-
+                        bread.shooter.stop();
+                        bread.transfer.stop();
                     }
-
-                    bread.transfer.stop();
                 }
 
 

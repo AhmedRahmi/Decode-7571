@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
@@ -22,7 +23,7 @@ public class PlainFODTest extends LinearOpMode {
         DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "bl");
         DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "br");
 
-        Imu imu = new Imu(hardwareMap.get(BNO055IMU.class, "imu"));
+        Imu imu = new Imu(hardwareMap.get(IMU.class, "imu"));
 
         frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);

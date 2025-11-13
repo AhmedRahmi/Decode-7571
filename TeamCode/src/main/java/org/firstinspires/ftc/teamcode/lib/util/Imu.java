@@ -4,6 +4,10 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.lin
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.bosch.BNO055IMU;
+import com.qualcomm.hardware.bosch.BNO055IMUNew;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
@@ -14,15 +18,16 @@ import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
  * @brief Basic abstraction for the BNO055 imu
  */
 public class Imu {
-    private BNO055IMU imu;
+    private IMU imu;
 
     private Orientation lastAngles = new Orientation();
     private double currAngle = 0.0;
 
-    public Imu(BNO055IMU imu) {
+    public Imu(IMU imu) {
         this.imu = imu;
-
-        BNO055IMU.Parameters params = new BNO055IMU.Parameters();
+         IMU.Parameters params = new IMU.Parameters(
+                 new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.UP)
+         );
 
         // params here...
 
@@ -36,7 +41,7 @@ public class Imu {
      * @return radians
      */
     public float getAngleRadians(){
-        return this.imu.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.RADIANS).firstAngle;
+        return this.imu.getRobotOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.RADIANS).firstAngle;
     }
 
     /**
@@ -46,18 +51,18 @@ public class Imu {
      */
 
     public double getAngleDegrees() {
-        return this.imu.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES).firstAngle;
+        return this.imu.getRobotOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES).firstAngle;
 
     }
 
     public void resetAngle(){
 
-        lastAngles = imu.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX,AngleUnit.DEGREES);
+        lastAngles = imu.getRobotOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX,AngleUnit.DEGREES);
         currAngle = 0;
     }
 
     public double getAngle(){
-        Orientation orientation = imu.getAngularOrientation(AxesReference.INTRINSIC,AxesOrder.ZYX,AngleUnit.DEGREES);
+        Orientation orientation = imu.getRobotOrientation(AxesReference.INTRINSIC,AxesOrder.ZYX,AngleUnit.DEGREES);
         double deltaAngle = orientation.firstAngle - lastAngles.firstAngle;
 
         if (deltaAngle > 180){

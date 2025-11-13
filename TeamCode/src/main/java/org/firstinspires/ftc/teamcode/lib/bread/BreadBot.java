@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.hardware.bosch.BNO055IMU;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.teamcode.lib.pipelines.ArtifactProcessor;
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
@@ -30,7 +32,7 @@ public class BreadBot {
         drive = new BreadDrive(hardwareMap);
 
         // load imu
-        imu = new Imu(hardwareMap.get(BNO055IMU.class, "imu"));
+        imu = new Imu(hardwareMap.get(IMU.class, "imu"));
 
 
 
@@ -45,7 +47,7 @@ public class BreadBot {
 
 
 
-        vision = new BreadVision(hardware.camera, hardware.aim, tagProcessor, artifactProcessor);
+//        vision = new BreadVision(hardware.camera, hardware.aim, tagProcessor, artifactProcessor);
 
         shooter = new BreadShooter(hardware.shooter, BreadConstants.SHOOTER_GEAR_RATIO,BreadConstants.SHOOTER_TPR);
         intake = new BreadIntake(hardware.intake, BreadConstants.INTAKE_GEAR_RATIO, BreadConstants.INTAKE_TPR);
