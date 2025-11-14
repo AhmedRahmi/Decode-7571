@@ -59,7 +59,7 @@ public class BreadConfig {
 
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
 //        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+//        hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
 //        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 

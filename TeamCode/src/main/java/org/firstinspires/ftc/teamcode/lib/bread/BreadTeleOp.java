@@ -98,14 +98,13 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     bread.intake.spitOut();
                 } else {
                     bread.intake.stop();
-                    bread.shooter.spinUp();
+                    bread.transfer.stop();
 
                     if(trigger) {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
                         bread.shooter.spinUp();
-
 //                        bread.vision.lookUp();
                     }
 
@@ -120,14 +119,18 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
                 if(fire) {
-                    bread.transfer.spinUp();
+                    bread.transfer.passToShooter();
                 } else {
+
+                    bread.transfer.closeGate();
+                    bread.transfer.stop();
 
                     if(exitShooting) {
                         currentControlMode = ControlMode.INTAKE;
 
                         bread.shooter.stop();
-                        bread.transfer.stop();
+                        bread.transfer.spinUp();
+                        bread.intake.spinUp();
                     }
                 }
 
