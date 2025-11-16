@@ -55,7 +55,7 @@ public class BreadConfig {
 
         hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
         hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
 //        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
