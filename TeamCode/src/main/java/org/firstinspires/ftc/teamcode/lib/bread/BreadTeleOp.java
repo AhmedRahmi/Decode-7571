@@ -119,7 +119,13 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
                 if(fire) {
-                    bread.transfer.passToShooter();
+
+                    if(bread.shooter.isAtSpeed()) {
+                        bread.transfer.passToShooter();
+                    } else {
+                        bread.transfer.closeGate();
+                    }
+
                 } else {
 
                     bread.transfer.closeGate();
@@ -131,6 +137,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         bread.shooter.stop();
                         bread.transfer.spinUp();
                         bread.intake.spinUp();
+
                     }
                 }
 
@@ -145,6 +152,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         //telemetry...//
         telemetry.addData("Control Mode: ", this.currentControlMode);
+        telemetry.addData("Flywheel RPM: ", this.bread.shooter.flywheel.getVelocityRotations());
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);
