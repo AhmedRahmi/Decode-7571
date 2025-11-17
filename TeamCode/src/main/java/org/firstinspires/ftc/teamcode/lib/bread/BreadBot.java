@@ -41,6 +41,7 @@ public class BreadBot {
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
                 .setDrawTagOutline(true)
+                .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .build();
 
         ArtifactProcessor artifactProcessor = new ArtifactProcessor();
