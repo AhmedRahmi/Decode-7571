@@ -1,7 +1,14 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
+import androidx.annotation.NonNull;
+
+import com.acmerobotics.roadrunner.ftc.Encoder;
+import com.acmerobotics.roadrunner.ftc.OverflowEncoder;
+import com.acmerobotics.roadrunner.ftc.PositionVelocityPair;
+import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 
@@ -9,9 +16,14 @@ public class BreadShooter {
 
 
     PositionableMotor flywheel;
+    OverflowEncoder flywheelEncoder;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio) {
         this.flywheel = new PositionableMotor(flywheel, gearRatio, ticksRatio);
 
+        this.flywheelEncoder = new OverflowEncoder(new RawEncoder(flywheel));
+
+
+        this.flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         this.flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
@@ -27,9 +39,18 @@ public class BreadShooter {
         flywheel.rotateSpeed(0);
     }
 
+    public double getRPS () {
+//        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
+        return (double) flywheelEncoder.getPositionAndVelocity().velocity;
+
+    }
+
+
     public boolean isAtSpeed () {
         // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
-        return Math.abs (flywheel.getVelocityRotations() - BreadConstants.SHOOTER_VELOCITY) < 5;
+//        return Math.abs (getRPS() - BreadConstants.SHOOTER_VELOCITY) < 5;
+
+        return true;
     }
 
 }
