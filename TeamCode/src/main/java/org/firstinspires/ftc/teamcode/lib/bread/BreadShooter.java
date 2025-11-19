@@ -39,9 +39,9 @@ public class BreadShooter {
         flywheel.rotateSpeed(0);
     }
 
-    public double getRPS () {
+    public int getRPS () {
 //        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
-        return (double) flywheelEncoder.getPositionAndVelocity().velocity;
+        return flywheelEncoder.getPositionAndVelocity().velocity;
 
     }
 
