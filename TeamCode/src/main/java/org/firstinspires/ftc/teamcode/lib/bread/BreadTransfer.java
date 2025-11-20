@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 
@@ -10,7 +11,11 @@ public class BreadTransfer {
     Servo leftGate;
     Servo rightGate;
 
+
+    double gateOpenTime = -1;
+
     PositionableMotor conveyor;
+
 
     public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
@@ -32,9 +37,17 @@ public class BreadTransfer {
         conveyor.setPower(-1);
     }
 
-    public void passToShooter () {
-        spinUp();
+    public void passToShooter (double time) {
+        stop();
         openGate();
+
+        if(this.gateOpenTime == -1) {
+            this.gateOpenTime = time;
+        } else if (time - this.gateOpenTime > 1_000) {
+            spinUp();
+        } else if (time - this.gateOpenTime > 1_500) {
+            this.gateOpenTime = -1;
+        }
     }
 
 

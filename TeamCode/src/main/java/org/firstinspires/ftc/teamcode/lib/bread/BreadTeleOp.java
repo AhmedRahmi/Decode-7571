@@ -19,6 +19,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
     }
 
 
+    public ElapsedTime deltaTimer;
+
+
 
     private ControlMode currentControlMode = ControlMode.INTAKE;
 
@@ -28,6 +31,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
     public void setup() {
 
         initialize(hardwareMap);
+
+        deltaTimer = new ElapsedTime();
 
     }
 
@@ -121,7 +126,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 if(fire) {
 
                     if(bread.shooter.isAtSpeed()) {
-                        bread.transfer.passToShooter();
+                        bread.transfer.passToShooter(deltaTimer.milliseconds());
+
                     } else {
                         bread.transfer.closeGate();
                     }
@@ -153,6 +159,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //telemetry...//
         telemetry.addData("Control Mode: ", this.currentControlMode);
         telemetry.addData("Flywheel Rot/Sec: ", this.bread.shooter.motorRPS);
+        telemetry.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);

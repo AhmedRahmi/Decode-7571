@@ -42,9 +42,9 @@ public class BreadShooter {
         flywheel.rotateSpeed(0);
     }
 
-    public int getRPS () {
+    public double getRPS () {
 //        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
-        return flywheelEncoder.getPositionAndVelocity().velocity;
+        return (double) flywheelEncoder.getPositionAndVelocity().velocity / flywheel.tickRatio;
 
     }
 
@@ -54,7 +54,7 @@ public class BreadShooter {
         motorRPS = getRPS();
 
         // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
-        return Math.abs (getRPS() - BreadConstants.SHOOTER_VELOCITY) < 5;
+        return Math.abs (motorRPS - BreadConstants.SHOOTER_VELOCITY) < 5;
 
 //        return true;
     }
