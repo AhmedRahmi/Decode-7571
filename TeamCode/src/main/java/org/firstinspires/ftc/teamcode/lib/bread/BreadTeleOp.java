@@ -152,7 +152,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         //telemetry...//
         telemetry.addData("Control Mode: ", this.currentControlMode);
-        telemetry.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
+        telemetry.addData("Flywheel Rot/Sec: ", this.bread.shooter.motorRPS);
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);
