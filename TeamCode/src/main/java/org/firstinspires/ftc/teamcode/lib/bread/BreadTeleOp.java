@@ -95,6 +95,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
                 boolean trigger = gamepad2.right_trigger > 0.95;
 
+//                gamepad1.rumble();
+
+
                 if(runIntake) {
                     bread.intake.spinUp();
                     bread.transfer.spinUp();
