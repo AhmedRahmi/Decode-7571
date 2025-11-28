@@ -17,12 +17,14 @@ public class PIDFMotor extends PositionableMotor {
 
     double kPVel = 1;
 
+    double controlOutput;
+
     public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
 
-        // ts is the unit conversion factor for 0-1 to 0-ticks/sec
+        // ts is the unit conversion factor for ticks/sec to power
         // default kPVel value is same as default kV value because of this
         // in tuning it should be a multiple of that ofc since one to one probably isnt the best
 
@@ -39,7 +41,11 @@ public class PIDFMotor extends PositionableMotor {
         double feedback = kPVel * (targetVel - estimatedVel);
 
 
-        this.setPower (feedback + feedforward);
+
+        controlOutput = feedback + feedforward;
+
+
+        this.setPower (controlOutput);
     }
 
     public double updateTargetVel () {
