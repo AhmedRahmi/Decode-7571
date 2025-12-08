@@ -108,6 +108,7 @@ public final class MecanumDrive {
             new ProfileAccelConstraint(PARAMS.minProfileAccel, PARAMS.maxProfileAccel);
 
     public final DcMotorEx leftFront, leftBack, rightBack, rightFront;
+    public final OverflowEncoder leftFrontEnc, leftBackEnc, rightBackEnc, rightFrontEnc;
 
     public final VoltageSensor voltageSensor;
 
@@ -120,6 +121,8 @@ public final class MecanumDrive {
     private final DownsampledWriter targetPoseWriter = new DownsampledWriter("TARGET_POSE", 50_000_000);
     private final DownsampledWriter driveCommandWriter = new DownsampledWriter("DRIVE_COMMAND", 50_000_000);
     private final DownsampledWriter mecanumCommandWriter = new DownsampledWriter("MECANUM_COMMAND", 50_000_000);
+
+
 
     public class DriveLocalizer implements Localizer {
         public final Encoder leftFront, leftBack, rightBack, rightFront;
@@ -240,6 +243,12 @@ public final class MecanumDrive {
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        // encoders for drive wheels, this is an AHMED CERTIFIED addition
+        leftFrontEnc = new OverflowEncoder(new RawEncoder(MecanumDrive.this.leftFront));
+        leftBackEnc = new OverflowEncoder(new RawEncoder(MecanumDrive.this.leftBack));
+        rightBackEnc = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightBack));
+        rightFrontEnc = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
+
         // TODO: make sure your config has an IMU with this name (can be BNO or BHI)
         //   see https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html
         lazyImu = new LazyHardwareMapImu(hardwareMap, "imu", new RevHubOrientationOnRobot(
@@ -275,6 +284,7 @@ public final class MecanumDrive {
 
         public FollowTrajectoryAction(TimeTrajectory t) {
             timeTrajectory = t;
+
 
             List<Double> disps = com.acmerobotics.roadrunner.Math.range(
                     0, t.path.length(),
