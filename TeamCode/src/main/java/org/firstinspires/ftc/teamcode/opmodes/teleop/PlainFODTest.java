@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.acmerobotics.roadrunner.ftc.OverflowEncoder;
+import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -22,6 +24,8 @@ public class PlainFODTest extends LinearOpMode {
         DcMotorEx frontRight = hardwareMap.get(DcMotorEx.class, "fr");
         DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "bl");
         DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "br");
+
+        OverflowEncoder encoderTest = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "bl")));
 
         Imu imu = new Imu(hardwareMap.get(IMU.class, "imu"));
 
@@ -105,6 +109,7 @@ public class PlainFODTest extends LinearOpMode {
 
             telemetry.addData("Gyro Rotation: ", imu.getAngleRadians());
             telemetry.addData("Gyro offset: ", gyroOffset);
+            telemetry.addData("Encoder Value: ", encoderTest.getPositionAndVelocity().position);
             telemetry.update();
         }
     }

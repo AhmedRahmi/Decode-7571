@@ -6,6 +6,8 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 public class AutoActions {
 
     public static BreadBot breadBot;
@@ -14,223 +16,56 @@ public class AutoActions {
 
     public static void setBreadBot(BreadBot breadBot) {
         AutoActions.breadBot = breadBot;
+
     }
 
-//    // SERVO actions
-//
-//    public static class SetSpinPos implements Action {
-//
-//        double spinPos = 0;
-//
-//        public SetSpinPos (double spinPos) {
-//            this.spinPos = spinPos;
-//        }
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            AutoActions.breadBot.hand.setSpinPos(spinPos);
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetWristWall implements Action {
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            AutoActions.breadBot.hand.pickWallSpeci();
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetWristFloor implements Action {
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            AutoActions.breadBot.hand.setPickUpFloor();
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetClaw implements Action {
-//
-//        boolean isOpen;
-//
-//        public SetClaw (boolean isOpen) {
-//            this.isOpen = isOpen;
-//        }
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//
-//            if(isOpen) {
-//                AutoActions.breadBot.hand.unclamp();
-//            } else {
-//                AutoActions.breadBot.hand.clamp();
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetHandDepoBasket implements Action {
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            AutoActions.breadBot.hand.setDepoSample();
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetHandDepoSpeci implements Action {
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            AutoActions.breadBot.hand.setDepoSpeci();
-//
-//            return false;
-//        }
-//    }
-//
-//
-//    // AA actions
-//
-//    public static class SetRestingAngle implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.arm.bringHome();
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(!AutoActions.breadBot.arm.checkIfHome()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetBasketAngle implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.arm.raiseAngleAdjusterUp(true);
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(AutoActions.breadBot.arm.isBusy()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetSpeciAngle implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.arm.raiseAngleAdjusterUp(false);
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(AutoActions.breadBot.arm.isBusy()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//
-//    // SLIDES actions
-//
-//    public static class SetSlidesExtended implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.slidesSystem.raiseSlidesUp(2, true);
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(AutoActions.breadBot.slidesSystem.areSlidesExtended()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetSlidesSpeci implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.slidesSystem.raiseSlidesUp(2, false);
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(AutoActions.breadBot.slidesSystem.areSlidesExtended()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
-//
-//    public static class SetSlidesHome implements Action {
-//        boolean firstRun = true;
-//
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            if(firstRun) {
-//                AutoActions.breadBot.slidesSystem.bringHome();
-//
-//                firstRun = false;
-//                return true;
-//            }
-//
-//            if(!AutoActions.breadBot.slidesSystem.areSlidesHome()) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-//    }
+    public static class SpinUpShooterAction implements Action {
+        double targetVel = 0;
+        boolean firstTime = true;
+        public SpinUpShooter (double targetVel) {
+            this.targetVel = targetVel;
+        }
+
+        public boolean run (TelemetryPacket t) {
+            if(firstTime) {
+                AutoActions.breadBot.shooter.spinUp();
+                firstTime = false;
+
+                return true;
+            }
+
+            if(!AutoActions.breadBot.shooter.isAtSpeed()) {
+                return true;
+            }
+
+            return false;
+        }
+    }
+
+
+    public static class ShootAction implements Action {
+
+        boolean firstTime = true;
+        double startTime;
+        double currTime;
+//        public Shoot () {}
+
+        public boolean run (TelemetryPacket t) {
+            if(firstTime) {
+                firstTime = false;
+
+                startTime = AutoActions.deltaTimer.milliseconds();
+
+                return true;
+            }
+
+            currTime = AutoActions.deltaTimer.milliseconds();
+
+            if(currTime - startTime > 100) {
+
+            }
+        }
+
+    }
 
 }
