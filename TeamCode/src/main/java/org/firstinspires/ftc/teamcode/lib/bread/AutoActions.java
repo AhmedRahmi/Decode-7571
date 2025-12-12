@@ -22,7 +22,7 @@ public class AutoActions {
     public static class SpinUpShooterAction implements Action {
         double targetVel = 0;
         boolean firstTime = true;
-        public SpinUpShooter (double targetVel) {
+        public SpinUpShooterAction (double targetVel) {
             this.targetVel = targetVel;
         }
 
@@ -61,9 +61,18 @@ public class AutoActions {
 
             currTime = AutoActions.deltaTimer.milliseconds();
 
-            if(currTime - startTime > 100) {
-
+            if(currTime - startTime > 250) {
+                AutoActions.breadBot.transfer.closeGate();
+                AutoActions.breadBot.transfer.stop();
+                return false;
             }
+
+            if(currTime - startTime > 100) {
+                AutoActions.breadBot.transfer.spinUp();
+                return true;
+            }
+
+            AutoActions.breadBot.transfer.openGate();
         }
 
     }
