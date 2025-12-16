@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.acmerobotics.roadrunner.ftc.OverflowEncoder;
 import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.hardware.bosch.BNO055IMU;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
 
 
@@ -28,6 +30,11 @@ public class PlainFODTest extends LinearOpMode {
         OverflowEncoder encoderTest = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "bl")));
 
         Imu imu = new Imu(hardwareMap.get(IMU.class, "imu"));
+
+        GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+
+        pinpoint.setOffsets(500, 500, DistanceUnit.MM);
+        pinpoint.setEncoderResolution(1 / (0.00195 * 25.4), DistanceUnit.MM);
 
         frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -107,9 +114,15 @@ public class PlainFODTest extends LinearOpMode {
             backLeft.setPower(bl);
             backRight.setPower(br);
 
+            pinpoint.update();
+
+
+
+
             telemetry.addData("Gyro Rotation: ", imu.getAngleRadians());
             telemetry.addData("Gyro offset: ", gyroOffset);
-            telemetry.addData("Encoder Value: ", encoderTest.getPositionAndVelocity().position);
+            telemetry.addData("Encoder Value X: ", pinpoint.getEncoderX());
+            telemetry.addData("Encoder Value Y: ", pinpoint.getEncoderY());
             telemetry.update();
         }
     }

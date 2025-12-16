@@ -73,6 +73,7 @@ public class AutoActions {
             }
 
             AutoActions.breadBot.transfer.openGate();
+            return true;
         }
 
     }
