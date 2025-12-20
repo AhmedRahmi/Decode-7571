@@ -78,4 +78,15 @@ public class AutoActions {
 
     }
 
+
+    public static class DetectPattern implements Action {
+
+        public DetectPattern () {}
+
+        public boolean run(TelemetryPacket t){
+            return false;
+        }
+
+    }
+
 }
