@@ -4,6 +4,7 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -46,7 +47,7 @@ public class FarAutoBasicBlue extends BreadAutonomous {
 
         MecanumDrive drive = this.bread.drive.drive;
 
-        Action spinUp = new AutoActions.SpinUpShooterAction();
+        Action spinUp = new AutoActions.SpinUpShooterAction(0.7 * BreadConstants.SHOOTER_VELOCITY);
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose)
@@ -61,19 +62,38 @@ public class FarAutoBasicBlue extends BreadAutonomous {
 
         Action firePreload = new SequentialAction(
                 new AutoActions.ShootAction(),
+                new SleepAction(0.1),
                 new AutoActions.ShootAction(),
-                new AutoActions.ShootAction()
+                new SleepAction(0.1),
+                new AutoActions.ShootAction(),
+                new AutoActions.StopShooterAction()
         );
 
-        Action determinePreload = new SequentialAction(
+        Action determinePattern = new SequentialAction(
                 drive.actionBuilder(new Pose2d(
                         BreadConstants.TILE_LEN * 0.5,
                         BreadConstants.TILE_LEN * 0.5,
-                        -Math.PI/4
+                        -Math.PI * 3/4
                 ))
-                        .turnTo(Math.PI/8)
+                        .turnTo(Math.PI * 7/8)
                         .build(),
                 new AutoActions.DetectPattern()
+        );
+
+        Action driveToExtraBalls = drive.actionBuilder(new Pose2d(BreadConstants.TILE_LEN * 0.5,
+                        BreadConstants.TILE_LEN * 0.5,
+                        Math.PI * 7/8))
+                .setTangent(Math.PI/2)
+                .splineToSplineHeading(new Pose2d(
+                        BreadConstants.TILE_LEN * 0.5,
+                        BreadConstants.TILE_LEN * 1.0,
+                        Math.PI/2
+                ),Math.PI/2)
+                .build();
+
+        Action getExtraBalls = new SequentialAction(
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(), driveToExtraBalls)
+
         );
 
 
@@ -81,7 +101,9 @@ public class FarAutoBasicBlue extends BreadAutonomous {
 
         Actions.runBlocking(new SequentialAction(
                 new ParallelAction(spinUp,driveToShoot),
-                firePreload
+                firePreload,
+                determinePattern,
+                getExtraBalls
         ));
 
 

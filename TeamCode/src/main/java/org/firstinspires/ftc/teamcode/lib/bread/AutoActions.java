@@ -50,6 +50,31 @@ public class AutoActions {
     }
 
 
+    public static class StopShooterAction implements Action {
+
+        public StopShooterAction (){}
+
+        public boolean run (TelemetryPacket t) {
+            AutoActions.breadBot.shooter.stop();
+            return false;
+        }
+
+    }
+
+    public static class SpinUpIntakeAction implements Action {
+
+        public SpinUpIntakeAction () {}
+
+        public boolean run (TelemetryPacket t) {
+            breadBot.intake.spinUp();
+            breadBot.transfer.spinUp();
+
+
+            return false;
+        }
+    }
+
+
     public static class ShootAction implements Action {
 
         boolean firstTime = true;
