@@ -22,19 +22,26 @@ public class AutoActions {
     public static class SpinUpShooterAction implements Action {
         double targetVel = 0;
         boolean firstTime = true;
+
+        public SpinUpShooterAction () {
+            this.targetVel = BreadConstants.SHOOTER_VELOCITY;
+        }
         public SpinUpShooterAction (double targetVel) {
             this.targetVel = targetVel;
         }
 
         public boolean run (TelemetryPacket t) {
+
+            t.addLine("Shooter Vel: " + breadBot.shooter.getRPS());
+
             if(firstTime) {
-                AutoActions.breadBot.shooter.spinUp();
+                AutoActions.breadBot.shooter.spinUp(targetVel);
                 firstTime = false;
 
                 return true;
             }
 
-            if(!AutoActions.breadBot.shooter.isAtSpeed()) {
+            if(!AutoActions.breadBot.shooter.isAtSpeed(targetVel)) {
                 return true;
             }
 
@@ -53,7 +60,6 @@ public class AutoActions {
         public boolean run (TelemetryPacket t) {
             if(firstTime) {
                 firstTime = false;
-
                 startTime = AutoActions.deltaTimer.milliseconds();
 
                 return true;
@@ -61,13 +67,13 @@ public class AutoActions {
 
             currTime = AutoActions.deltaTimer.milliseconds();
 
-            if(currTime - startTime > 250) {
+            if(currTime - startTime > 500) {
                 AutoActions.breadBot.transfer.closeGate();
                 AutoActions.breadBot.transfer.stop();
                 return false;
             }
 
-            if(currTime - startTime > 100) {
+            if(currTime - startTime > 200) {
                 AutoActions.breadBot.transfer.spinUp();
                 return true;
             }

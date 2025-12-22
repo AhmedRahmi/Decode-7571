@@ -38,6 +38,15 @@ public class BreadShooter {
         flywheel.rotateSpeed(BreadConstants.SHOOTER_VELOCITY);
     }
 
+    public void spinUp (double targetVel) {
+        /* TODO: make ts variable with distance */
+
+//        flywheel.setPower(1.0);
+
+        flywheel.rotateSpeed(targetVel);
+    }
+
+
     public void stop () {
         flywheel.rotateSpeed(0);
     }
@@ -55,6 +64,16 @@ public class BreadShooter {
 
         // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
         return Math.abs (motorRPS - BreadConstants.SHOOTER_VELOCITY) < 5;
+
+//        return true;
+    }
+
+    public boolean isAtSpeed (double targetVel) {
+
+        motorRPS = getRPS();
+
+        // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
+        return Math.abs (motorRPS - targetVel) < 5;
 
 //        return true;
     }
