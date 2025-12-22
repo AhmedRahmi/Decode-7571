@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -28,8 +29,8 @@ public class FarAutoBasicBlue extends BreadAutonomous {
 
         Pose2d pose = new Pose2d(
                 BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
-                BreadConstants.TILE_LEN * 3 - 6 - BreadConstants.BOT_WIDTH*0.5,
-                0
+                BreadConstants.TILE_LEN * 3 - 9 - BreadConstants.BOT_WIDTH*0.5,
+                Math.PI
         );
 
         this.bread.drive.drive = new MecanumDrive(
@@ -47,8 +48,8 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                         .splineToSplineHeading(new Pose2d(
                                 BreadConstants.TILE_LEN * 0.5,
                                 BreadConstants.TILE_LEN * 0.5,
-                                -Math.PI/4
-                        ), Math.PI * 3/4)
+                                -Math.PI * 3/4
+                        ), -Math.PI * 3/4)
                         .build()
         );
 
@@ -68,6 +69,9 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                         .build(),
                 new AutoActions.DetectPattern()
         );
+
+
+        Actions.runBlocking(new SequentialAction(driveToShoot));
 
 
 
