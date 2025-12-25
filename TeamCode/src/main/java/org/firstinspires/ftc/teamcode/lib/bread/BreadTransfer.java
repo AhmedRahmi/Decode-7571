@@ -68,15 +68,15 @@ public class BreadTransfer {
 
         if(Double.isNaN(this.gateOpenTime)) {
             this.gateOpenTime = time;
-        } else if (time - this.gateOpenTime > 100) {
+        } else if (time - this.gateOpenTime > 10) {
 
 
             if(!isBallDetected()) {
-                spinUp();
+                spinUp(0.5);
             } else {
-                spinUp(0.35);
+                spinUp(1);
             }
-        } else if (time - this.gateOpenTime > 200) {
+        } else if (time - this.gateOpenTime > 60) {
             stop();
             this.gateOpenTime = Double.NaN;
         }

@@ -25,12 +25,18 @@ public class BreadShooter {
     VoltageSensor voltageSensor;
 
 
-    double alpha = 0.2;
+    public double alpha = 0.01;
+    public double kA = 0.0006;
+    public double kP = 0.0027;
+    public double kStatic = 0.006;
+    public double kV = 0.0051;
 
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
-        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, 0.3);
+        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, alpha);
+        this.flywheel.setFeedforward(kStatic,kV,kA);
+        this.flywheel.setKPVel(kP);
         this.voltageSensor = voltageSensor;
 
 

@@ -6,8 +6,6 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-
 public class AutoActions {
 
     public static BreadBot breadBot;
@@ -50,6 +48,8 @@ public class AutoActions {
     }
 
 
+
+
     public static class StopShooterAction implements Action {
 
         public StopShooterAction (){}
@@ -59,6 +59,17 @@ public class AutoActions {
             return false;
         }
 
+    }
+
+    public static class UpdateSubsystemsAction implements Action {
+        public UpdateSubsystemsAction() {}
+
+        public boolean run(TelemetryPacket t) {
+            breadBot.shooter.update();
+            breadBot.transfer.updateColor();
+            breadBot.transfer.updateBallScore();
+            return true;
+        }
     }
 
     public static class StopIntakeAction implements Action {

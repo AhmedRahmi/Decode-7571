@@ -8,10 +8,13 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class PIDFMotor extends PositionableMotor {
 
     double kV;
+    double kA;
+    double kStatic;
     double rpm;
 
     double rawTargetVel;
     double targetVel;
+    double targetAcc;
     double estimatedVel = 0;
 
     double lastUpdateTime = 0;
@@ -23,7 +26,6 @@ public class PIDFMotor extends PositionableMotor {
     double controlOutput;
 
     ElapsedTime deltaTimer;
-
     public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double alpha) {
         super(motor, gearRatio, tickRatio);
 
@@ -36,6 +38,7 @@ public class PIDFMotor extends PositionableMotor {
         // in tuning it should be a multiple of that ofc since one to one probably isnt the best
 
         this.kV = 1 / (tickRatio * rpm / 60);
+        this.kStatic = 0;
         this.kPVel = 1 / (tickRatio * rpm / 60);
         this.alpha = alpha;
 
@@ -46,10 +49,15 @@ public class PIDFMotor extends PositionableMotor {
 
 
     public void update(double voltage) {
-        targetVel = updateTargetVel();
-        estimatedVel = updateVelocityEstimate();
 
-        double feedforward = targetVel * kV;
+        double newTime = deltaTimer.seconds();
+        double dt = newTime - lastUpdateTime;
+        lastUpdateTime = newTime;
+
+        updateTargetVel(dt);
+        updateVelocityEstimate(dt);
+
+        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
         double feedback = kPVel * (targetVel - estimatedVel);
 
 
@@ -59,8 +67,10 @@ public class PIDFMotor extends PositionableMotor {
         this.setPower (controlOutput/voltage);
     }
 
-    public double updateTargetVel () {
-        return rawTargetVel;
+    public void updateTargetVel (double dt) {
+        double newTargetVel = rawTargetVel;
+        targetAcc = (newTargetVel - targetVel) / dt;
+        targetVel = newTargetVel;
     }
 
 
@@ -84,12 +94,23 @@ public class PIDFMotor extends PositionableMotor {
         this.kPVel = kPVel;
     }
 
-    public void setKV(double kV) {
+    public void setFeedforward(double kStatic, double kV, double kA) {
         this.kV = kV;
+        this.kStatic = kStatic;
+        this.kA = kA;
     }
 
-    public double updateVelocityEstimate() {
-        return getRawVelocity() * alpha + estimatedVel * (1-alpha);
+    public void setAlpha (double alpha) {
+        this.alpha = alpha;
+    }
+
+    public void updateVelocityEstimate(double dt) {
+        double actualAlpha = 1 - Math.exp(-dt/alpha);
+        estimatedVel = getRawVelocity() * actualAlpha + estimatedVel * (1-actualAlpha);
+    }
+
+    public double getEstimatedVel() {
+        return estimatedVel;
     }
 
 }

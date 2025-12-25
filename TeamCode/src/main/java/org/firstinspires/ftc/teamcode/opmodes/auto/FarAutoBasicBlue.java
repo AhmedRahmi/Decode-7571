@@ -1,19 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
-import androidx.annotation.NonNull;
-
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.Arclength;
 import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.Pose2dDual;
-import com.acmerobotics.roadrunner.PosePath;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -22,7 +15,6 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.bread.AutoActions;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadAutonomous;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
-import org.firstinspires.ftc.teamcode.lib.bread.BreadTransfer;
 
 import java.util.Arrays;
 
@@ -157,19 +149,26 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                 new AutoActions.StopShooterAction()
         );
 
-
-
-
-        waitForStart();
-
-        Actions.runBlocking(new SequentialAction(
+        Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp,driveToShoot),
                 firePreload,
                 determinePattern,
                 getExtraBalls,
                 new ParallelAction(spinUpAgain, backBallsUp, driveToShootPattern),
                 firePattern
-        ));
+        );
+
+
+        waitForStart();
+
+        Actions.runBlocking(
+                new ParallelAction(
+                        fullAuto,
+                        new AutoActions.UpdateSubsystemsAction()
+                )
+        );
+
+
 
 
 

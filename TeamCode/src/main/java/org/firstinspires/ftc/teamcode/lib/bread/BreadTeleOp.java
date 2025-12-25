@@ -120,7 +120,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY);
+                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
 //                        bread.vision.lookUp();
                     }
 
@@ -134,7 +134,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 boolean exitShooting = gamepad2.b;
 
 
-                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY );
+                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.70);
 
 
                 if(fire) {

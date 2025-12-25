@@ -2,17 +2,24 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 
-@TeleOp @Config
+@TeleOp @Config @Disabled
 public class FlywheelFeedforwardTuning extends BreadTeleOp {
 
-    public static double kV = 0.00035714285714285714;
-    public static double kP = 0.00035714285714285714;
+    public static double alpha = 0.01;
+    public static double kA = 0.0005;
+    public static double kP = 0.0035;
+    public static double kStatic = 0.006;
+    public static double kV = 0.0052;
+
+
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -34,7 +41,7 @@ public class FlywheelFeedforwardTuning extends BreadTeleOp {
         double lastTime = deltaTimer.seconds();
 
 
-        double maxVel = 70;
+        double maxVel = 75;
         double overRun = 1.2;
         double rpmChange = 25;
         double targetRPM = 0;
@@ -56,7 +63,8 @@ public class FlywheelFeedforwardTuning extends BreadTeleOp {
             if(Math.abs (targetRPM) > maxVel * overRun) goingUp = !goingUp;
 
 
-            motor.setKV(kV);
+            motor.setFeedforward(kStatic, kV, kA);
+            motor.setAlpha(alpha);
             motor.setKPVel(kP);
 
             bread.shooter.spinUp(Range.clip(targetRPM, -maxVel, maxVel));
@@ -67,6 +75,9 @@ public class FlywheelFeedforwardTuning extends BreadTeleOp {
 
             dashTelem.addData("target", Range.clip(targetRPM, -maxVel, maxVel));
             dashTelem.addData("actual", bread.shooter.getRPS());
+            dashTelem.addData("estimated", motor.getEstimatedVel() / BreadConstants.SHOOTER_TPR);
+            dashTelem.addData("resid", bread.shooter.getRPS() * BreadConstants.SHOOTER_TPR - motor.getEstimatedVel()  );
+            dashTelem.addData("deltaTime", dt);
             dashTelem.update();
         }
     }
