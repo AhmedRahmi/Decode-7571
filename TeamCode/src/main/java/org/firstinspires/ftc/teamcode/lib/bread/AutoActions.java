@@ -41,7 +41,7 @@ public class AutoActions {
                 return true;
             }
 
-            if(!AutoActions.breadBot.shooter.isAtSpeed(targetVel)) {
+            if(!AutoActions.breadBot.shooter.isAtSpeed()) {
                 return true;
             }
 
@@ -61,6 +61,24 @@ public class AutoActions {
 
     }
 
+    public static class StopIntakeAction implements Action {
+
+        public boolean run (TelemetryPacket t) {
+            breadBot.intake.stop();
+            return false;
+        }
+
+    }
+
+    public static class StopTransferAction implements Action {
+
+        public boolean run (TelemetryPacket t) {
+            breadBot.transfer.stop();
+            return false;
+        }
+
+    }
+
     public static class SpinUpIntakeAction implements Action {
 
         public SpinUpIntakeAction () {}
@@ -75,12 +93,32 @@ public class AutoActions {
     }
 
 
+    public static class BackTransferAction implements Action {
+        public BackTransferAction() {}
+
+
+        public boolean run (@NonNull TelemetryPacket t) {
+
+            breadBot.transfer.spitOut();
+            breadBot.intake.spinUp();
+
+
+            return false;
+        }
+    }
+
+
     public static class ShootAction implements Action {
 
         boolean firstTime = true;
         double startTime;
         double currTime;
-//        public Shoot () {}
+
+        boolean closeAtEnd = true;
+
+        public ShootAction (boolean closeAtEnd) {
+            this.closeAtEnd = closeAtEnd;
+        }
 
         public boolean run (TelemetryPacket t) {
             if(firstTime) {
@@ -93,13 +131,18 @@ public class AutoActions {
             currTime = AutoActions.deltaTimer.milliseconds();
 
             if(currTime - startTime > 500) {
-                AutoActions.breadBot.transfer.closeGate();
+                if(closeAtEnd) {
+                    AutoActions.breadBot.transfer.closeGate();
+                }
+
                 AutoActions.breadBot.transfer.stop();
                 return false;
             }
 
             if(currTime - startTime > 200) {
                 AutoActions.breadBot.transfer.spinUp();
+
+
                 return true;
             }
 

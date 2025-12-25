@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
@@ -28,11 +30,13 @@ public class BreadConfig {
         public CameraName camera;
         public Servo aim;
 
+        public NormalizedColorSensor colorSensor;
+
 
 
 
         public boolean complete(){   //make sure all hardware is configured (!null)
-            return (this.conveyor != null && this.intake != null && this.rightGate != null && this.leftGate != null && this.shooter != null);
+            return (this.conveyor != null && this.intake != null && this.rightGate != null && this.leftGate != null && this.shooter != null && colorSensor != null);
         }
     }
 
@@ -55,6 +59,7 @@ public class BreadConfig {
 
         hardware.intake = hardwareMap.get(DcMotorEx.class, "intake");
         hardware.intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        hardware.intake.setDirection(DcMotorSimple.Direction.REVERSE);
 //        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         hardware.shooter = hardwareMap.get(DcMotorEx.class, "outtake");
@@ -67,6 +72,9 @@ public class BreadConfig {
         hardware.leftGate = hardwareMap.get(Servo.class, "lgate");
         hardware.rightGate = hardwareMap.get(Servo.class, "rgate");
         hardware.rightGate.setDirection(Servo.Direction.REVERSE);
+
+
+        hardware.colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
 
 
 //        hardware.camera = hardwareMap.get(CameraName.class, "webcam");

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -10,6 +12,9 @@ import org.firstinspires.ftc.teamcode.lib.util.AngleHelper;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 
 public abstract class BreadTeleOp extends BreadOpMode {
+
+
+    public MultipleTelemetry dashTelem = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     public double gyroOffset = 0.0;
 
@@ -84,6 +89,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
             this.bread.drive.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
         }
 
+        bread.transfer.updateColor();
+        bread.transfer.updateBallScore();
 
         switch (this.currentControlMode){
 
@@ -112,7 +119,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.shooter.spinUp();
+                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
 //                        bread.vision.lookUp();
                     }
 
@@ -126,16 +133,22 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 boolean exitShooting = gamepad2.b;
 
 
+                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
+
+
                 if(fire) {
+                    bread.transfer.openGate();
 
                     if(bread.shooter.isAtSpeed()) {
                         bread.transfer.passToShooter(deltaTimer.milliseconds());
-
                     } else {
-                        bread.transfer.closeGate();
+                        bread.transfer.stop();
+
+                        bread.transfer.cancelShot();
                     }
 
                 } else {
+                    bread.transfer.cancelShot();
 
                     bread.transfer.closeGate();
                     bread.transfer.stop();
@@ -157,12 +170,14 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         }
 
-        //update....//
+        //updateBallScore....//
 
         //telemetry...//
-        telemetry.addData("Control Mode: ", this.currentControlMode);
-        telemetry.addData("Flywheel Rot/Sec: ", this.bread.shooter.motorRPS);
-        telemetry.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
+        dashTelem.addData("Control Mode: ", this.currentControlMode);
+        dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.motorRPS);
+        dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
+        dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
+        dashTelem.addData("greenScore", bread.transfer.getBallScore());
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);
@@ -175,7 +190,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 //        telemetry.addData("Slides Tick Position: ", this.bread.slidesSystem.getRawPosition());
 //        telemetry.addData("Arm Tick Position: ", this.bread.arm.getRawPosition());
 
-        telemetry.update();
+        dashTelem.update();
 
         }
 

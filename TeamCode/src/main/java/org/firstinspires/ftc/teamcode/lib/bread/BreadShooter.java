@@ -18,6 +18,8 @@ public class BreadShooter {
     PositionableMotor flywheel;
     OverflowEncoder flywheelEncoder;
 
+    double targetVel;
+
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio) {
@@ -35,6 +37,9 @@ public class BreadShooter {
 
 //        flywheel.setPower(1.0);
 
+
+        this.targetVel = BreadConstants.SHOOTER_VELOCITY;
+
         flywheel.rotateSpeed(BreadConstants.SHOOTER_VELOCITY);
     }
 
@@ -42,6 +47,8 @@ public class BreadShooter {
         /* TODO: make ts variable with distance */
 
 //        flywheel.setPower(1.0);
+
+        this.targetVel = targetVel;
 
         flywheel.rotateSpeed(targetVel);
     }
@@ -59,16 +66,6 @@ public class BreadShooter {
 
 
     public boolean isAtSpeed () {
-
-        motorRPS = getRPS();
-
-        // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
-        return Math.abs (motorRPS - BreadConstants.SHOOTER_VELOCITY) < 5;
-
-//        return true;
-    }
-
-    public boolean isAtSpeed (double targetVel) {
 
         motorRPS = getRPS();
 

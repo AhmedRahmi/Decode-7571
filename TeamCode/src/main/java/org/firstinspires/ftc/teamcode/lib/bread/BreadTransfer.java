@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 
@@ -11,23 +12,45 @@ public class BreadTransfer {
     Servo leftGate;
     Servo rightGate;
 
+    NormalizedColorSensor colorSensor;
 
-    double gateOpenTime = -1;
+    NormalizedRGBA color;
+
+    double ballScore = 0;
+    double alpha = 0.01;
+
+    float colorSensorGain = 10;
+
+    double gateOpenTime = Double.NaN;
 
     PositionableMotor conveyor;
 
 
-    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate) {
+    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, NormalizedColorSensor colorSensor) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
+        this.colorSensor = colorSensor;
 
         this.leftGate = leftGate;
         this.rightGate = rightGate;
+
+        this.colorSensor.setGain(colorSensorGain);
+        updateColor();
+        this.ballScore = color.green;
+    }
+
+    public void updateColor () {
+        color = colorSensor.getNormalizedColors();
     }
 
 
     public void spinUp() {
         conveyor.setPower(1);
     }
+
+    public void spinUp(double power) {
+        conveyor.setPower(power);
+    }
+
 
     public void stop () {
         conveyor.setPower(0);
@@ -41,13 +64,44 @@ public class BreadTransfer {
         stop();
         openGate();
 
-        if(this.gateOpenTime == -1) {
+        if(Double.isNaN(this.gateOpenTime)) {
             this.gateOpenTime = time;
-        } else if (time - this.gateOpenTime > 1_000) {
-            spinUp();
-        } else if (time - this.gateOpenTime > 1_500) {
-            this.gateOpenTime = -1;
+        } else if (time - this.gateOpenTime > 100) {
+
+
+            if(!ballDetected()) {
+                spinUp();
+            } else {
+                spinUp(0.35);
+            }
+        } else if (time - this.gateOpenTime > 200) {
+            stop();
+            this.gateOpenTime = Double.NaN;
         }
+    }
+
+    public void cancelShot() {
+        this.gateOpenTime = Double.NaN;
+    }
+
+
+    public String telemLog4ColSense () {
+        return "RGB: " + color.red + " " + color.green + " " + color.blue;
+    }
+
+    public void updateBallScore() {
+        if(color.green - ballScore > 0.02) return;
+
+        ballScore = (1 - alpha) * ballScore + alpha * color.green;
+
+    }
+
+    public double getBallScore () {
+        return ballScore;
+    }
+
+    public boolean ballDetected () {
+        return color.green - ballScore > 0.02;
     }
 
 
