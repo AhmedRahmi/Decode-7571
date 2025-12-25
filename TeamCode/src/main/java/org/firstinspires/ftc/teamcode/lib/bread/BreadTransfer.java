@@ -17,9 +17,11 @@ public class BreadTransfer {
     NormalizedRGBA color;
 
     double ballScore = 0;
+    boolean ballDetected = false;
     double alpha = 0.01;
 
     float colorSensorGain = 10;
+
 
     double gateOpenTime = Double.NaN;
 
@@ -69,7 +71,7 @@ public class BreadTransfer {
         } else if (time - this.gateOpenTime > 100) {
 
 
-            if(!ballDetected()) {
+            if(!isBallDetected()) {
                 spinUp();
             } else {
                 spinUp(0.35);
@@ -90,18 +92,24 @@ public class BreadTransfer {
     }
 
     public void updateBallScore() {
-        if(color.green - ballScore > 0.02) return;
+        if(color.green - ballScore > 0.02) {
+            ballDetected = true;
+            return;
+        } else {
+            ballDetected = false;
+        }
+
 
         ballScore = (1 - alpha) * ballScore + alpha * color.green;
-
+        ballScore = Math.min(ballScore, 0.41);
     }
 
     public double getBallScore () {
         return ballScore;
     }
 
-    public boolean ballDetected () {
-        return color.green - ballScore > 0.02;
+    public boolean isBallDetected() {
+        return ballDetected;
     }
 
 

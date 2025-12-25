@@ -91,6 +91,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         bread.transfer.updateColor();
         bread.transfer.updateBallScore();
+        bread.shooter.update();
 
         switch (this.currentControlMode){
 
@@ -119,7 +120,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
+                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY);
 //                        bread.vision.lookUp();
                     }
 
@@ -133,7 +134,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 boolean exitShooting = gamepad2.b;
 
 
-                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
+                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY );
 
 
                 if(fire) {
@@ -174,10 +175,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         //telemetry...//
         dashTelem.addData("Control Mode: ", this.currentControlMode);
-        dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.motorRPS);
+        dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
         dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
         dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
         dashTelem.addData("greenScore", bread.transfer.getBallScore());
+//        dashTelem.addData("f", bread.transfer.getBallScore());
 //        telemetry.addData("Sample Level: ", this.sampleLevel);
 //        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
 //        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);

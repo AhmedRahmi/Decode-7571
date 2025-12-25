@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
 
@@ -19,6 +20,8 @@ public class BreadConfig {
         // REAL STUFF
         public DcMotorEx conveyor;
         public DcMotorEx shooter;
+
+        public VoltageSensor voltageSensor;
 
         public DcMotorEx intake;
 
@@ -75,6 +78,7 @@ public class BreadConfig {
 
 
         hardware.colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
+        hardware.voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
 
 //        hardware.camera = hardwareMap.get(CameraName.class, "webcam");

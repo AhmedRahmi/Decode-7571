@@ -9,27 +9,41 @@ import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 
 public class BreadShooter {
 
 
-    PositionableMotor flywheel;
+    PIDFMotor flywheel;
     OverflowEncoder flywheelEncoder;
 
     double targetVel;
 
+    VoltageSensor voltageSensor;
+
+
+    double alpha = 0.2;
+
 
     public double motorRPS = 0;
-    public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio) {
-        this.flywheel = new PositionableMotor(flywheel, gearRatio, ticksRatio);
+    public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
+        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, 0.3);
+        this.voltageSensor = voltageSensor;
+
 
         this.flywheelEncoder = new OverflowEncoder(new RawEncoder(flywheel));
 
 
-        this.flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        this.flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         this.flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+    }
+
+
+    public PIDFMotor getFlywheel () {
+        return flywheel;
     }
 
     public void spinUp () {
@@ -50,18 +64,22 @@ public class BreadShooter {
 
         this.targetVel = targetVel;
 
-        flywheel.rotateSpeed(targetVel);
+        flywheel.setTargetVelRotations(targetVel);
     }
 
 
     public void stop () {
-        flywheel.rotateSpeed(0);
+        flywheel.setTargetVelRotations(0);
     }
 
     public double getRPS () {
 //        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
         return (double) flywheelEncoder.getPositionAndVelocity().velocity / flywheel.tickRatio;
 
+    }
+
+    public void update () {
+        flywheel.update(voltageSensor.getVoltage());
     }
 
 
