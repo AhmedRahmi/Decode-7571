@@ -39,14 +39,12 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                 Math.PI
         );
 
-        this.bread.drive.drive = new MecanumDrive(
-                hardwareMap,
-                pose
-        );
+        this.bread.drive.drive.localizer.setPose(pose); // TODO: we gon try ts but lets not get too mad if it breaks
 
 
         bread.transfer.closeGate();
         bread.transfer.stop();
+
 
 
         MecanumDrive drive = this.bread.drive.drive;
@@ -123,7 +121,7 @@ public class FarAutoBasicBlue extends BreadAutonomous {
 
         Action driveToShootPattern =
                 drive.actionBuilder(new Pose2d(
-                        BreadConstants.TILE_LEN * 0.5 - 4,
+                        BreadConstants.TILE_LEN * 0.5 - 8,
                         BreadConstants.TILE_LEN * 2.0,
                         Math.PI/2
                 ))

@@ -40,10 +40,12 @@ public class BreadConstants {
     public static double INTAKE_GEAR_RATIO = 1;
     public static double INTAKE_TPR = 145.1;
 
-    // conveyor related //
+    // conveyor/transfer related //
 
     public static double CONVEYOR_GEAR_RATIO = 1;
     public static double CONVEYOR_TPR = 537.7;
+
+    public static double CONVEYOR_SLOW = 0.5;
 
 
     // shooter

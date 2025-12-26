@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.tel
 
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Rotation2d;
 import com.acmerobotics.roadrunner.Trajectory;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.hardware.bosch.BNO055IMU;
@@ -18,6 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
 import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmoother;
+import org.firstinspires.ftc.teamcode.lib.util.GamepadEx;
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
 
 import javax.crypto.ExemptionMechanism;
@@ -48,15 +51,25 @@ public class BreadDrive {
 
 
     private ElapsedTime deltaTimer;
-    private MecanumDrive drive1;
+
+    private ExponentialSmoother xSmoother;
+    private ExponentialSmoother ySmoother;
+    private ExponentialSmoother headingSmoother;
+
 
     public BreadDrive(HardwareMap hardwareMap){
         this.drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
+        this.xSmoother = new ExponentialSmoother(0.166, true);
+        this.ySmoother = new ExponentialSmoother(0.166, true);
+        this.headingSmoother = new ExponentialSmoother(0.166, true);
 
         deltaTimer = new ElapsedTime();
-
         lastTargetUpdate = deltaTimer.seconds();
+
+        xSmoother.initialize(0, lastTargetUpdate);
+        ySmoother.initialize(0, lastTargetUpdate);
+        headingSmoother.initialize(0, lastTargetUpdate);
     }
 
     public void initGyro(BNO055IMU IMU){
@@ -147,6 +160,32 @@ public class BreadDrive {
         targetAngularVel += dt * Range.clip(angularAcceleration, -BreadConstants.MAX_ANGULAR_ACC, BreadConstants.MAX_ANGULAR_ACC);
 
         lastTargetUpdate = currentTime;
+    }
 
+    public void vanilaFOD (double robotYaw, double gyroOffset, double forward, double strafe, double rotate) {
+
+
+        double temp = strafe * Math.cos(robotYaw - gyroOffset) + forward * Math.sin(robotYaw - gyroOffset);
+        forward = -strafe * Math.sin(robotYaw - gyroOffset) + forward * Math.cos(robotYaw - gyroOffset);
+        strafe = temp;
+
+        this.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
+    }
+
+    public void roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate) {
+        double time = deltaTimer.seconds();
+
+        xSmoother.update(forward, time);
+        ySmoother.update(strafe, time);
+        headingSmoother.update(rotate, time);
+
+        // adjusts for selected zero point
+        Pose2d zeroedHeadingPose = new Pose2d(
+                new Vector2d(0,0),
+                Rotation2d.exp(-gyroOffset)
+        );
+
+        actualPose = zeroedHeadingPose.times(actualPose);
+        actualVel = zeroedHeadingPose.times(actualVel);
     }
 }

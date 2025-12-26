@@ -507,10 +507,42 @@ public final class MecanumDrive {
         );
     }
 
-    public void setMotorPowers(double leftFrontPower,double  leftBackPower, double rightBackPower, double rightFrontPower) {
+    public void setMotorPowers(double leftFrontPower,double leftBackPower, double rightBackPower, double rightFrontPower) {
         leftFront.setPower(leftFrontPower);
         leftBack.setPower(leftBackPower);
         rightBack.setPower(rightBackPower);
         rightFront.setPower(rightFrontPower);
+    }
+
+    // ok so actualVel is in the ref frame of the bot because thats what localizer provides, this means the axes are strafe forward and turn
+    // targetVel is in ref of field, x y and angvel
+    public void updateTeleOpVelocityControl (PoseVelocity2dDual<Time> targetVel, PoseVelocity2d actualVel, Pose2d actualPose, double kPForward, double kPStrafe, double kPTurn) {
+
+        Pose2dDual<Time> inversePoseDual = Pose2dDual.constant(actualPose.inverse(), 2);
+
+        // this applies fod, takes the pose and uses it to convert the field ref frame targetvel into bot ref frame
+        PoseVelocity2dDual<Time> targetVelBot = inversePoseDual.times(targetVel);
+        PoseVelocity2d errorVel = targetVelBot.value().minus(actualVel);
+
+        PoseVelocity2dDual<Time> feedbackVel = targetVelBot.plus(new PoseVelocity2d(
+                new Vector2d(kPForward * errorVel.linearVel.x, kPStrafe * errorVel.linearVel.y),
+                kPTurn * errorVel.angVel
+        ));
+
+        //calculates wheelVels
+        MecanumKinematics.WheelVelocities<Time> wheelVels = kinematics.inverse(feedbackVel);
+
+        // sets up feedforward
+        MotorFeedforward feedforward = new MotorFeedforward(PARAMS.kS, PARAMS.kV / PARAMS.inPerTick, PARAMS.kA / PARAMS.inPerTick);
+        double voltage = voltageSensor.getVoltage();
+
+        double leftFrontPower = feedforward.compute(wheelVels.leftFront) / voltage;
+        double leftBackPower = feedforward.compute(wheelVels.leftBack) / voltage;
+        double rightBackPower = feedforward.compute(wheelVels.rightBack) / voltage;
+        double rightFrontPower = feedforward.compute(wheelVels.rightFront) / voltage;
+
+        setMotorPowers(leftFrontPower,leftBackPower,rightBackPower,rightFrontPower);
+
+
     }
 }

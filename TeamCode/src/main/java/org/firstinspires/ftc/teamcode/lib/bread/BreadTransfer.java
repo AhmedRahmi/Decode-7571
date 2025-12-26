@@ -72,7 +72,7 @@ public class BreadTransfer {
 
 
             if(!isBallDetected()) {
-                spinUp(0.5);
+                spinUp(BreadConstants.CONVEYOR_SLOW);
             } else {
                 spinUp(1);
             }

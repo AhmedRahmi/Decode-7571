@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -48,50 +50,43 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         updateControllerStates();
 
-        //drive states
-        if (gamepad1.y) {
-            gyroOffset = super.bread.imu.getAngleRadians();
-        }
-
-
-        //drive -- fast, slow, reg
-        if (gamepad1.a) {
-            double forward = Range.clip(-gamepad1.left_stick_y, -1, 1);
-            double strafe = Range.clip(gamepad1.left_stick_x, -1, 1);
-            double rotate = Range.clip(gamepad1.right_stick_x, -1, 1);
-
-            double temp = strafe * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset);
-            forward = -strafe * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset);
-            strafe = temp;
-
-            this.bread.drive.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
-
-        } else if (gamepad1.right_trigger > 0.05) {
-            double forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.3;
-            double strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.45;
-            double rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.3;
-
-            double temp = strafe * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset);
-            forward = -strafe * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset);
-            strafe = temp;
-
-            this.bread.drive.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
-
-        } else {
-            double forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
-            double strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.9;
-            double rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.5;
-
-            double temp = strafe * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset);
-            forward = -strafe * Math.sin(super.bread.imu.getAngleRadians() - gyroOffset) + forward * Math.cos(super.bread.imu.getAngleRadians() - gyroOffset);
-            strafe = temp;
-
-            this.bread.drive.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
-        }
 
         bread.transfer.updateColor();
         bread.transfer.updateBallScore();
         bread.shooter.update();
+
+        PoseVelocity2d vel = bread.drive.drive.updatePoseEstimate();
+        Pose2d pose = bread.drive.drive.localizer.getPose();
+        double robotYaw = pose.heading.toDouble();
+        
+        //drive states
+        if (gamepad1.y) {
+            gyroOffset = robotYaw;
+        }
+
+
+        double forward;
+        double strafe;
+        double rotate;
+
+        //drive -- fast, slow, reg
+        if (gamepad1.a) {
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1);
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1);
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1);
+        } else if (gamepad1.right_trigger > 0.05) {
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.3;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.45;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.3;
+        } else {
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.9;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.5;
+        }
+
+        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
+
+
 
         switch (this.currentControlMode){
 
@@ -179,18 +174,6 @@ public abstract class BreadTeleOp extends BreadOpMode {
         dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
         dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
         dashTelem.addData("greenScore", bread.transfer.getBallScore());
-//        dashTelem.addData("f", bread.transfer.getBallScore());
-//        telemetry.addData("Sample Level: ", this.sampleLevel);
-//        telemetry.addData("Left Perpendicular: ", this.leftPickUp);
-//        telemetry.addData("Right Perpendicular: ", this.perpendicularPickUp);
-//        telemetry.addData("Return Step Number: ", this.returnStepNumber);
-//        telemetry.addData("Deposit Step Number: ", this.depositStepNumber);
-//        telemetry.addData("Extend: ", this.extended);
-//        telemetry.addData("Wall Pickup: ", this.wall);
-//        telemetry.addData("Climb: ", this.climbed);
-//        telemetry.addData("Gyro offset: ", this.gyroOffset);
-//        telemetry.addData("Slides Tick Position: ", this.bread.slidesSystem.getRawPosition());
-//        telemetry.addData("Arm Tick Position: ", this.bread.arm.getRawPosition());
 
         dashTelem.update();
 

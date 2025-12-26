@@ -151,7 +151,12 @@ public class AutoActions {
             }
 
             if(currTime - startTime > 200) {
-                AutoActions.breadBot.transfer.spinUp();
+                if(breadBot.transfer.isBallDetected()) {
+                    AutoActions.breadBot.transfer.spinUp();
+                } else {
+                    AutoActions.breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                }
+
 
 
                 return true;
