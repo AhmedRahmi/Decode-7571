@@ -68,15 +68,12 @@ public class BreadTransfer {
 
         if(Double.isNaN(this.gateOpenTime)) {
             this.gateOpenTime = time;
-        } else if (time - this.gateOpenTime > 10) {
-
-
-            if(!isBallDetected()) {
-                spinUp(BreadConstants.CONVEYOR_SLOW);
-            } else {
-                spinUp(1);
-            }
-        } else if (time - this.gateOpenTime > 60) {
+        } else if (!isBallDetected()) {
+            spinUp(1);
+            this.gateOpenTime = time;
+        } else if (time - this.gateOpenTime < 30) {
+            spinUp(BreadConstants.CONVEYOR_SLOW);
+        } else if (time - this.gateOpenTime > 90) {
             stop();
             this.gateOpenTime = Double.NaN;
         }
@@ -92,7 +89,7 @@ public class BreadTransfer {
     }
 
     public void updateBallScore() {
-        if(color.green - ballScore > 0.02) {
+        if(color.green - ballScore > 0.017) {
             ballDetected = true;
             return;
         } else {

@@ -45,7 +45,7 @@ public class BreadConstants {
     public static double CONVEYOR_GEAR_RATIO = 1;
     public static double CONVEYOR_TPR = 537.7;
 
-    public static double CONVEYOR_SLOW = 0.5;
+    public static double CONVEYOR_SLOW = 0.35;
 
 
     // shooter

@@ -103,7 +103,7 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                         BreadConstants.TILE_LEN * 1.0,
                         Math.PI/2
                 ))      .setTangent(Math.PI/2)
-                        .lineToY(BreadConstants.TILE_LEN * 2.0, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(10))))
+                        .lineToY(BreadConstants.TILE_LEN * 2.0+5, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(10))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
@@ -119,10 +119,11 @@ public class FarAutoBasicBlue extends BreadAutonomous {
         );
 
 
+
         Action driveToShootPattern =
                 drive.actionBuilder(new Pose2d(
                         BreadConstants.TILE_LEN * 0.5 - 8,
-                        BreadConstants.TILE_LEN * 2.0,
+                        BreadConstants.TILE_LEN * 2.0 + 5,
                         Math.PI/2
                 ))
                         .setTangent(-Math.PI/2)

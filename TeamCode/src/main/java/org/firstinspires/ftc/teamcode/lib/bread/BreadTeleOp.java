@@ -101,6 +101,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 //                gamepad1.rumble();
 
 
+                bread.transfer.closeGate();
+
+
                 if(runIntake) {
                     bread.intake.spinUp();
                     bread.transfer.spinUp();
@@ -139,7 +142,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         bread.transfer.passToShooter(deltaTimer.milliseconds());
                     } else {
                         bread.transfer.stop();
-
+                        bread.transfer.closeGate();
                         bread.transfer.cancelShot();
                     }
 
