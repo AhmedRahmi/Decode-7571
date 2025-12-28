@@ -42,6 +42,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumLocalizerInputsMessage;
@@ -72,6 +73,11 @@ public final class MecanumDrive {
         public double kS = 1.257; // 1.05
         public double kV = 0.000235; // 0.000256
         public double kA = 0.00009; // 0.000079
+
+
+        public double kSTeleop = 1.257; // 1.05
+        public double kVTeleop = 0.00024; // 0.000256
+        public double kATeleop = 0.00004; // 0.000079
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -524,16 +530,36 @@ public final class MecanumDrive {
         PoseVelocity2dDual<Time> targetVelBot = inversePoseDual.times(targetVel);
         PoseVelocity2d errorVel = targetVelBot.value().minus(actualVel);
 
+        double errorVelX = errorVel.linearVel.x;
+        double errorVelY = errorVel.linearVel.y;
+        double errorVelHeading = errorVel.angVel;
+
+        // TODO: extra warning to get to 69 warnings on ts commit please remove soon
+
+        if(actualVel.linearVel.norm() < 6 && Math.abs(actualVel.angVel) < Math.PI/5) {
+            kPForward = MathUtils.mapCapped(Math.abs(errorVelX), 0.5, 0, 5, kPForward);
+            kPStrafe = MathUtils.mapCapped(Math.abs(errorVelY), 0.5, 0, 5, kPStrafe);
+            kPTurn = MathUtils.mapCapped(Math.abs(errorVelY), 0.5, 0, Math.PI/7, kPTurn);
+        }
+//
+//        if(Math.abs(targetVelBot.angVel.value()) < Math.PI/20 && Math.abs(actualVel.angVel) < Math.PI/20) {
+//            errorVelHeading = 0;
+//        }
+
         PoseVelocity2dDual<Time> feedbackVel = targetVelBot.plus(new PoseVelocity2d(
-                new Vector2d(kPForward * errorVel.linearVel.x, kPStrafe * errorVel.linearVel.y),
-                kPTurn * errorVel.angVel
+                new Vector2d(kPForward * errorVelX, kPStrafe * errorVelY),
+                kPTurn * errorVelHeading
         ));
 
         //calculates wheelVels
         MecanumKinematics.WheelVelocities<Time> wheelVels = kinematics.inverse(feedbackVel);
 
         // sets up feedforward
-        MotorFeedforward feedforward = new MotorFeedforward(PARAMS.kS, PARAMS.kV / PARAMS.inPerTick, PARAMS.kA / PARAMS.inPerTick);
+        TeleOpMotorFeedforward feedforward =
+                new TeleOpMotorFeedforward(
+                        new MotorFeedforward(PARAMS.kSTeleop, PARAMS.kVTeleop / PARAMS.inPerTick, PARAMS.kATeleop / PARAMS.inPerTick),
+                        1 // inches/sec btw
+                );
         double voltage = voltageSensor.getVoltage();
 
         double leftFrontPower = feedforward.compute(wheelVels.leftFront) / voltage;
@@ -541,8 +567,10 @@ public final class MecanumDrive {
         double rightBackPower = feedforward.compute(wheelVels.rightBack) / voltage;
         double rightFrontPower = feedforward.compute(wheelVels.rightFront) / voltage;
 
-        setMotorPowers(leftFrontPower,leftBackPower,rightBackPower,rightFrontPower);
 
+
+
+        setMotorPowers(leftFrontPower, leftBackPower, rightBackPower, rightFrontPower);
 
     }
 }

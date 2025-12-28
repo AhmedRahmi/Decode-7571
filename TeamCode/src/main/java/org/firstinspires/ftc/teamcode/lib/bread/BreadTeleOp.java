@@ -75,17 +75,18 @@ public abstract class BreadTeleOp extends BreadOpMode {
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1);
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1);
         } else if (gamepad1.right_trigger > 0.05) {
-            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.3;
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.45;
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.45;
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.3;
         } else {
             forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
-            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.9;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.8;
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.5;
         }
 
-        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
+//        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
 
+        bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate);
 
 
         switch (this.currentControlMode){
@@ -177,6 +178,17 @@ public abstract class BreadTeleOp extends BreadOpMode {
         dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
         dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
         dashTelem.addData("greenScore", bread.transfer.getBallScore());
+
+
+        double[] vels = bread.drive.getSmootherData();
+
+        dashTelem.addData("xv", vels[0]);
+        dashTelem.addData("xa", vels[1]);
+        dashTelem.addData("yv", vels[2]);
+        dashTelem.addData("ya", vels[3]);
+        dashTelem.addData("hv", vels[4]);
+        dashTelem.addData("ha", vels[5]);
+
 
         dashTelem.update();
 

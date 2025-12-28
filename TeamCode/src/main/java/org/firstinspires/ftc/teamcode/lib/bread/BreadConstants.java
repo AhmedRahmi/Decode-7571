@@ -17,23 +17,34 @@ public class BreadConstants {
     public static double IMU_I = 0.05;
     public static double IMU_D = 0.12;
 
-    public static double BOT_LENGTH = 432 / 24.5; // 17 inches
-    public static double BOT_WIDTH = 17.5;
+    public static double BOT_LENGTH = 17.4; // 17 inches
+    public static double BOT_WIDTH = 14;
     public static double TILE_LEN = 24;
 
     // drive / teleop pid related //
-    public static double FORWARD_P = 1;
-    public static double LATERAL_P = 1;
-    public static double ANGULAR_P = 1;
-
-    public static double MAX_FORWARD_VEL = 40; // inches/sec, just a guess
-    public static double MAX_LATERAL_VEL = 40; // note should not be same in final because mecanum is less efficient strafing
-    public static double MAX_ANGULAR_VEL = Math.PI; // we using radians/sec IG
 
 
-    public static double MAX_FORWARD_ACC = 40;
-    public static double MAX_LATERAL_ACC = 40;
-    public static double MAX_ANGULAR_ACC = Math.PI;
+    public static double KP_FORWARD = 1.45;
+    public static double KP_LATERAL = 1.5;
+    public static double KP_ANGULAR = 1.3;
+
+    public static double MAX_FORWARD_VEL = 50; // inches/sec, just a guess
+    public static double MAX_LATERAL_VEL = 50; // note should not be same in final because mecanum is less efficient strafing
+    public static double MAX_ANGULAR_VEL = Math.PI * 2; // we using radians/sec IG
+
+
+    public static double MAX_FORWARD_ACC = 50;
+    public static double MAX_LATERAL_ACC = 50;
+    public static double MAX_ANGULAR_ACC = Math.PI * 2;
+
+
+    public static double MAX_FORWARD_JERK = MAX_FORWARD_VEL * 7;
+    public static double MAX_LATERAL_JERK = MAX_LATERAL_VEL * 7;
+    public static double MAX_ANGULAR_JERK = MAX_ANGULAR_VEL * 7;
+
+    public static double FORWARD_TAU = 0.07;
+    public static double LATERAL_TAU = 0.07;
+    public static double ANGULAR_TAU = 0.07;
 
     // intake related //
 

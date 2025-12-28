@@ -36,6 +36,7 @@ public class ExponentialSmootherDouble implements ExponentialSmoother<Double> {
         }
 
         double dt = time - lastTime;
+        lastTime = time;
 
         double alpha;
         if(timeInvariant) {
@@ -44,8 +45,8 @@ public class ExponentialSmootherDouble implements ExponentialSmoother<Double> {
             alpha = tau;
         }
 
-        derivative = (value * (alpha-1) + target * (1-alpha))/dt;
-        value = value * alpha + target * (1-alpha);
+        derivative = ((value * (1-alpha) + target * alpha) - value)/dt;
+        value = value * (1-alpha) + target * alpha;
 
     }
 

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.lib.util;
 
+import com.qualcomm.robotcore.util.Range;
+
 public class MathUtils {
     public static boolean approximatelyEqual(double a, double b, double range){
         return Math.abs(a - b) <= range;
@@ -24,4 +26,10 @@ public class MathUtils {
 
         return out;
     }
+
+    public static double mapCapped(double val, double l1, double h1, double l2, double h2){
+        return Range.clip(map(val,l1,h1,l2,h2), Math.min(h1,h2), Math.max(h1,h2));
+    }
+
+
 }
