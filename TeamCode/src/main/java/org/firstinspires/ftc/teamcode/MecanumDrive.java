@@ -526,20 +526,27 @@ public final class MecanumDrive {
 
         Pose2dDual<Time> inversePoseDual = Pose2dDual.constant(actualPose.inverse(), 2);
 
+        PoseVelocity2d adjustedActualVel = actualVel;
+
+        if(actualVel.linearVel.norm() < 1.5) {
+            adjustedActualVel = new PoseVelocity2d(new Vector2d(0,0),actualVel.angVel);
+        } else {
+            adjustedActualVel = actualVel;
+        }
+
         // this applies fod, takes the pose and uses it to convert the field ref frame targetvel into bot ref frame
         PoseVelocity2dDual<Time> targetVelBot = inversePoseDual.times(targetVel);
-        PoseVelocity2d errorVel = targetVelBot.value().minus(actualVel);
+        PoseVelocity2d errorVel = targetVelBot.value().minus(adjustedActualVel);
 
         double errorVelX = errorVel.linearVel.x;
         double errorVelY = errorVel.linearVel.y;
         double errorVelHeading = errorVel.angVel;
 
-        // TODO: extra warning to get to 69 warnings on ts commit please remove soon
 
         if(actualVel.linearVel.norm() < 6 && Math.abs(actualVel.angVel) < Math.PI/5) {
-            kPForward = MathUtils.mapCapped(Math.abs(errorVelX), 0.5, 0, 5, kPForward);
-            kPStrafe = MathUtils.mapCapped(Math.abs(errorVelY), 0.5, 0, 5, kPStrafe);
-            kPTurn = MathUtils.mapCapped(Math.abs(errorVelY), 0.5, 0, Math.PI/7, kPTurn);
+            kPForward = MathUtils.mapCapped(Math.abs(errorVelX), 1, kPForward*0.3, 5, kPForward);
+            kPStrafe = MathUtils.mapCapped(Math.abs(errorVelY), 1, kPStrafe*0.3, 5, kPStrafe);
+            kPTurn = MathUtils.mapCapped(Math.abs(errorVelY), Math.PI/28, kPTurn*0.3, Math.PI/7, kPTurn);
         }
 //
 //        if(Math.abs(targetVelBot.angVel.value()) < Math.PI/20 && Math.abs(actualVel.angVel) < Math.PI/20) {

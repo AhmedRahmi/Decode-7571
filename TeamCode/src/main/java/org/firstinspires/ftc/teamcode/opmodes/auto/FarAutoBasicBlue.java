@@ -50,7 +50,7 @@ public class FarAutoBasicBlue extends BreadAutonomous {
         MecanumDrive drive = this.bread.drive.drive;
 
         Action spinUp = new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.72 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.70 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
 
@@ -66,11 +66,13 @@ public class FarAutoBasicBlue extends BreadAutonomous {
         );
 
         Action firePreload = new SequentialAction(
-                new AutoActions.ShootAction(false),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.3),
+                new AutoActions.ShootAction(false, 1),
                 new SleepAction(0.1),
-                new AutoActions.ShootAction(false),
+                new AutoActions.ShootAction(false, 2),
                 new SleepAction(0.1),
-                new AutoActions.ShootAction(true),
+                new AutoActions.ShootAction(true, 3),
                 new AutoActions.StopShooterAction()
         );
 
@@ -135,27 +137,35 @@ public class FarAutoBasicBlue extends BreadAutonomous {
                         .build();
 
         Action spinUpAgain = new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.72 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.70 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
 
         Action firePattern =  new SequentialAction(
-                new AutoActions.ShootAction(false),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.3),
+                new AutoActions.ShootAction(false, 4),
                 new SleepAction(0.1),
-                new AutoActions.ShootAction(false),
+                new AutoActions.ShootAction(false, 5),
                 new SleepAction(0.1),
-                new AutoActions.ShootAction(true),
+                new AutoActions.ShootAction(true,6),
                 new AutoActions.StopShooterAction()
         );
 
+//        Action fullAuto = new SequentialAction(
+//                new ParallelAction(spinUp, driveToShoot),
+//                firePreload,
+//                determinePattern,
+//                getExtraBalls,
+//                new ParallelAction(spinUpAgain, backBallsUp, driveToShootPattern),
+//                firePattern
+//        );
+
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp,driveToShoot),
-                firePreload,
-                determinePattern,
-                getExtraBalls,
-                new ParallelAction(spinUpAgain, backBallsUp, driveToShootPattern),
-                firePattern
+                spinUp,
+                firePreload
         );
+
 
 
         waitForStart();

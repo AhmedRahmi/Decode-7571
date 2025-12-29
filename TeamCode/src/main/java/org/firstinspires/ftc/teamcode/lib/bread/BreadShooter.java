@@ -93,8 +93,8 @@ public class BreadShooter {
 
         motorRPS = getRPS();
 
-        // five rotations per second, with our 2in radius flywheel its ~10 in/sec of exit velo
-        return Math.abs (motorRPS - targetVel) < 5;
+
+        return Math.abs (motorRPS - targetVel) < 3;
 
 //        return true;
     }

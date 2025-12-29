@@ -19,6 +19,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
     public MultipleTelemetry dashTelem = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     public double gyroOffset = 0.0;
+    int shotStatus;
 
     public enum ControlMode {
         INTAKE,
@@ -132,6 +133,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 boolean fire = gamepad2.right_trigger > 0.95;
                 boolean exitShooting = gamepad2.b;
 
+                shotStatus = -2;
+
 
                 bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.70);
 
@@ -140,10 +143,15 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     bread.transfer.openGate();
 
                     if(bread.shooter.isAtSpeed()) {
-                        bread.transfer.passToShooter(deltaTimer.milliseconds());
+
+                        if(bread.transfer.isBallDetected()) {
+                            shotStatus = bread.transfer.passToShooter(deltaTimer.milliseconds());
+                        } else {
+                            bread.transfer.spinUp();
+                        }
                     } else {
                         bread.transfer.stop();
-                        bread.transfer.closeGate();
+//                        bread.transfer.closeGate();
                         bread.transfer.cancelShot();
                     }
 
@@ -188,6 +196,10 @@ public abstract class BreadTeleOp extends BreadOpMode {
         dashTelem.addData("ya", vels[3]);
         dashTelem.addData("hv", vels[4]);
         dashTelem.addData("ha", vels[5]);
+
+
+        dashTelem.addData("vel", vel.linearVel.norm());
+        dashTelem.addData("shotStatus", shotStatus);
 
 
         dashTelem.update();

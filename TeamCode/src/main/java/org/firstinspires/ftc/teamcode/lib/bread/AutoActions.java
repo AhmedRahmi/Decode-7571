@@ -30,7 +30,6 @@ public class AutoActions {
 
         public boolean run (TelemetryPacket t) {
 
-            t.addLine("Shooter Vel: " + breadBot.shooter.getRPS());
 
             if(firstTime) {
                 AutoActions.breadBot.shooter.spinUp(targetVel);
@@ -68,6 +67,10 @@ public class AutoActions {
             breadBot.shooter.update();
             breadBot.transfer.updateColor();
             breadBot.transfer.updateBallScore();
+
+            t.put("shooterVel", breadBot.shooter.getRPS());
+            t.put("shooterAtSpeed", breadBot.shooter.isAtSpeed());
+
             return true;
         }
     }
@@ -119,50 +122,99 @@ public class AutoActions {
     }
 
 
+    public static class OpenGateAction implements Action {
+
+        public boolean run (TelemetryPacket t) {
+            breadBot.transfer.openGate();
+            return false;
+        }
+    }
+
+
     public static class ShootAction implements Action {
 
         boolean firstTime = true;
+        boolean fired = false;
+
         double startTime;
+        double fireTime;
         double currTime;
 
         boolean closeAtEnd = true;
 
-        public ShootAction (boolean closeAtEnd) {
+        int id;
+
+        public ShootAction (boolean closeAtEnd, int id) {
             this.closeAtEnd = closeAtEnd;
+            this.id = id;
         }
 
         public boolean run (TelemetryPacket t) {
+            // ok technically nothing should happen before start but this is setup
+
+            t.put("id", id);
+
+            if(!breadBot.shooter.isAtSpeed() && firstTime) {
+                breadBot.transfer.stop();
+                t.addLine("spinning");
+                return true;
+            }
+
+
+            if(!breadBot.transfer.isBallDetected() && firstTime) {
+                t.addLine("coloring");
+                breadBot.transfer.spinUp();
+                return true;
+            }
+
             if(firstTime) {
+                t.addLine("starting");
+                breadBot.transfer.stop();
                 firstTime = false;
                 startTime = AutoActions.deltaTimer.milliseconds();
-
                 return true;
             }
 
             currTime = AutoActions.deltaTimer.milliseconds();
 
-            if(currTime - startTime > 500) {
-                if(closeAtEnd) {
-                    AutoActions.breadBot.transfer.closeGate();
-                }
+            t.put("time", currTime - startTime);
 
+            if(currTime - startTime < 35) {
+                t.addLine("stopping");
                 AutoActions.breadBot.transfer.stop();
-                return false;
-            }
-
-            if(currTime - startTime > 200) {
-                if(breadBot.transfer.isBallDetected()) {
-                    AutoActions.breadBot.transfer.spinUp();
-                } else {
-                    AutoActions.breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
-                }
-
-
 
                 return true;
             }
 
-            AutoActions.breadBot.transfer.openGate();
+            if(breadBot.shooter.isAtSpeed() && !fired) {
+                t.addLine("shooting");
+                AutoActions.breadBot.transfer.spinUp();
+                return true;
+            }
+
+            if(!fired) {
+                breadBot.transfer.stop();
+                fired = true;
+                fireTime = AutoActions.deltaTimer.milliseconds();
+                return true;
+            }
+
+            if(currTime - fireTime > 35) {
+
+                t.addLine("closing");
+                breadBot.transfer.stop();
+
+                if(closeAtEnd) {
+                    AutoActions.breadBot.transfer.closeGate();
+                }
+
+
+                return false;
+            }
+
+            t.addLine("idfk");
+
+
             return true;
         }
 

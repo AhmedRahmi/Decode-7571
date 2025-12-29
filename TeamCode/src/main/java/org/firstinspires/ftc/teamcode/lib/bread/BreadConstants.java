@@ -33,14 +33,14 @@ public class BreadConstants {
     public static double MAX_ANGULAR_VEL = Math.PI * 2; // we using radians/sec IG
 
 
-    public static double MAX_FORWARD_ACC = 50;
-    public static double MAX_LATERAL_ACC = 50;
-    public static double MAX_ANGULAR_ACC = Math.PI * 2;
+    public static double MAX_FORWARD_ACC = 125;
+    public static double MAX_LATERAL_ACC = 125;
+    public static double MAX_ANGULAR_ACC = Math.PI * 5;
 
 
-    public static double MAX_FORWARD_JERK = MAX_FORWARD_VEL * 7;
-    public static double MAX_LATERAL_JERK = MAX_LATERAL_VEL * 7;
-    public static double MAX_ANGULAR_JERK = MAX_ANGULAR_VEL * 7;
+    public static double MAX_FORWARD_JERK = MAX_FORWARD_VEL * 21;
+    public static double MAX_LATERAL_JERK = MAX_LATERAL_VEL * 21;
+    public static double MAX_ANGULAR_JERK = MAX_ANGULAR_VEL * 21;
 
     public static double FORWARD_TAU = 0.07;
     public static double LATERAL_TAU = 0.07;
