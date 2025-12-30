@@ -147,6 +147,10 @@ public class BreadTransfer {
         return ballDetected;
     }
 
+    public boolean isBallDetected(double threshold) {
+        return ballScore > threshold;
+    }
+
 
     public void openGate () {
         leftGate.setPosition(BreadConstants.TRIGGER_OPEN);

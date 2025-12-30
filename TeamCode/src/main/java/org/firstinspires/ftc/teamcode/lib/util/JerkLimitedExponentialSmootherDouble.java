@@ -79,4 +79,13 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
 
         this.tau = tau;
     }
+
+    public void setLimits(double maxJerk, double maxAcc) {
+        if(!initialized) {
+            throw new IllegalStateException("You cannot set the value of tau before initialization");
+        }
+
+        this.maxAcc = maxAcc;
+        this.maxJerk = maxJerk;
+    }
 }

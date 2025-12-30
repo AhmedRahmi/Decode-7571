@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.lib.motion;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
+import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
+
 
 // I might make a doc that documents this uwa~
 public class PIDFMotor extends PositionableMotor {
@@ -21,12 +24,15 @@ public class PIDFMotor extends PositionableMotor {
 
     double kPVel = 1;
 
-    double alpha = 0.1;
 
     double controlOutput;
 
     ElapsedTime deltaTimer;
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double alpha) {
+
+    ExponentialSmootherDouble encoderSmoother;
+    JerkLimitedExponentialSmootherDouble trajectorySmoother;
+
+    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
@@ -40,22 +46,25 @@ public class PIDFMotor extends PositionableMotor {
         this.kV = 1 / (tickRatio * rpm / 60);
         this.kStatic = 0;
         this.kPVel = 1 / (tickRatio * rpm / 60);
-        this.alpha = alpha;
 
 
         this.estimatedVel = getRawVelocity();
         this.lastUpdateTime = deltaTimer.seconds();
+
+
+        encoderSmoother = new ExponentialSmootherDouble(encoderTau, true);
+        trajectorySmoother = new JerkLimitedExponentialSmootherDouble(trajectoryTau,maxJerk,maxAcc);
+
+        encoderSmoother.initialize(estimatedVel, lastUpdateTime);
+        trajectorySmoother.initialize(0.0,lastUpdateTime);
     }
 
 
     public void update(double voltage) {
 
-        double newTime = deltaTimer.seconds();
-        double dt = newTime - lastUpdateTime;
-        lastUpdateTime = newTime;
-
-        updateTargetVel(dt);
-        updateVelocityEstimate(dt);
+        double time = deltaTimer.seconds();
+        updateTargetVel(time);
+        updateVelocityEstimate(time);
 
         double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
         double feedback = kPVel * (targetVel - estimatedVel);
@@ -63,14 +72,13 @@ public class PIDFMotor extends PositionableMotor {
 
         controlOutput = feedback + feedforward;
 
-
         this.setPower (controlOutput/voltage);
     }
 
-    public void updateTargetVel (double dt) {
-        double newTargetVel = rawTargetVel;
-        targetAcc = (newTargetVel - targetVel) / dt;
-        targetVel = newTargetVel;
+    public void updateTargetVel (double time) {
+        trajectorySmoother.update(rawTargetVel, time);
+        this.targetVel = trajectorySmoother.getValue();
+        this.targetAcc = trajectorySmoother.getDerivative();
     }
 
 
@@ -100,17 +108,26 @@ public class PIDFMotor extends PositionableMotor {
         this.kA = kA;
     }
 
-    public void setAlpha (double alpha) {
-        this.alpha = alpha;
+    public void setEncoderTau (double tau) {
+        encoderSmoother.setTau(tau);
     }
 
-    public void updateVelocityEstimate(double dt) {
-        double actualAlpha = 1 - Math.exp(-dt/alpha);
-        estimatedVel = getRawVelocity() * actualAlpha + estimatedVel * (1-actualAlpha);
+    public void setTrajectoryLimits (double tau, double maxJerk, double maxAcc) {
+        trajectorySmoother.setTau(tau);
+        trajectorySmoother.setLimits(maxJerk, maxAcc);
+    }
+
+    public void updateVelocityEstimate(double time) {
+        encoderSmoother.update(getRawVelocity(), time);
+        estimatedVel = encoderSmoother.getValue();
     }
 
     public double getEstimatedVel() {
         return estimatedVel;
+    }
+
+    public double getTargetVel() {
+        return targetVel;
     }
 
 }

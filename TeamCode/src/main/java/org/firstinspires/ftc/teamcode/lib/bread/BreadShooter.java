@@ -25,16 +25,19 @@ public class BreadShooter {
     VoltageSensor voltageSensor;
 
 
-    public double alpha = 0.01;
-    public double kA = 0.0006;
-    public double kP = 0.0027;
-    public double kStatic = 0.006;
-    public double kV = 0.0051;
+    public static double encoderTau = 0.01;
+    public static double kA = 0.0006;
+    public static double kP = 0.0035;
+    public static double kStatic = 0.006;
+    public static double kV = 0.0052;
+    public static double maxAcc = 1000;
+    public static double maxJerk = 7000;
+    public static double trajectoryTau = 0.35;
 
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
-        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, alpha);
+        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc);
         this.flywheel.setFeedforward(kStatic,kV,kA);
         this.flywheel.setKPVel(kP);
         this.voltageSensor = voltageSensor;
@@ -60,7 +63,7 @@ public class BreadShooter {
 
         this.targetVel = BreadConstants.SHOOTER_VELOCITY;
 
-        flywheel.rotateSpeed(BreadConstants.SHOOTER_VELOCITY);
+        flywheel.setTargetVelRotations(BreadConstants.SHOOTER_VELOCITY);
     }
 
     public void spinUp (double targetVel) {
@@ -70,6 +73,7 @@ public class BreadShooter {
 
         this.targetVel = targetVel;
 
+//        flywheel.setRawTargetVel(BreadConstants.SHOOTER_VELOCITY);
         flywheel.setTargetVelRotations(targetVel);
     }
 
@@ -84,9 +88,7 @@ public class BreadShooter {
 
     }
 
-    public void update () {
-        flywheel.update(voltageSensor.getVoltage());
-    }
+    public void update () { flywheel.update(voltageSensor.getVoltage()); }
 
 
     public boolean isAtSpeed () {
@@ -94,7 +96,7 @@ public class BreadShooter {
         motorRPS = getRPS();
 
 
-        return Math.abs (motorRPS - targetVel) < 3;
+        return Math.abs (motorRPS - targetVel) < 2.5;
 
 //        return true;
     }
