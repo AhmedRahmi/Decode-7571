@@ -1,59 +1,133 @@
 package org.firstinspires.ftc.teamcode.lib.motion;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
+import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
 
 
 // I might make a doc that documents this uwa~
 public class PIDFMotor extends PositionableMotor {
 
     double kV;
+    double kA;
+    double kStatic;
     double rpm;
 
     double rawTargetVel;
     double targetVel;
-    double estimatedVel;
+    double targetAcc;
+    double estimatedVel = 0;
+
+    double lastUpdateTime = 0;
 
     double kPVel = 1;
 
+
     double controlOutput;
 
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm) {
+    ElapsedTime deltaTimer;
+
+    ExponentialSmootherDouble encoderSmoother;
+    JerkLimitedExponentialSmootherDouble trajectorySmoother;
+
+    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
+
+        this.deltaTimer = new ElapsedTime();
 
         // ts is the unit conversion factor for ticks/sec to power
         // default kPVel value is same as default kV value because of this
         // in tuning it should be a multiple of that ofc since one to one probably isnt the best
 
         this.kV = 1 / (tickRatio * rpm / 60);
+        this.kStatic = 0;
         this.kPVel = 1 / (tickRatio * rpm / 60);
+
+
+        this.estimatedVel = getRawVelocity();
+        this.lastUpdateTime = deltaTimer.seconds();
+
+
+        encoderSmoother = new ExponentialSmootherDouble(encoderTau, true);
+        trajectorySmoother = new JerkLimitedExponentialSmootherDouble(trajectoryTau,maxJerk,maxAcc);
+
+        encoderSmoother.initialize(estimatedVel, lastUpdateTime);
+        trajectorySmoother.initialize(0.0,lastUpdateTime);
     }
 
 
-    public void update() {
-        targetVel = updateTargetVel();
-        estimatedVel = getVelocityEstimate();
+    public void update(double voltage) {
 
-        double feedforward = targetVel * kV;
+        double time = deltaTimer.seconds();
+        updateTargetVel(time);
+        updateVelocityEstimate(time);
+
+        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
         double feedback = kPVel * (targetVel - estimatedVel);
-
 
 
         controlOutput = feedback + feedforward;
 
-
-        this.setPower (controlOutput);
+        this.setPower (controlOutput/voltage);
     }
 
-    public double updateTargetVel () {
-        return rawTargetVel;
+    public void updateTargetVel (double time) {
+        trajectorySmoother.update(rawTargetVel, time);
+        this.targetVel = trajectorySmoother.getValue();
+        this.targetAcc = trajectorySmoother.getDerivative();
     }
 
-    public double getVelocityEstimate () {
-        return getRawVelocity();
+
+    public void setRawTargetVel(double targetVel) {
+        this.rawTargetVel = targetVel;
+    }
+
+    public void setTargetVelRotations(double targetVel) {
+        this.rawTargetVel = targetVel * tickRatio;
+    }
+
+    public double getKV() {
+        return kV;
+    }
+
+    public double getKPVel() {
+        return kPVel;
+    }
+
+    public void setKPVel(double kPVel) {
+        this.kPVel = kPVel;
+    }
+
+    public void setFeedforward(double kStatic, double kV, double kA) {
+        this.kV = kV;
+        this.kStatic = kStatic;
+        this.kA = kA;
+    }
+
+    public void setEncoderTau (double tau) {
+        encoderSmoother.setTau(tau);
+    }
+
+    public void setTrajectoryLimits (double tau, double maxJerk, double maxAcc) {
+        trajectorySmoother.setTau(tau);
+        trajectorySmoother.setLimits(maxJerk, maxAcc);
+    }
+
+    public void updateVelocityEstimate(double time) {
+        encoderSmoother.update(getRawVelocity(), time);
+        estimatedVel = encoderSmoother.getValue();
+    }
+
+    public double getEstimatedVel() {
+        return estimatedVel;
+    }
+
+    public double getTargetVel() {
+        return targetVel;
     }
 
 }

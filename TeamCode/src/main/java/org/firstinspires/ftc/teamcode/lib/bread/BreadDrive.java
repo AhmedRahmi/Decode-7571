@@ -1,26 +1,21 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
+import com.acmerobotics.roadrunner.DualNum;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Trajectory;
+import com.acmerobotics.roadrunner.PoseVelocity2dDual;
+import com.acmerobotics.roadrunner.Rotation2d;
+import com.acmerobotics.roadrunner.Time;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.Vector2dDual;
 import com.qualcomm.hardware.bosch.BNO055IMU;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
-import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
-import org.firstinspires.ftc.teamcode.lib.util.Imu;
-
-import javax.crypto.ExemptionMechanism;
+import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
+import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
 
 public class BreadDrive {
 
@@ -48,15 +43,37 @@ public class BreadDrive {
 
 
     private ElapsedTime deltaTimer;
-    private MecanumDrive drive1;
+
+    private JerkLimitedExponentialSmootherDouble xSmoother;
+    private JerkLimitedExponentialSmootherDouble ySmoother;
+    private JerkLimitedExponentialSmootherDouble headingSmoother;
+
 
     public BreadDrive(HardwareMap hardwareMap){
         this.drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
+        this.xSmoother = new JerkLimitedExponentialSmootherDouble(
+                BreadConstants.FORWARD_TAU,
+                BreadConstants.MAX_FORWARD_JERK/BreadConstants.MAX_FORWARD_VEL,
+                BreadConstants.MAX_FORWARD_ACC/BreadConstants.MAX_FORWARD_VEL
+        );
+
+        this.ySmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.LATERAL_TAU,
+                BreadConstants.MAX_LATERAL_JERK/BreadConstants.MAX_LATERAL_VEL,
+                BreadConstants.MAX_LATERAL_ACC/BreadConstants.MAX_LATERAL_VEL
+        );
+
+        this.headingSmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.ANGULAR_TAU,
+                BreadConstants.MAX_ANGULAR_JERK/BreadConstants.MAX_ANGULAR_VEL,
+                BreadConstants.MAX_ANGULAR_ACC/BreadConstants.MAX_ANGULAR_VEL
+        );
 
         deltaTimer = new ElapsedTime();
-
         lastTargetUpdate = deltaTimer.seconds();
+
+        xSmoother.initialize(0.0, lastTargetUpdate);
+        ySmoother.initialize(0.0, lastTargetUpdate);
+        headingSmoother.initialize(0.0, lastTargetUpdate);
     }
 
     public void initGyro(BNO055IMU IMU){
@@ -114,9 +131,9 @@ public class BreadDrive {
         currentAngularVel = currentVel.angVel;
 
 
-        double forward = BreadConstants.FORWARD_P * (targetForwardVel - currentForwardVel);
-        double strafe = BreadConstants.LATERAL_P * (targetLateralVel - currentLateralVel);
-        double turn = BreadConstants.ANGULAR_P * (targetAngularVel - currentAngularVel);
+        double forward = BreadConstants.KP_FORWARD * (targetForwardVel - currentForwardVel);
+        double strafe = BreadConstants.KP_LATERAL * (targetLateralVel - currentLateralVel);
+        double turn = BreadConstants.KP_ANGULAR * (targetAngularVel - currentAngularVel);
 
 
         drive.setDrivePowers(new PoseVelocity2d(
@@ -147,6 +164,64 @@ public class BreadDrive {
         targetAngularVel += dt * Range.clip(angularAcceleration, -BreadConstants.MAX_ANGULAR_ACC, BreadConstants.MAX_ANGULAR_ACC);
 
         lastTargetUpdate = currentTime;
+    }
 
+    public void vanilaFOD (double robotYaw, double gyroOffset, double forward, double strafe, double rotate) {
+
+
+        double temp = strafe * Math.cos(robotYaw - gyroOffset) + forward * Math.sin(robotYaw - gyroOffset);
+        forward = -strafe * Math.sin(robotYaw - gyroOffset) + forward * Math.cos(robotYaw - gyroOffset);
+        strafe = temp;
+
+        this.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
+    }
+
+    public double[] getSmootherData () {
+        return new double[] {
+                xSmoother.getValue(),
+                xSmoother.getDerivative(),
+                ySmoother.getValue(),
+                ySmoother.getDerivative(),
+                headingSmoother.getValue(),
+                headingSmoother.getDerivative()
+        };
+    }
+
+    public void roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate) {
+        double time = deltaTimer.seconds();
+
+        xSmoother.update(forward, time);
+        ySmoother.update(-strafe, time);
+        headingSmoother.update(-rotate, time);
+
+
+        double temporaryMaxVel = 50;
+        double temporaryMaxAngVel = Math.PI;
+
+        double forwardVel = BreadConstants.MAX_FORWARD_VEL * xSmoother.getValue();
+        double forwardAcc = BreadConstants.MAX_FORWARD_VEL * xSmoother.getDerivative();
+        double lateralVel = BreadConstants.MAX_LATERAL_VEL * ySmoother.getValue();
+        double lateralAcc = BreadConstants.MAX_LATERAL_VEL * ySmoother.getDerivative();
+        double angularVel = BreadConstants.MAX_ANGULAR_VEL * headingSmoother.getValue();
+        double angularAcc = BreadConstants.MAX_ANGULAR_VEL * headingSmoother.getDerivative();
+
+        PoseVelocity2dDual<Time> targetVel = new PoseVelocity2dDual<Time>(
+                new Vector2dDual<Time>(
+                        new DualNum<Time>(new double[] {forwardVel, forwardAcc}),
+                        new DualNum<Time>(new double[] {lateralVel, lateralAcc})
+                ),
+                new DualNum<Time>(new double[] {angularVel, angularAcc})
+        );
+
+        // adjusts for selected zero point
+        Pose2d zeroedHeadingPose = new Pose2d(
+                new Vector2d(0,0),
+                Rotation2d.exp(-gyroOffset)
+        );
+
+        actualPose = zeroedHeadingPose.times(actualPose);
+        actualVel = zeroedHeadingPose.times(actualVel);
+
+        drive.updateTeleOpVelocityControl(targetVel,actualVel,actualPose,BreadConstants.KP_FORWARD, BreadConstants.KP_LATERAL, BreadConstants.KP_ANGULAR);
     }
 }

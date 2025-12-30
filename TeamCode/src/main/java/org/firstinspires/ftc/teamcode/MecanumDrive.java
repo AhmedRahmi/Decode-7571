@@ -42,6 +42,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumLocalizerInputsMessage;
@@ -64,14 +65,19 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
         // drive model parameters
-        public double inPerTick = 0.0019563;
-        public double lateralInPerTick = 0.0013445271177202106;
-        public double trackWidthTicks = 7514.145609530405;
+        public double inPerTick = 0.00198653131767;
+        public double lateralInPerTick = 0.0013123439972246161;
+        public double trackWidthTicks = 7463.7491848475465;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.3209646940089534; // 1.05
-        public double kV = 0.0002667981236959178; // 0.000256
-        public double kA = 0.000; // 0.000079
+        public double kS = 1.257; // 1.05
+        public double kV = 0.000235; // 0.000256
+        public double kA = 0.00009; // 0.000079
+
+
+        public double kSTeleop = 1.257; // 1.05
+        public double kVTeleop = 0.00024; // 0.000256
+        public double kATeleop = 0.00004; // 0.000079
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -83,13 +89,13 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
+        public double axialGain = 7;
         public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double headingGain = 8; // shared with turn
 
-        public double axialVelGain = 0.0;
-        public double lateralVelGain = 0.0;
-        public double headingVelGain = 0.0; // shared with turn
+        public double axialVelGain = 1.0;
+        public double lateralVelGain = 0.8;
+        public double headingVelGain = 1; // shared with turn
     }
 
     public static Params PARAMS = new Params();
@@ -507,10 +513,71 @@ public final class MecanumDrive {
         );
     }
 
-    public void setMotorPowers(double leftFrontPower,double  leftBackPower, double rightBackPower, double rightFrontPower) {
+    public void setMotorPowers(double leftFrontPower,double leftBackPower, double rightBackPower, double rightFrontPower) {
         leftFront.setPower(leftFrontPower);
         leftBack.setPower(leftBackPower);
         rightBack.setPower(rightBackPower);
         rightFront.setPower(rightFrontPower);
+    }
+
+    // ok so actualVel is in the ref frame of the bot because thats what localizer provides, this means the axes are strafe forward and turn
+    // targetVel is in ref of field, x y and angvel
+    public void updateTeleOpVelocityControl (PoseVelocity2dDual<Time> targetVel, PoseVelocity2d actualVel, Pose2d actualPose, double kPForward, double kPStrafe, double kPTurn) {
+
+        Pose2dDual<Time> inversePoseDual = Pose2dDual.constant(actualPose.inverse(), 2);
+
+        PoseVelocity2d adjustedActualVel = actualVel;
+
+        if(actualVel.linearVel.norm() < 1.5) {
+            adjustedActualVel = new PoseVelocity2d(new Vector2d(0,0),actualVel.angVel);
+        } else {
+            adjustedActualVel = actualVel;
+        }
+
+        // this applies fod, takes the pose and uses it to convert the field ref frame targetvel into bot ref frame
+        PoseVelocity2dDual<Time> targetVelBot = inversePoseDual.times(targetVel);
+        PoseVelocity2d errorVel = targetVelBot.value().minus(adjustedActualVel);
+
+        double errorVelX = errorVel.linearVel.x;
+        double errorVelY = errorVel.linearVel.y;
+        double errorVelHeading = errorVel.angVel;
+
+
+        if(actualVel.linearVel.norm() < 6 && Math.abs(actualVel.angVel) < Math.PI/5) {
+            kPForward = MathUtils.mapCapped(Math.abs(errorVelX), 1, kPForward*0.3, 5, kPForward);
+            kPStrafe = MathUtils.mapCapped(Math.abs(errorVelY), 1, kPStrafe*0.3, 5, kPStrafe);
+            kPTurn = MathUtils.mapCapped(Math.abs(errorVelY), Math.PI/28, kPTurn*0.3, Math.PI/7, kPTurn);
+        }
+//
+//        if(Math.abs(targetVelBot.angVel.value()) < Math.PI/20 && Math.abs(actualVel.angVel) < Math.PI/20) {
+//            errorVelHeading = 0;
+//        }
+
+        PoseVelocity2dDual<Time> feedbackVel = targetVelBot.plus(new PoseVelocity2d(
+                new Vector2d(kPForward * errorVelX, kPStrafe * errorVelY),
+                kPTurn * errorVelHeading
+        ));
+
+        //calculates wheelVels
+        MecanumKinematics.WheelVelocities<Time> wheelVels = kinematics.inverse(feedbackVel);
+
+        // sets up feedforward
+        TeleOpMotorFeedforward feedforward =
+                new TeleOpMotorFeedforward(
+                        new MotorFeedforward(PARAMS.kSTeleop, PARAMS.kVTeleop / PARAMS.inPerTick, PARAMS.kATeleop / PARAMS.inPerTick),
+                        1 // inches/sec btw
+                );
+        double voltage = voltageSensor.getVoltage();
+
+        double leftFrontPower = feedforward.compute(wheelVels.leftFront) / voltage;
+        double leftBackPower = feedforward.compute(wheelVels.leftBack) / voltage;
+        double rightBackPower = feedforward.compute(wheelVels.rightBack) / voltage;
+        double rightFrontPower = feedforward.compute(wheelVels.rightFront) / voltage;
+
+
+
+
+        setMotorPowers(leftFrontPower, leftBackPower, rightBackPower, rightFrontPower);
+
     }
 }

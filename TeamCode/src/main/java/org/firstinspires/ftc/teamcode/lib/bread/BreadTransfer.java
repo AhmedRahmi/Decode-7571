@@ -1,33 +1,77 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
+import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 
 public class BreadTransfer {
 
     Servo leftGate;
     Servo rightGate;
 
+    NormalizedColorSensor colorSensor;
 
-    double gateOpenTime = -1;
+    NormalizedRGBA color;
+
+    NormalizedRGBA greenBall = new NormalizedRGBA();
+    NormalizedRGBA purpleBall = new NormalizedRGBA();
+
+    NormalizedRGBA noBall = new NormalizedRGBA(); // bowler chucked it at his head! dangerous stuff!
+
+
+
+    double ballScore = 0;
+    boolean ballDetected = false;
+    float colorSensorGain = 18;
+
+
+    double gateOpenTime = Double.NaN;
 
     PositionableMotor conveyor;
 
 
-    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate) {
+    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, NormalizedColorSensor colorSensor) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
+        this.colorSensor = colorSensor;
 
         this.leftGate = leftGate;
         this.rightGate = rightGate;
+
+        greenBall.red = 0.400f;
+        greenBall.green = 0.830f;
+        greenBall.blue = 0.671f;
+
+
+        purpleBall.red = 0.431f;
+        purpleBall.green = 0.799f;
+        purpleBall.blue = 0.700f;
+
+        noBall.red = 0.377f;
+        noBall.green = 0.736f;
+        noBall.blue = 0.613f; // do real average tuning later better false positive than negative
+
+        this.colorSensor.setGain(colorSensorGain);
+        updateColor();
+        this.ballScore = color.green;
+    }
+
+    public void updateColor () {
+        color = colorSensor.getNormalizedColors();
     }
 
 
     public void spinUp() {
         conveyor.setPower(1);
     }
+
+    public void spinUp(double power) {
+        conveyor.setPower(power);
+    }
+
 
     public void stop () {
         conveyor.setPower(0);
@@ -37,17 +81,74 @@ public class BreadTransfer {
         conveyor.setPower(-1);
     }
 
-    public void passToShooter (double time) {
-        stop();
-        openGate();
+    public int passToShooter (double time) {
 
-        if(this.gateOpenTime == -1) {
+        if(Double.isNaN(this.gateOpenTime)) {
             this.gateOpenTime = time;
-        } else if (time - this.gateOpenTime > 1_000) {
-            spinUp();
-        } else if (time - this.gateOpenTime > 1_500) {
-            this.gateOpenTime = -1;
+            return 0;
         }
+
+        else if (time - this.gateOpenTime < 35) {
+            stop();
+            return 1;
+        }
+
+        else if (time - this.gateOpenTime < 70) {
+            spinUp();
+            return 2;
+        }
+
+        else if (time - this.gateOpenTime > 105) {
+            stop();
+            this.gateOpenTime = Double.NaN;
+            return 3;
+        }
+
+        return -1;
+    }
+
+    public void cancelShot() {
+        this.gateOpenTime = Double.NaN;
+    }
+
+
+    public String telemLog4ColSense () {
+        return "RGB: " + color.red + " " + color.green + " " + color.blue;
+    }
+
+    public void updateBallScore() {
+        double pr = score(color.red, noBall.red,  purpleBall.red);
+        double pg = score(color.green, noBall.green, purpleBall.green);
+        double pb = score(color.blue, noBall.blue, purpleBall.blue);
+        double gr = score(color.red, noBall.red,  greenBall.red);
+        double gg = score(color.green, noBall.green, greenBall.green);
+        double gb = score(color.blue, noBall.blue, greenBall.blue);
+
+
+
+        ballScore = Math.max(pr + pg + pb, gr + gg + gb) * 0.33333;
+
+        ballDetected = ballScore > 0.4;
+    }
+
+
+    // incomprehensible, I made it in rage but fr its just value,  bad value, target it returns 1 if at target, -1 if bad value away form target, tihi
+    double score (double v, double e, double a) {
+        double d = Math.abs(e-a);
+        double x = Math.abs(v-a);
+        return (1-x/d);
+    }
+
+    public double getBallScore () {
+        return ballScore;
+    }
+
+    public boolean isBallDetected() {
+        return ballDetected;
+    }
+
+    public boolean isBallDetected(double threshold) {
+        return ballScore > threshold;
     }
 
 
