@@ -10,6 +10,8 @@ public class AutoActions {
 
     public static BreadBot breadBot;
 
+    public static String shootStatusExit = "";
+
     public static ElapsedTime deltaTimer = new ElapsedTime();
 
     public static void setBreadBot(BreadBot breadBot) {
@@ -94,11 +96,14 @@ public class AutoActions {
     }
 
     public static class SpinUpIntakeAction implements Action {
-
+        double power = 1;
         public SpinUpIntakeAction () {}
+        public SpinUpIntakeAction (double power) {
+            this.power = power;
+        }
 
         public boolean run (TelemetryPacket t) {
-            breadBot.intake.spinUp();
+            breadBot.intake.spinUp(power);
             breadBot.transfer.spinUp();
 
 
@@ -245,6 +250,8 @@ public class AutoActions {
         double shootEndTime;
         double spinUpEndTime;
 
+        double shootStartTime;
+
 
         boolean firstTime = true;
 
@@ -262,7 +269,36 @@ public class AutoActions {
             this.id = id;
         }
 
-        public boolean run (TelemetryPacket t) {
+//        @Override
+//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+//
+//            double currTime = deltaTimer.milliseconds();
+//
+//            if(firstTime) {
+//                firstTime = false;
+//                shootStartTime = currTime;
+//                return true;
+//            }
+//
+//            if(!breadBot.transfer.isBallDetected(0.2)) {
+//                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+//            } else {
+//                if(breadBot.shooter.isAtSpeed()) {
+//                    breadBot.transfer.spinUp();
+//                } else {
+//                    breadBot.transfer.stop();
+//                }
+//            }
+//
+//            if(currTime - shootStartTime < 2300) {
+//                return true;
+//            }
+//
+//            return false;
+//        }
+
+
+                public boolean run (TelemetryPacket t) {
             // ok technically nothing should happen before start but this is setup
 
             double currTime = deltaTimer.milliseconds();
@@ -270,12 +306,14 @@ public class AutoActions {
 
             t.put("ballNum", numFired);
             t.put("state", state);
+            t.put("shoot status", shootStatusExit);
 
             if(state == States.WAIT_FOR_SHOOTER) {
 
                 if(firstTime) {
+                    AutoActions.shootStatusExit += "/ ";
                     firstTime = false;
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel * 1.01);
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 3);
                 }
 
                 if(!breadBot.shooter.isAtSpeed()) {
@@ -283,7 +321,7 @@ public class AutoActions {
                     return true;
                 }
 
-                breadBot.transfer.spinUp();
+                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                 spinUpEndTime = currTime;
                 state = States.TRANSFERRING;
 
@@ -293,6 +331,8 @@ public class AutoActions {
             if(state == States.TRANSFERRING) {
                 t.put("time", currTime - spinUpEndTime);
                 if(currTime - spinUpEndTime > 1200) {
+                    AutoActions.shootStatusExit += "X ";
+                    t.put("shoot status", shootStatusExit);
                     breadBot.transfer.stop();
                     return false;
                 }
@@ -316,7 +356,7 @@ public class AutoActions {
                     return true;
                 }
 
-                breadBot.transfer.spinUp();
+                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                 state = States.SHOOTING;
 
                 return true;
@@ -324,11 +364,13 @@ public class AutoActions {
 
             if(state == States.SHOOTING) {
                 if(breadBot.shooter.isAtSpeed()) {
-                    breadBot.transfer.spinUp();
+                    shootStartTime = currTime;
+                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                     return true;
                 }
 
-                breadBot.transfer.stop();
+                if(numFired < 2) { breadBot.transfer.stop(); }
+
                 state = States.RESETTING;
                 shootEndTime = currTime;
 
@@ -337,18 +379,28 @@ public class AutoActions {
 
 
             if(state == States.RESETTING) {
-                if(currTime - shootEndTime < 50) {
-                    breadBot.transfer.stop();
+
+                if(currTime - shootEndTime < 25) {
                     return true;
                 }
 
+                if(numFired < 2) { breadBot.transfer.stop(); }
+
+                if(numFired == 0) {
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 3);
+                }
+
                 numFired ++;
+
+                AutoActions.shootStatusExit += "F ";
                 state = States.WAIT_FOR_SHOOTER;
 
-                breadBot.shooter.spinUp(breadBot.shooter.targetVel * 0.99);
 
 
-                if(numFired >= 3) {
+
+                if(numFired >= 3 && currTime - shootEndTime > 100) {
+                    AutoActions.shootStatusExit += "D ";
+                    t.put("shoot status", shootStatusExit);
                     return false;
                 }
 

@@ -33,12 +33,14 @@ import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.ControlSystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
@@ -511,6 +513,57 @@ public final class MecanumDrive {
                 defaultTurnConstraints,
                 defaultVelConstraint, defaultAccelConstraint
         );
+    }
+
+
+    public final class CorrectionAction implements Action {
+        Pose2dDual<Time> targetPose;
+        double timeLim;
+        ElapsedTime deltaTimer = new ElapsedTime();
+        boolean firstRun = true;
+        double startTime;
+        public CorrectionAction (Pose2d targetPose, double timeLim) {
+            this.targetPose = Pose2dDual.constant(targetPose,3);
+
+            this.timeLim = timeLim;
+        }
+
+        public boolean run(TelemetryPacket t) {
+            if(firstRun) {
+                firstRun = false;
+                startTime = deltaTimer.milliseconds();
+                return true;
+            }
+
+            if(deltaTimer.milliseconds() - startTime < timeLim) {
+                PoseVelocity2d actualPoseVel = localizer.update();
+                Pose2d actualPose = localizer.getPose();
+
+
+                PoseVelocity2dDual<Time> control = new HolonomicController(
+                        PARAMS.axialGain,PARAMS.lateralGain,PARAMS.headingGain,
+                        PARAMS.axialVelGain, PARAMS.lateralVelGain, PARAMS.headingVelGain
+                ).compute(targetPose, actualPose, actualPoseVel);
+
+                MecanumKinematics.WheelVelocities<Time> wheelVels = kinematics.inverse(control);
+
+                MotorFeedforward feedforward = new MotorFeedforward(PARAMS.kS, PARAMS.kV / PARAMS.inPerTick, PARAMS.kA / PARAMS.inPerTick);
+                double voltage = voltageSensor.getVoltage();
+
+                double leftFront = feedforward.compute(wheelVels.leftFront) / voltage;
+                double leftBack = feedforward.compute(wheelVels.leftBack) / voltage;
+                double rightFront = feedforward.compute(wheelVels.rightFront) / voltage;
+                double rightBack = feedforward.compute(wheelVels.rightBack) / voltage;
+
+                setMotorPowers(leftFront, leftBack, rightBack, rightFront);
+
+                return true;
+            }
+
+            setMotorPowers(0,0,0,0);
+
+            return false;
+        }
     }
 
     public void setMotorPowers(double leftFrontPower,double leftBackPower, double rightBackPower, double rightFrontPower) {

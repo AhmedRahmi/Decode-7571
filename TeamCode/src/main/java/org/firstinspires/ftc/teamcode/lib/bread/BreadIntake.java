@@ -16,6 +16,10 @@ public class BreadIntake extends PositionableMotor {
         setPower(1);
     }
 
+    public void spinUp (double power) {
+        setPower(power);
+    }
+
     public void stop () {
         setPower(0);
     }

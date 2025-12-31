@@ -1,9 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
@@ -15,6 +13,9 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
     public static double encoderTau = 0.01;
     public static double kA = 0.0006;
     public static double kP = 0.0035;
+    public static double kD = 0.0035;
+
+    public static double kJ = 0.0000;
     public static double kStatic = 0.006;
     public static double kV = 0.0052;
     public static double maxAcc = 1000;
@@ -69,10 +70,10 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
                 targetRPS = 50;
             }
 
-            motor.setFeedforward(kStatic, kV, kA);
+            motor.setFeedforward(kStatic, kV, kA, kJ);
             motor.setEncoderTau(encoderTau);
             motor.setTrajectoryLimits(trajectoryTau, maxJerk, maxAcc);
-            motor.setKPVel(kP);
+            motor.setFeedback(kP);
 
             bread.shooter.spinUp(targetRPS);
             bread.shooter.update();

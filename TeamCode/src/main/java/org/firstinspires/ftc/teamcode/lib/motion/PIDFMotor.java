@@ -12,12 +12,14 @@ public class PIDFMotor extends PositionableMotor {
 
     double kV;
     double kA;
+    double kJ;
     double kStatic;
     double rpm;
 
     double rawTargetVel;
     double targetVel;
     double targetAcc;
+    double targetJerk;
     double estimatedVel = 0;
 
     double lastUpdateTime = 0;
@@ -79,6 +81,7 @@ public class PIDFMotor extends PositionableMotor {
         trajectorySmoother.update(rawTargetVel, time);
         this.targetVel = trajectorySmoother.getValue();
         this.targetAcc = trajectorySmoother.getDerivative();
+        this.targetJerk = trajectorySmoother.getJerk();
     }
 
 
@@ -98,7 +101,7 @@ public class PIDFMotor extends PositionableMotor {
         return kPVel;
     }
 
-    public void setKPVel(double kPVel) {
+    public void setFeedback(double kPVel) {
         this.kPVel = kPVel;
     }
 
@@ -106,6 +109,13 @@ public class PIDFMotor extends PositionableMotor {
         this.kV = kV;
         this.kStatic = kStatic;
         this.kA = kA;
+    }
+
+    public void setFeedforward(double kStatic, double kV, double kA, double kJ) {
+        this.kV = kV;
+        this.kStatic = kStatic;
+        this.kA = kA;
+        this.kJ = kJ;
     }
 
     public void setEncoderTau (double tau) {
