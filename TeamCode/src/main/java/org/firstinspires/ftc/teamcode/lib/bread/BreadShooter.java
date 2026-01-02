@@ -20,13 +20,14 @@ public class BreadShooter {
 
 
     public static double encoderTau = 0.01;
-    public static double kA = 0.0006;
-    public static double kP = 0.0035;
-    public static double kStatic = 0.006;
-    public static double kV = 0.0052;
+    public static double kA = 0.00004;
+    public static double kP = 0.00018;
+    public static double kStatic = 0.00006;
+    public static double kV = 0.00042;
     public static double maxAcc = 1000;
     public static double maxJerk = 7000;
-    public static double trajectoryTau = 0.30;
+    public static double trajectoryTau = 0.4;
+
 
 
     public double motorRPS = 0;
@@ -93,7 +94,7 @@ public class BreadShooter {
         motorRPS = getRPS();
 
 
-        return Math.abs (motorRPS - targetVel) < 2.5;
+        return Math.abs (motorRPS - targetVel) < 1.5;
 
 //        return true;
     }

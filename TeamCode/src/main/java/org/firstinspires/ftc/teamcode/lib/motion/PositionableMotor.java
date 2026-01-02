@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.lib.motion;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 
 public class PositionableMotor {
@@ -92,6 +93,7 @@ public class PositionableMotor {
         this.lowerLimit = rotations;
         this.limitsEnabled = true;
     }
+
 
     public void setUpperLimit(double rotations){
         this.upperLimit = rotations;
@@ -251,6 +253,10 @@ public class PositionableMotor {
 
     public void setRawVelocity(double velocity) {this.motor.setVelocity(velocity);}
 
+    public double getCurrent() {
+        return this.motor.getCurrent(CurrentUnit.AMPS);
+
+    }
     public void setRawPosition (int position){
         this.motor.setTargetPosition(position);
         this.motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);

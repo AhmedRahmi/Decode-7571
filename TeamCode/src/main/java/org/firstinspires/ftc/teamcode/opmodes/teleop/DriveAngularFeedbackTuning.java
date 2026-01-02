@@ -59,7 +59,7 @@ public class DriveAngularFeedbackTuning extends BreadTeleOp {
                 target = 0;
             }
 
-            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0, 0, -target);
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0, 0, -target, false);
 
 
             double[] vels = bread.drive.getSmootherData();

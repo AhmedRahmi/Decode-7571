@@ -60,7 +60,7 @@ public class DriveLateralFeedbackTuning extends BreadTeleOp {
                 target = 0;
             }
 
-            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0, -target, 0);
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0, -target, 0, false);
 
 
             double[] vels = bread.drive.getSmootherData();

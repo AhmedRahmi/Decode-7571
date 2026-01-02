@@ -74,7 +74,7 @@ public class PIDFMotor extends PositionableMotor {
 
         controlOutput = feedback + feedforward;
 
-        this.setPower (controlOutput/voltage);
+        this.setPower (controlOutput);
     }
 
     public void updateTargetVel (double time) {
@@ -134,6 +134,9 @@ public class PIDFMotor extends PositionableMotor {
 
     public double getEstimatedVel() {
         return estimatedVel;
+    }
+    public double getEstimatedAccel() {
+        return encoderSmoother.getDerivative();
     }
 
     public double getTargetVel() {

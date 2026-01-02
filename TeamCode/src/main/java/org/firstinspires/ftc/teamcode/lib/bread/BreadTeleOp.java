@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,6 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.Drawing;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 import org.firstinspires.ftc.teamcode.lib.util.AngleHelper;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
@@ -45,7 +47,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
     }
 
     public void update() {
-        double delta = getDelta();
+        double dt = getDelta();
 
         resetDelta();
 
@@ -65,6 +67,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
             gyroOffset = robotYaw;
         }
 
+        Pose2d goalPose = new Pose2d(BreadConstants.TILE_LEN * 3,BreadConstants.TILE_LEN * 3,0);
+        boolean pointAtGoal = gamepad1.x;
+        double headingCorrection = bread.drive.getHeadingCorrection(pose, goalPose, vel, dt);
 
         double forward;
         double strafe;
@@ -87,8 +92,12 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 //        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
 
-        bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate);
 
+        if(pointAtGoal) {
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, headingCorrection, true);
+        } else {
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate, false);
+        }
 
         switch (this.currentControlMode){
 
@@ -201,6 +210,15 @@ public abstract class BreadTeleOp extends BreadOpMode {
         dashTelem.addData("vel", vel.linearVel.norm());
         dashTelem.addData("shotStatus", shotStatus);
 
+
+        dashTelem.addData("headingCorrection", headingCorrection / BreadConstants.MAX_ANGULAR_VEL);
+
+
+        TelemetryPacket packet = new TelemetryPacket();
+        packet.fieldOverlay().setStroke("#3F51B5");
+        Drawing.drawRobot(packet.fieldOverlay(), pose);
+        packet.fieldOverlay().fillCircle(goalPose.position.x, goalPose.position.y, 10);
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         dashTelem.update();
 

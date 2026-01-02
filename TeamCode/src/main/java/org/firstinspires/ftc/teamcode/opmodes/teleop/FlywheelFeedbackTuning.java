@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
@@ -39,6 +40,8 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
+        double initialVoltage = bread.drive.drive.voltageSensor.getVoltage();
+
         waitForStart();
 
 
@@ -62,9 +65,9 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
 
             if(period <= 5) {
                 targetRPS = 75;
-            } else if (period <= 10) {
+            } else if(period <= 10) {
                 targetRPS = 50;
-            } else if (period <= 15) {
+            } else if(period <= 15) {
                 targetRPS = 0;
             } else {
                 targetRPS = 50;
@@ -85,8 +88,16 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             dashTelem.addData("smoothed", motor.getTargetVel() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("actual", bread.shooter.getRPS());
             dashTelem.addData("estimated", motor.getEstimatedVel() / BreadConstants.SHOOTER_TPR);
+            dashTelem.addData("accel", motor.getEstimatedAccel() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("resid", bread.shooter.getRPS() * BreadConstants.SHOOTER_TPR - motor.getEstimatedVel()  );
             dashTelem.addData("deltaTime", dt);
+
+            dashTelem.addData("currentDrawn", motor.getCurrent());
+            dashTelem.addData("estimatedResistance", (bread.drive.drive.voltageSensor.getVoltage()-initialVoltage)/motor.getCurrent());
+
+            dashTelem.addData("volt per pow", (bread.drive.drive.voltageSensor.getVoltage()-initialVoltage)/(period/50));
+
+            dashTelem.addData("initVolt", initialVoltage);
             dashTelem.update();
         }
     }

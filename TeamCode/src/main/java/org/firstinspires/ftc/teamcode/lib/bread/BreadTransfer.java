@@ -133,10 +133,19 @@ public class BreadTransfer {
 
 
     // incomprehensible, I made it in rage but fr its just value,  bad value, target it returns 1 if at target, -1 if bad value away form target, tihi
-    double score (double v, double e, double a) {
+    private double score (double v, double e, double a) {
         double d = Math.abs(e-a);
         double x = Math.abs(v-a);
         return (1-x/d);
+    }
+
+    public void updatePurple() {
+        updateColor();
+        this.purpleBall = this.color;
+    }
+    public void updateNoBall() {
+        updateColor();
+        this.noBall = this.color;
     }
 
     public double getBallScore () {

@@ -10,6 +10,7 @@ import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -23,43 +24,45 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import java.util.Arrays;
 
 
-@Autonomous (name="small zone 3+6", group="Comp Autos")
-public class SmallZoneAuto3Plus6 extends BreadAutonomous {
+@Autonomous (name="BLUE | small zone 3+6", group="Comp Autos")
+public class BlueSmallZoneAuto3Plus6 extends BreadAutonomous {
 
     Pose2d pose = new Pose2d(
             -BreadConstants.TILE_LEN * 3 + BreadConstants.BOT_LENGTH*0.5,
             BreadConstants.TILE_LEN - BreadConstants.BOT_WIDTH*0.5,
             Math.PI
     );
-
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.5, BreadConstants.TILE_LEN * 5);
+    Vector2d shootLocation = new Vector2d(
+            -BreadConstants.TILE_LEN * 2,
+            BreadConstants.TILE_LEN * 0.25
+    );
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.4 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
-            -BreadConstants.TILE_LEN * 2.5,
-            BreadConstants.TILE_LEN * 0.5,
+            shootLocation,
             shootAngle
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 6,
+            BreadConstants.TILE_LEN * 0.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 6,
+            -BreadConstants.TILE_LEN * 0.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5 - 6,
+            -BreadConstants.TILE_LEN * 1.5,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+5;
-    double intakeEndY = BreadConstants.TILE_LEN * 2.0+2;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+6;
 
 
     @Override
@@ -95,8 +98,8 @@ public class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose)
-                        .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .setTangent(-Math.PI/4)
+                        .splineToLinearHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
                         .build()
         );
 
@@ -111,7 +114,7 @@ public class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action driveToFirstLine = drive.actionBuilder(shootPose)
                 .setTangent(Math.PI/4)
-                .splineToSplineHeading(line3Pose,Math.PI/2, superSpeed, superAccel)
+                .splineToSplineHeading(line3Pose,Math.PI/2)
                 .build();
 
         Action getFirstLine = getLine(line3Pose, driveToFirstLine);
@@ -133,7 +136,7 @@ public class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action driveToSecondLine = drive.actionBuilder(shootPose)
                 .setTangent(Math.PI/8)
-                .splineToSplineHeading(line2Pose,Math.PI/2, superSpeed, superAccel)
+                .splineToSplineHeading(line2Pose,Math.PI/2)
                 .build();
 
         Action getSecondLine = getLine(line2Pose, driveToSecondLine);
@@ -156,12 +159,15 @@ public class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
+                correctShootingPosition(),
                 fireAll(),
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
+                correctShootingPosition(),
                 fireAll(),
                 getSecondLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
+                correctShootingPosition(),
                 fireAll(),
                 gtfo
         );
@@ -197,13 +203,13 @@ public class SmallZoneAuto3Plus6 extends BreadAutonomous {
     }
 
     public Action correctShootingPosition () {
-        return bread.drive.drive.new CorrectionAction(shootPose, 100);
+        return bread.drive.drive.new CorrectionAction(shootPose, 200);
     }
 
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.725 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.825 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }

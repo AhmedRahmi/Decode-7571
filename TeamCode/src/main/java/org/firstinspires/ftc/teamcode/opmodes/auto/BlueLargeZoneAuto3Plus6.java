@@ -23,8 +23,8 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import java.util.Arrays;
 
 
-@Autonomous (name="large zone 3+6", group="Comp Autos")
-public class LargeZoneAuto3Plus6 extends BreadAutonomous {
+@Autonomous (name="BLUE | large zone 3+6", group="Comp Autos")
+public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
 
     Pose2d pose = new Pose2d(
             BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,

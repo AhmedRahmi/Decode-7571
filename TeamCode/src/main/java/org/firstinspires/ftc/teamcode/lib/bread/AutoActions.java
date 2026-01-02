@@ -11,6 +11,7 @@ public class AutoActions {
     public static BreadBot breadBot;
 
     public static String shootStatusExit = "";
+    public static String stateHistory = "";
 
     public static ElapsedTime deltaTimer = new ElapsedTime();
 
@@ -250,6 +251,8 @@ public class AutoActions {
         double shootEndTime;
         double spinUpEndTime;
 
+        boolean firstResetTime = false;
+
         double shootStartTime;
 
 
@@ -298,7 +301,7 @@ public class AutoActions {
 //        }
 
 
-                public boolean run (TelemetryPacket t) {
+        public boolean run (TelemetryPacket t) {
             // ok technically nothing should happen before start but this is setup
 
             double currTime = deltaTimer.milliseconds();
@@ -307,11 +310,19 @@ public class AutoActions {
             t.put("ballNum", numFired);
             t.put("state", state);
             t.put("shoot status", shootStatusExit);
+            t.put("state history", stateHistory);
+
+            // it happened once I dont want it to happen again
+
+            if(numFired >= 3 && state != States.RESETTING) {
+                return false; // what the fuck
+            }
 
             if(state == States.WAIT_FOR_SHOOTER) {
 
                 if(firstTime) {
                     AutoActions.shootStatusExit += "/ ";
+                    AutoActions.stateHistory += "/ ";
                     firstTime = false;
                     breadBot.shooter.spinUp(breadBot.shooter.targetVel + 3);
                 }
@@ -324,6 +335,7 @@ public class AutoActions {
                 breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                 spinUpEndTime = currTime;
                 state = States.TRANSFERRING;
+                AutoActions.stateHistory += "WS T ";
 
                 return true;
             }
@@ -338,7 +350,7 @@ public class AutoActions {
                 }
 
 
-                if(!breadBot.transfer.isBallDetected(0.2)) {
+                if(!breadBot.transfer.isBallDetected(0.4)) {
                     breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                     return true;
                 }
@@ -346,6 +358,7 @@ public class AutoActions {
                 breadBot.transfer.stop();
                 state = States.WAIT_FOR_TRANSFER;
                 transferEndTime = currTime;
+                AutoActions.stateHistory += "WT ";
 
                 return true;
             }
@@ -358,6 +371,8 @@ public class AutoActions {
 
                 breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                 state = States.SHOOTING;
+                AutoActions.stateHistory += "S ";
+
 
                 return true;
             }
@@ -374,35 +389,47 @@ public class AutoActions {
                 state = States.RESETTING;
                 shootEndTime = currTime;
 
+                firstResetTime = true;
+
+                AutoActions.stateHistory += "R ";
+
                 return true;
             }
 
 
             if(state == States.RESETTING) {
 
+                if(firstResetTime) {
+                    AutoActions.shootStatusExit += "F ";
+                    firstResetTime = false;
+                    numFired ++;
+                    return true;
+                }
+
                 if(currTime - shootEndTime < 25) {
                     return true;
                 }
 
-                if(numFired < 2) { breadBot.transfer.stop(); }
+                if(numFired < 3) { breadBot.transfer.stop(); }
 
-                if(numFired == 0) {
+                if(numFired == 1) {
                     breadBot.shooter.spinUp(breadBot.shooter.targetVel - 3);
                 }
-
-                numFired ++;
-
-                AutoActions.shootStatusExit += "F ";
-                state = States.WAIT_FOR_SHOOTER;
-
-
-
 
                 if(numFired >= 3 && currTime - shootEndTime > 100) {
                     AutoActions.shootStatusExit += "D ";
                     t.put("shoot status", shootStatusExit);
+
+
                     return false;
                 }
+
+
+
+
+                if(numFired < 3) { state = States.WAIT_FOR_SHOOTER; }
+
+
 
                 return true;
             }

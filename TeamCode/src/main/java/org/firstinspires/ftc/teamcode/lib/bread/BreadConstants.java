@@ -24,9 +24,11 @@ public class BreadConstants {
     // drive / teleop pid related //
 
 
-    public static double KP_FORWARD = 1.45;
-    public static double KP_LATERAL = 1.5;
-    public static double KP_ANGULAR = 1.3;
+    public static double KP_FORWARD_VEL = 1.45;
+    public static double KP_LATERAL_VEL = 1.5;
+    public static double KP_ANGULAR_VEL = 1.3;
+
+    public static double KP_ANGULAR_POS = 1;
 
     public static double MAX_FORWARD_VEL = 50; // inches/sec, just a guess
     public static double MAX_LATERAL_VEL = 50; // note should not be same in final because mecanum is less efficient strafing
