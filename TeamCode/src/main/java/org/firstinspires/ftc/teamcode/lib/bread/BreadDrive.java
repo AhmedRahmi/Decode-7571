@@ -193,7 +193,7 @@ public class BreadDrive {
 
         Rotation2d targetHeading = Rotation2d.fromDouble(Math.atan2(difference.y, difference.x));
 
-        Rotation2d actualHeading = actualPose.heading;
+        Rotation2d actualHeading = actualPose.heading.plus(Math.PI);
 
 
         double errorRadians = actualHeading.minus(targetHeading);

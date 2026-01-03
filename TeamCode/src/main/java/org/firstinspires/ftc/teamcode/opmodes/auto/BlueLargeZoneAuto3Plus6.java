@@ -19,12 +19,15 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.bread.AutoActions;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadAutonomous;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
+import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
 
 import java.util.Arrays;
 
 
-@Autonomous (name="BLUE | large zone 3+6", group="Comp Autos")
+@Autonomous (name="BLUE | large zone 3+6", group="Comp Autos", preselectTeleOp = "AdvancedDrive")
 public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
+
+
 
     Pose2d pose = new Pose2d(
             BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
@@ -69,6 +72,8 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
         ElapsedTime timer = new ElapsedTime();
+
+        BreadGlobal.setBlueAlliance();
 
 
 
@@ -181,6 +186,10 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
                         new AutoActions.UpdateSubsystemsAction()
                 )
         );
+
+        drive.updatePoseEstimate();
+        BreadGlobal.startPose = drive.localizer.getPose();
+
     }
 
     public Action getLine(Pose2d pose, Action driveTo) {
