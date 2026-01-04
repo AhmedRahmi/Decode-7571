@@ -5,6 +5,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.lib.bread.BreadBallistics;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 
@@ -59,7 +60,7 @@ public class FlywheelDistanceLUTTuning extends BreadTeleOp {
             } else if(gamepad1.right_trigger > 0.5) {
                 bread.transfer.openGate();
 
-                bread.shooter.spinUp(FLYWHEEL_RPS);
+                bread.shooter.spinUp(BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
 
                 if(bread.shooter.isAtSpeed()) {
 
@@ -75,10 +76,8 @@ public class FlywheelDistanceLUTTuning extends BreadTeleOp {
                 }
             }
 
-
-
-
             dashTelem.addData("distance", distance);
+            dashTelem.addData("targetRPM", (distance)/(Math.sqrt(0.0383324 * distance - 1.04426)));
             dashTelem.update();
         }
     }

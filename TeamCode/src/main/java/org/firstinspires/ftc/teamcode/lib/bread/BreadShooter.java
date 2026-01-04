@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
+import org.firstinspires.ftc.teamcode.lib.util.MultiLUT;
 
 public class BreadShooter {
 
@@ -17,7 +18,6 @@ public class BreadShooter {
     double targetVel;
 
     VoltageSensor voltageSensor;
-
 
     public static double encoderTau = 0.01;
     public static double kA = 0.00004;

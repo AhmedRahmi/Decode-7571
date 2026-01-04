@@ -26,6 +26,8 @@ public class BreadDrive {
     public MecanumDrive drive;
     public BNO055IMU imu;
 
+    public double effectiveDist;
+
     private double currentForwardVel = 0;
     private double currentLateralVel = 0;
     private double currentAngularVel = 0;
@@ -191,9 +193,21 @@ public class BreadDrive {
     public double getHeadingCorrection (Pose2d actualPose, Pose2d goalPose, PoseVelocity2d actualVel, double dt) {
         Vector2d difference = goalPose.position.minus(actualPose.position);
 
-        Rotation2d targetHeading = Rotation2d.fromDouble(Math.atan2(difference.y, difference.x));
 
+        Rotation2d goalHeading = Rotation2d.fromDouble(Math.atan2(difference.y, difference.x));
         Rotation2d actualHeading = actualPose.heading.plus(Math.PI);
+        PoseVelocity2d goalRelativeVelocity = goalHeading.inverse().times(actualVel);
+
+        double[] trajectory = BreadBallistics.getEffectiveTrajectoryAtSpeed(difference.norm(), goalRelativeVelocity.linearVel.x);
+        double flightTime = trajectory[1];
+        effectiveDist = trajectory[0];
+
+        double ballVelo = effectiveDist/flightTime;
+
+        Rotation2d targetHeading = goalHeading.plus(
+                Math.asin(goalRelativeVelocity.linearVel.x/ballVelo)
+        );
+
 
 
         double errorRadians = actualHeading.minus(targetHeading);

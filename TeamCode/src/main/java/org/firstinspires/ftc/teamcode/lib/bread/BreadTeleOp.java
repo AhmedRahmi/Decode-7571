@@ -48,6 +48,12 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         deltaTimer = new ElapsedTime();
 
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            gyroOffset = Math.PI;
+        } else {
+            gyroOffset = -Math.PI;
+        }
+
     }
 
     public void update() {
@@ -175,9 +181,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     shooterPercent = 1800.0/2380.0;
                 }
 
+                double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
 
-
-                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * shooterPercent);
+                bread.shooter.spinUp(shooterRPM);
 
 
                 if(fire) {
