@@ -3,11 +3,14 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadBallistics;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
+
+import java.util.Vector;
 
 @TeleOp @Config
 public class FlywheelDistanceLUTTuning extends BreadTeleOp {
@@ -40,7 +43,9 @@ public class FlywheelDistanceLUTTuning extends BreadTeleOp {
 
             double headingCorr = bread.drive.getHeadingCorrection(pose, goalPose, vel, dt);
 
-            bread.drive.roadrunnerPIDFOD(pose,vel,pose.heading.toDouble(),forward,strafe, headingCorr, true);
+            Vector2d difference = goalPose.position.minus(pose.position);
+
+            bread.drive.roadrunnerPIDFOD(pose,vel,Math.atan2(difference.y, difference.x)+Math.PI,forward,strafe, headingCorr, true);
 
 
             double distance = goalPose.position.minus(pose.position).norm();
@@ -77,7 +82,9 @@ public class FlywheelDistanceLUTTuning extends BreadTeleOp {
             }
 
             dashTelem.addData("distance", distance);
-            dashTelem.addData("targetRPM", (distance)/(Math.sqrt(0.0383324 * distance - 1.04426)));
+            dashTelem.addData("effective distance", bread.drive.effectiveDist);
+            dashTelem.addData("targetRPS", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
+            dashTelem.addData("error", bread.drive.lastErrorRadians * distance);
             dashTelem.update();
         }
     }

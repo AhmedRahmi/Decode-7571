@@ -32,6 +32,8 @@ public class BreadDrive {
     private double currentLateralVel = 0;
     private double currentAngularVel = 0;
 
+    public double lastErrorRadians;
+
     private Pose2d currentPose = null;
 
 
@@ -196,26 +198,32 @@ public class BreadDrive {
 
         Rotation2d goalHeading = Rotation2d.fromDouble(Math.atan2(difference.y, difference.x));
         Rotation2d actualHeading = actualPose.heading.plus(Math.PI);
-        PoseVelocity2d goalRelativeVelocity = goalHeading.inverse().times(actualVel);
+        PoseVelocity2d goalRelativeVelocity = goalHeading.inverse().times(actualPose.heading.times(actualVel));
 
-        double[] trajectory = BreadBallistics.getEffectiveTrajectoryAtSpeed(difference.norm(), goalRelativeVelocity.linearVel.x);
+        double[] trajectory = BreadBallistics.getEffectiveTrajectoryAtSpeed(difference.norm(), -goalRelativeVelocity.linearVel.x);
         double flightTime = trajectory[1];
         effectiveDist = trajectory[0];
 
-        double ballVelo = effectiveDist/flightTime;
+        double ballVelo = difference.norm()/flightTime; // I think its this instead of effective since thisis real distance over time, not ref frame stuff
 
         Rotation2d targetHeading = goalHeading.plus(
-                Math.asin(goalRelativeVelocity.linearVel.x/ballVelo)
+                Math.asin(-goalRelativeVelocity.linearVel.y/ballVelo)
         );
 
-
-
         double errorRadians = actualHeading.minus(targetHeading);
+
+        double errorDeriv = (errorRadians - lastErrorRadians) / dt;
+        lastErrorRadians = errorRadians;
+
         Rotation2d error = Rotation2d.fromDouble(errorRadians);
 
 
 
-        return errorRadians * BreadConstants.KP_ANGULAR_POS;
+        double movementFeedforward = -goalRelativeVelocity.linearVel.y / difference.norm();
+
+
+
+        return errorRadians * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementFeedforward;
     }
 
 
@@ -224,8 +232,13 @@ public class BreadDrive {
 
         xSmoother.update(forward, time);
         ySmoother.update(-strafe, time);
-        headingSmoother.update(-rotate, time);
 
+
+        if(useHeadingPositionalPID) {
+            headingSmoother.update(-rotate/BreadConstants.MAX_ANGULAR_VEL, time);
+        } else {
+            headingSmoother.update(-rotate, time);
+        }
         double forwardVel = BreadConstants.MAX_FORWARD_VEL * xSmoother.getValue();
         double forwardAcc = BreadConstants.MAX_FORWARD_VEL * xSmoother.getDerivative();
         double lateralVel = BreadConstants.MAX_LATERAL_VEL * ySmoother.getValue();
