@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 
-@TeleOp @Config
+@TeleOp @Config @Disabled
 public class FlywheelFeedforwardTuning extends BreadTeleOp {
 
     public static double alpha = 0.01;

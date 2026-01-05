@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadBallistics;
@@ -12,7 +13,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 
 import java.util.Vector;
 
-@TeleOp @Config
+@TeleOp @Config @Disabled
 public class FlywheelDistanceLUTTuning extends BreadTeleOp {
 
     public static double FLYWHEEL_RPS = 30;

@@ -28,8 +28,8 @@ public class BreadConstants {
     public static double KP_FORWARD_VEL = 1.45;
     public static double KP_LATERAL_VEL = 1.5;
     public static double KP_ANGULAR_VEL = 1.3;
-    public static double KP_ANGULAR_POS = 5;
-    public static double KD_ANGULAR_POS = 2;
+    public static double KP_ANGULAR_POS = 2.5;
+    public static double KD_ANGULAR_POS = 0;
 
     public static double MAX_FORWARD_VEL = 50; // inches/sec, just a guess
     public static double MAX_LATERAL_VEL = 50; // note should not be same in final because mecanum is less efficient strafing

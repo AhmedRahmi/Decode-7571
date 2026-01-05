@@ -6,10 +6,13 @@ import com.acmerobotics.roadrunner.AngularVelConstraint;
 import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Pose2dDual;
+import com.acmerobotics.roadrunner.PoseMap;
 import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -23,48 +26,53 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
 
 import java.util.Arrays;
 
-
-@Autonomous (name="BLUE | large zone 3+6", group="Comp Autos", preselectTeleOp = "AdvancedDrive")
-public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
+public abstract class SmallZoneAuto3Plus3 extends BreadAutonomous {
 
 
+
+    PoseMap poseTransform;
 
     Pose2d pose = new Pose2d(
-            BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
-            BreadConstants.TILE_LEN * 3 - 9 - BreadConstants.BOT_WIDTH*0.5,
+            -BreadConstants.TILE_LEN * 3 + BreadConstants.BOT_LENGTH*0.5,
+            BreadConstants.TILE_LEN - BreadConstants.BOT_WIDTH*0.5,
             Math.PI
     );
+    Vector2d shootLocation = new Vector2d(
+            -BreadConstants.TILE_LEN * 2,
+            BreadConstants.TILE_LEN * 0.25
+    );
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.4 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 4,
-            BreadConstants.TILE_LEN * 0.5,
-            -Math.PI * 3/4
+            shootLocation,
+            shootAngle
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 6,
+            BreadConstants.TILE_LEN * 0.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 6,
+            -BreadConstants.TILE_LEN * 0.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5 - 6,
+            -BreadConstants.TILE_LEN * 1.5,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+5;
-    double intakeEndY = BreadConstants.TILE_LEN * 2.0+2;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+6;
 
 
-    @Override
-    public void runOpMode() {
+    public void runAuto(PoseMap poseTransform) {
+
+        this.poseTransform = poseTransform;
 
         setup();
 
@@ -72,10 +80,6 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
         ElapsedTime timer = new ElapsedTime();
-
-        BreadGlobal.setBlueAlliance();
-
-
 
         VelConstraint superSpeed = new MinVelConstraint(Arrays.asList(
                 bread.drive.drive.kinematics.new WheelVelConstraint(70), // TIL
@@ -86,7 +90,7 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
 
-        this.bread.drive.drive.localizer.setPose(pose); // TODO: we gon try ts but lets not get too mad if it breaks
+        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
 
 
         bread.transfer.closeGate();
@@ -97,76 +101,53 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
         MecanumDrive drive = this.bread.drive.drive;
 
         Action driveToShoot = new SequentialAction(
-                drive.actionBuilder(pose)
-                        .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                drive.actionBuilder(pose, poseTransform)
+                        .setTangent(-Math.PI/4)
+                        .splineToLinearHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
                         .build()
         );
 
 
 
-        Action determinePattern = new SequentialAction(
-                drive.actionBuilder(shootPose)
-                        .turnTo(Math.PI * 7/8)
-                        .build(),
-                new AutoActions.DetectPattern()
-        );
+//        Action determinePattern = new SequentialAction(
+//                drive.actionBuilder(shootPose)
+//                        .turnTo(Math.PI * 7/8)
+//                        .build(),
+//                new AutoActions.DetectPattern()
+//        );
 
-        Action driveToFirstLine = drive.actionBuilder(new Pose2d(shootPose.position,
-                        Math.PI * 7/8))
-                .setTangent(Math.PI/2)
-                .splineToSplineHeading(line1Pose,Math.PI/2, superSpeed, superAccel)
+        Action driveToFirstLine = drive.actionBuilder(shootPose, poseTransform)
+                .setTangent(Math.PI/4)
+                .splineToSplineHeading(line3Pose,Math.PI/2)
                 .build();
 
-        Action getFirstLine = getLine(line1Pose, driveToFirstLine);
+        Action getFirstLine = getLine(line3Pose, driveToFirstLine);
 
 
 
 
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
-                        line1Pose.position.x,
+                        line3Pose.position.x,
                         intakeEndY,
                         Math.PI/2
-                ))
+                ), poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
                         .build();
 
-
-
-        Action driveToSecondLine = drive.actionBuilder(shootPose)
-                .setTangent(Math.PI * 3/4)
-                .splineToSplineHeading(line2Pose,Math.PI/2, superSpeed, superAccel)
-                .build();
-
-        Action getSecondLine = getLine(line2Pose, driveToSecondLine);
-
-        Action driveToShootSecondLine =
-                drive.actionBuilder(new Pose2d(
-                                line2Pose.position.x,
-                                intakeEndY,
-                                Math.PI/2
-                        ))
-                        .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
-                        .build();
-
-
-        Action gtfo = drive.actionBuilder(shootPose)
-                .setTangent(Math.PI * 3/4)
+        Action gtfo = drive.actionBuilder(shootPose, poseTransform)
+                .setTangent(Math.PI/4)
                 .lineToY(shootPose.position.y+10, superSpeed,superAccel)
                 .build();
 
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
+                correctShootingPosition(),
                 fireAll(),
-                determinePattern,
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
-                fireAll(),
-                getSecondLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
+                correctShootingPosition(),
                 fireAll(),
                 gtfo
         );
@@ -189,13 +170,12 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
 
         drive.updatePoseEstimate();
         BreadGlobal.startPose = drive.localizer.getPose();
-
     }
 
     public Action getLine(Pose2d pose, Action driveTo) {
         return new SequentialAction(
                 new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
-                bread.drive.drive.actionBuilder(pose)
+                bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
                         .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
                         .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
@@ -206,13 +186,13 @@ public class BlueLargeZoneAuto3Plus6 extends BreadAutonomous {
     }
 
     public Action correctShootingPosition () {
-        return bread.drive.drive.new CorrectionAction(shootPose, 100);
+        return bread.drive.drive.new CorrectionAction(shootPose, 200);
     }
 
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.725 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.825 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
