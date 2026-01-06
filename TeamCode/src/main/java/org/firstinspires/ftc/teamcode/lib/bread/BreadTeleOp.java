@@ -98,13 +98,13 @@ public abstract class BreadTeleOp extends BreadOpMode {
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1);
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1);
         } else if (gamepad1.right_trigger > 0.05) {
-            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.3;
-            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.3;
-            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.25;
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.27;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.27;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.23;
         } else {
-            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
-            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.8;
-            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.5;
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.7;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.7;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.45;
         }
 
 //        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);

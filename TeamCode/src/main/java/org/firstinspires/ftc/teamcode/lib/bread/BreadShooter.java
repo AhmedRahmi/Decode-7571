@@ -27,14 +27,14 @@ public class BreadShooter {
     public static double maxAcc = 1000;
     public static double maxJerk = 7000;
     public static double trajectoryTau = 0.4;
-
+    public static double kI = 0;
 
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
         this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc);
         this.flywheel.setFeedforward(kStatic,kV,kA);
-        this.flywheel.setFeedback(kP);
+        this.flywheel.setFeedback(kP, kI);
         this.voltageSensor = voltageSensor;
 
 

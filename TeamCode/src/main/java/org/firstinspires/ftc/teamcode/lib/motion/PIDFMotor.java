@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.lib.motion;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
 import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
@@ -25,6 +26,11 @@ public class PIDFMotor extends PositionableMotor {
     double lastUpdateTime = 0;
 
     double kPVel = 1;
+    double kIVel = 0;
+
+
+
+    double integral = 0;
 
 
     double controlOutput;
@@ -65,11 +71,18 @@ public class PIDFMotor extends PositionableMotor {
     public void update(double voltage) {
 
         double time = deltaTimer.seconds();
+        double dt = time - lastUpdateTime;
+        lastUpdateTime = time;
+
         updateTargetVel(time);
         updateVelocityEstimate(time);
 
+
+        integral += (targetVel - estimatedVel) * dt;
+        integral = Range.clip(integral, -0.5/kIVel, 0.5/kIVel);
+
         double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
-        double feedback = kPVel * (targetVel - estimatedVel);
+        double feedback = kPVel * (targetVel - estimatedVel) + kIVel * integral;
 
 
         controlOutput = feedback + feedforward;
@@ -101,8 +114,10 @@ public class PIDFMotor extends PositionableMotor {
         return kPVel;
     }
 
-    public void setFeedback(double kPVel) {
+    public void setFeedback(double kPVel, double kIVel) {
+
         this.kPVel = kPVel;
+        this.kIVel = kIVel;
     }
 
     public void setFeedforward(double kStatic, double kV, double kA) {

@@ -31,8 +31,8 @@ public class BreadConstants {
     public static double KP_ANGULAR_POS = 2.5;
     public static double KD_ANGULAR_POS = 0;
 
-    public static double MAX_FORWARD_VEL = 50; // inches/sec, just a guess
-    public static double MAX_LATERAL_VEL = 50; // note should not be same in final because mecanum is less efficient strafing
+    public static double MAX_FORWARD_VEL = 65; // inches/sec, just a guess
+    public static double MAX_LATERAL_VEL = 65; // note should not be same in final because mecanum is less efficient strafing
     public static double MAX_ANGULAR_VEL = Math.PI * 2; // we using radians/sec IG
 
 
