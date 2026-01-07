@@ -140,6 +140,7 @@ public class AutoActions {
 
         public boolean run (TelemetryPacket t) {
             breadBot.transfer.closeGate();
+            breadBot.transfer.stop();
             return false;
         }
     }
@@ -167,6 +168,7 @@ public class AutoActions {
             // ok technically nothing should happen before start but this is setup
 
             t.put("id", id);
+            t.put("sensor dist", breadBot.transfer.range);
 
             currTime = AutoActions.deltaTimer.milliseconds();
 
@@ -324,7 +326,7 @@ public class AutoActions {
                     AutoActions.shootStatusExit += "/ ";
                     AutoActions.stateHistory += "/ ";
                     firstTime = false;
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 3);
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.3);
                 }
 
                 if(!breadBot.shooter.isAtSpeed()) {
@@ -413,10 +415,13 @@ public class AutoActions {
                 if(numFired < 3) { breadBot.transfer.stop(); }
 
                 if(numFired == 1) {
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 3);
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.3);
                 }
 
-                if(numFired >= 3 && currTime - shootEndTime > 100) {
+
+                breadBot.transfer.spinUp();
+
+                if(numFired >= 3 && currTime - shootEndTime > 300 && !breadBot.transfer.isBallDetected()) {
                     AutoActions.shootStatusExit += "D ";
                     t.put("shoot status", shootStatusExit);
 

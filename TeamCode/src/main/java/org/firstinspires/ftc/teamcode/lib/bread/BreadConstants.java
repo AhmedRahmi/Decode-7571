@@ -12,13 +12,15 @@ public class BreadConstants {
 
     // general... //
 
+    public static double DETECTION_DISTANCE = 0.9;
+
     // drive related... //
     // @TODO: not updated for new season
     public static double IMU_P = 1.1;
     public static double IMU_I = 0.05;
     public static double IMU_D = 0.12;
 
-    public static double BOT_LENGTH = 17.4; // 17 inches
+    public static double BOT_LENGTH = 17.1; // 17 inches
     public static double BOT_WIDTH = 14;
     public static double TILE_LEN = 24;
 
@@ -58,6 +60,8 @@ public class BreadConstants {
 
     public static double CONVEYOR_GEAR_RATIO = 1;
     public static double CONVEYOR_TPR = 537.7;
+
+    public static double MAX_TRANSFER_SPEED = 312.0/60.0;
 
     public static double CONVEYOR_SLOW = 0.67;
 

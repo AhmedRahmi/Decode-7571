@@ -39,29 +39,29 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
     Pose2d shootPose = new Pose2d(
             BreadConstants.TILE_LEN * 0.5 - 4,
             BreadConstants.TILE_LEN * 0.5,
-            -Math.PI * 3/4
+            -Math.PI * 3/4 - 0.05
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 6,
+            BreadConstants.TILE_LEN * 0.5 - 7,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 6,
+            -BreadConstants.TILE_LEN * 0.5 - 7,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5 - 6,
+            -BreadConstants.TILE_LEN * 1.5 - 7,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+5;
-    double intakeEndY = BreadConstants.TILE_LEN * 2.0+2;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+6.7;
 
 
     public void runAuto(PoseMap poseTransform) {
@@ -85,7 +85,15 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
 
-        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            pose = new Pose2d(
+                    BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
+                    -BreadConstants.TILE_LEN * 3 + 9 + BreadConstants.BOT_WIDTH*0.5,
+                    Math.PI
+            );
+        }
+
+        this.bread.drive.drive.localizer.setPose(pose); // TODO: we gon try ts but lets not get too mad if it breaks
 
 
         bread.transfer.closeGate();
@@ -98,7 +106,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose, poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .splineToSplineHeading(new Pose2d(shootPose.position.x + 1, shootPose.position.y - 1, shootPose.heading.toDouble()), -Math.PI * 3/4, superSpeed, superAccel)
                         .build()
         );
 

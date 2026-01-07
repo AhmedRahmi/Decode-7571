@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -246,6 +247,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         dashTelem.addData("vel", vel.linearVel.norm());
+
+        dashTelem.addData("range", bread.transfer.range);
         dashTelem.addData("shotStatus", shotStatus);
 
 

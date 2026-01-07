@@ -39,10 +39,10 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
             Math.PI
     );
     Vector2d shootLocation = new Vector2d(
-            -BreadConstants.TILE_LEN * 2,
-            BreadConstants.TILE_LEN * 0.25
+            -BreadConstants.TILE_LEN * 2 - 1,
+            BreadConstants.TILE_LEN * 0.25 + 1
     );
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.4 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.35 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -50,13 +50,13 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5,
+            BreadConstants.TILE_LEN * 0.5 - 1.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5,
+            -BreadConstants.TILE_LEN * 0.5 - 1.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
@@ -104,7 +104,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose,poseTransform)
                         .setTangent(-Math.PI/4)
-                        .splineToLinearHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
+                        .splineToLinearHeading(new Pose2d(shootPose.position.x, shootPose.position.y, shootPose.heading.toDouble()), -Math.PI/4, superSpeed, superAccel)
                         .build()
         );
 
@@ -217,7 +217,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.825 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.83 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }

@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 
@@ -21,6 +23,7 @@ public class BreadTransfer {
     NormalizedRGBA purpleBall = new NormalizedRGBA();
 
     NormalizedRGBA noBall = new NormalizedRGBA(); // bowler chucked it at his head! dangerous stuff!
+    Double range = Double.POSITIVE_INFINITY;
 
 
 
@@ -32,9 +35,8 @@ public class BreadTransfer {
     double gateOpenTime = Double.NaN;
 
     PositionableMotor conveyor;
-
-
-    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, NormalizedColorSensor colorSensor) {
+    DistanceSensor rangeSensor;
+    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, NormalizedColorSensor colorSensor, DistanceSensor rangeSensor) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
         this.colorSensor = colorSensor;
 
@@ -55,30 +57,32 @@ public class BreadTransfer {
         noBall.blue = 0.613f; // do real average tuning later better false positive than negative
 
         this.colorSensor.setGain(colorSensorGain);
+        this.rangeSensor = rangeSensor;
         updateColor();
         this.ballScore = color.green;
     }
 
     public void updateColor () {
         color = colorSensor.getNormalizedColors();
+        range = rangeSensor.getDistance(DistanceUnit.INCH);
     }
 
 
     public void spinUp() {
-        conveyor.setPower(1);
+        conveyor.rotateSpeed(BreadConstants.MAX_TRANSFER_SPEED);
     }
 
     public void spinUp(double power) {
-        conveyor.setPower(power);
+        conveyor.rotateSpeed(power * BreadConstants.MAX_TRANSFER_SPEED);
     }
 
 
     public void stop () {
-        conveyor.setPower(0);
+        conveyor.rotateSpeed(0);
     }
 
     public void spitOut () {
-        conveyor.setPower(-1);
+        conveyor.rotateSpeed(-BreadConstants.MAX_TRANSFER_SPEED);
     }
 
     public int passToShooter (double time) {
@@ -153,11 +157,11 @@ public class BreadTransfer {
     }
 
     public boolean isBallDetected() {
-        return ballDetected;
+        return range < BreadConstants.DETECTION_DISTANCE;
     }
 
     public boolean isBallDetected(double threshold) {
-        return ballScore > threshold;
+        return range < BreadConstants.DETECTION_DISTANCE;
     }
 
 
