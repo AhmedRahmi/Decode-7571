@@ -92,17 +92,18 @@ public class BreadTransfer {
             return 0;
         }
 
-        else if (time - this.gateOpenTime < 35) {
+        else if (time - this.gateOpenTime < 10) {
             stop();
             return 1;
         }
 
-        else if (time - this.gateOpenTime < 70) {
+
+        else if (time - this.gateOpenTime < 30) {
             spinUp();
             return 2;
         }
 
-        else if (time - this.gateOpenTime > 105) {
+        else if (time - this.gateOpenTime > 70) {
             stop();
             this.gateOpenTime = Double.NaN;
             return 3;
@@ -113,6 +114,10 @@ public class BreadTransfer {
 
     public void cancelShot() {
         this.gateOpenTime = Double.NaN;
+    }
+
+    public boolean isShooting() {
+        return !Double.isNaN(this.gateOpenTime);
     }
 
 

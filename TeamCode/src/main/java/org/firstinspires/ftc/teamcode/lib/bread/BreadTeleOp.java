@@ -192,15 +192,22 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
                     if(bread.shooter.isAtSpeed()) {
 
-                        if(bread.transfer.isBallDetected()) {
+                        if(bread.transfer.isBallDetected() || bread.transfer.isShooting()) {
                             shotStatus = bread.transfer.passToShooter(deltaTimer.milliseconds());
                         } else {
+                            bread.transfer.cancelShot();
+                            bread.transfer.spinUp();
+                        }
+
+                        if(gamepad2.left_trigger > 0.95) {
                             bread.transfer.spinUp();
                         }
                     } else {
+
                         bread.transfer.stop();
 //                        bread.transfer.closeGate();
                         bread.transfer.cancelShot();
+
                     }
 
                 } else {

@@ -147,7 +147,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                 .splineToSplineHeading(line2Pose,Math.PI/2, superSpeed, superAccel)
                 .build();
 
-        Action getSecondLine = getLine(line2Pose, driveToSecondLine);
+        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 3);
 
         Action driveToShootSecondLine =
                 drive.actionBuilder(new Pose2d(
@@ -206,6 +206,19 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                         .setTangent(Math.PI/2)
                         .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
                         .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .build(),
+                new AutoActions.StopIntakeAction(),
+                new AutoActions.StopTransferAction()
+        );
+    }
+
+    public Action getLine(Pose2d pose, Action driveTo, double extraDist) {
+        return new SequentialAction(
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
+                bread.drive.drive.actionBuilder(pose, poseTransform)
+                        .setTangent(Math.PI/2)
+                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .lineToY(intakeEndY + extraDist, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
