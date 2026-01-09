@@ -99,4 +99,14 @@ public class BreadShooter {
 //        return true;
     }
 
+    public boolean isAtSpeed (double threshold) {
+
+        motorRPS = getRPS();
+
+
+        return Math.abs (motorRPS - targetVel) < threshold;
+
+//        return true;
+    }
+
 }

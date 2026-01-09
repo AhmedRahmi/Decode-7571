@@ -559,7 +559,7 @@ public final class MecanumDrive {
 
 
                 PoseVelocity2dDual<Time> control = new HolonomicController(
-                        PARAMS.axialGain,PARAMS.lateralGain,PARAMS.headingGain,
+                        PARAMS.axialGain * 1.1,PARAMS.lateralGain * 1.1,PARAMS.headingGain * 1.1,
                         PARAMS.axialVelGain, PARAMS.lateralVelGain, PARAMS.headingVelGain
                 ).compute(targetPose, actualPose, actualPoseVel);
 

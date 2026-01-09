@@ -84,16 +84,12 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         AccelConstraint superAccel = new ProfileAccelConstraint(-50, 70);
 
 
-
         if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            pose = new Pose2d(
-                    BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
-                    -BreadConstants.TILE_LEN * 3 + 9 + BreadConstants.BOT_WIDTH*0.5,
-                    Math.PI
-            );
+            line1Pose = new Pose2d(line1Pose.position.x + 5, line1Pose.position.y, line1Pose.heading.toDouble());
         }
 
-        this.bread.drive.drive.localizer.setPose(pose); // TODO: we gon try ts but lets not get too mad if it breaks
+
+        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
 
 
         bread.transfer.closeGate();
@@ -128,7 +124,11 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         Action getFirstLine = getLine(line1Pose, driveToFirstLine);
 
 
+        Pose2d shootPoseFirst = shootPose;
 
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            shootPoseFirst = new Pose2d(shootPose.position.x + 1.5, shootPose.position.y - 1.5, shootPose.heading.toDouble());
+        }
 
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
@@ -137,7 +137,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                         Math.PI/2
                 ), poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPoseFirst, -Math.PI/2, superSpeed, superAccel)
                         .build();
 
 
@@ -149,6 +149,13 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
         Action getSecondLine = getLine(line2Pose, driveToSecondLine, 3);
 
+
+        Pose2d shootPoseSecond = shootPose;
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            shootPoseSecond = new Pose2d(shootPose.position.x + 3, shootPose.position.y - 3, shootPose.heading.toDouble());
+        }
+
         Action driveToShootSecondLine =
                 drive.actionBuilder(new Pose2d(
                                 line2Pose.position.x,
@@ -156,7 +163,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                                 Math.PI/2
                         ), poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPoseSecond, -Math.PI/2, superSpeed, superAccel)
                         .build();
 
 

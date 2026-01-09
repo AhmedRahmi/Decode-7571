@@ -252,6 +252,7 @@ public class AutoActions {
         double transferEndTime;
         double shootEndTime;
         double spinUpEndTime;
+        double threshold;
 
         boolean firstResetTime = false;
 
@@ -272,6 +273,11 @@ public class AutoActions {
 
         public ShootAllAction(int id) {
             this.id = id;
+        }
+
+        public ShootAllAction(int id,double threshold) {
+            this.id = id;
+            this.threshold = threshold;
         }
 
 //        @Override
@@ -326,7 +332,7 @@ public class AutoActions {
                     AutoActions.shootStatusExit += "/ ";
                     AutoActions.stateHistory += "/ ";
                     firstTime = false;
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.3);
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.5);
                 }
 
                 if(!breadBot.shooter.isAtSpeed()) {
@@ -380,7 +386,7 @@ public class AutoActions {
             }
 
             if(state == States.SHOOTING) {
-                if(breadBot.shooter.isAtSpeed()) {
+                if(breadBot.shooter.isAtSpeed(threshold)) {
                     shootStartTime = currTime;
                     breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
                     return true;
@@ -415,7 +421,7 @@ public class AutoActions {
                 if(numFired < 3) { breadBot.transfer.stop(); }
 
                 if(numFired == 1) {
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.3);
+                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.5);
                 }
 
 

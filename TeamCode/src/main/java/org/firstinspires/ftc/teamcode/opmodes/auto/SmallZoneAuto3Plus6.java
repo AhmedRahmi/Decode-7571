@@ -15,6 +15,7 @@ import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -42,7 +43,10 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
             -BreadConstants.TILE_LEN * 2 - 1,
             BreadConstants.TILE_LEN * 0.25 + 1
     );
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.35 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+
+
+
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.30 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -56,19 +60,19 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 1.5,
+            -BreadConstants.TILE_LEN * 0.5 - 2,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5,
+            -BreadConstants.TILE_LEN * 1.5 - 2,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
 
-    double intakePauseY = BreadConstants.TILE_LEN+5;
-    double intakeEndY = BreadConstants.TILE_LEN * 2.0+6;
+    double intakePauseY = BreadConstants.TILE_LEN+7;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+7.5;
 
 
     public void runAuto(PoseMap poseTransform) {
@@ -76,6 +80,22 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         this.poseTransform = poseTransform;
 
         setup();
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            Vector2d shootLocation = new Vector2d(
+                    -BreadConstants.TILE_LEN * 2 - 3,
+                    BreadConstants.TILE_LEN * 0.25 + 3
+            );
+
+
+
+            double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.36 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+
+            shootPose = new Pose2d(
+                    shootLocation,
+                    shootAngle
+            );
+        }
 
         AutoActions.setBreadBot(this.bread);
 
@@ -124,8 +144,10 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action getFirstLine = getLine(line3Pose, driveToFirstLine);
 
-
-
+        Pose2d shootPoseFirst = shootPose;
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            shootPoseFirst = new Pose2d(shootPose.position.x - 1, shootPose.position.y + 1, shootPose.heading.toDouble());
+        }
 
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
@@ -134,7 +156,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                         Math.PI/2
                 ),poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPoseFirst, -Math.PI * 3/4, superSpeed, superAccel)
                         .build();
 
 
@@ -146,6 +168,12 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action getSecondLine = getLine(line2Pose, driveToSecondLine);
 
+
+        Pose2d shootPoseSecond = shootPose;
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
+            shootPoseSecond = new Pose2d(shootPose.position.x - 1, shootPose.position.y + 1, shootPose.heading.toDouble());
+        }
+
         Action driveToShootSecondLine =
                 drive.actionBuilder(new Pose2d(
                                 line2Pose.position.x,
@@ -153,7 +181,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                                 Math.PI/2
                         ),poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 7/8, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPoseSecond, -Math.PI * 7/8, superSpeed, superAccel)
                         .build();
 
 
@@ -165,15 +193,15 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(),
+                fireAll(1.0),
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(),
+                fireAll(1.0),
                 getSecondLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
                 correctShootingPosition(),
-                fireAll(),
+                fireAll(1.0),
                 gtfo
         );
 //
@@ -211,13 +239,13 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
     }
 
     public Action correctShootingPosition () {
-        return bread.drive.drive.new CorrectionAction(shootPose, 200);
+        return bread.drive.drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(shootPose,3)).value(), 300);
     }
 
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.83 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.84 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -227,6 +255,16 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                 new AutoActions.OpenGateAction(),
                 new SleepAction(0.2),
                 new AutoActions.ShootAllAction(1),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action fireAll(double threshold) {
+        return new SequentialAction(
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2),
+                new AutoActions.ShootAllAction(1,threshold),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

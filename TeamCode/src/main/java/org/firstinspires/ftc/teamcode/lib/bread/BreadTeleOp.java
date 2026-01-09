@@ -190,7 +190,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 if(fire) {
                     bread.transfer.openGate();
 
-                    if(bread.shooter.isAtSpeed()) {
+                    if(bread.shooter.isAtSpeed() || bread.transfer.isShooting()) {
 
                         if(bread.transfer.isBallDetected() || bread.transfer.isShooting()) {
                             shotStatus = bread.transfer.passToShooter(deltaTimer.milliseconds());
