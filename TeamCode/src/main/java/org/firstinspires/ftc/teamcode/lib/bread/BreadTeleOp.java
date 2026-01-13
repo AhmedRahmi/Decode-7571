@@ -80,9 +80,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         Pose2d goalPose;
         if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 3,BreadConstants.TILE_LEN * 3,0);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,BreadConstants.TILE_LEN * 2.8,0);
         } else {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 3,-BreadConstants.TILE_LEN * 3,0);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,-BreadConstants.TILE_LEN * 2.8,0);
         }
 
 

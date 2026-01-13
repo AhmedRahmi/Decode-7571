@@ -37,19 +37,19 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
     );
 
     Pose2d shootPose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 4,
+            BreadConstants.TILE_LEN * 0.5 - 6,
             BreadConstants.TILE_LEN * 0.5,
             -Math.PI * 3/4 - 0.05
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 7,
+            BreadConstants.TILE_LEN * 0.5 - 5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 7,
+            -BreadConstants.TILE_LEN * 0.5 - 5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
@@ -85,7 +85,19 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
         if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            line1Pose = new Pose2d(line1Pose.position.x + 5, line1Pose.position.y, line1Pose.heading.toDouble());
+            line1Pose = new Pose2d(line1Pose.position.x + 2, line1Pose.position.y, line1Pose.heading.toDouble());
+        }
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            line1Pose = new Pose2d(line1Pose.position.x - 3.0, line1Pose.position.y, line1Pose.heading.toDouble());
+        }
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            line2Pose = new Pose2d(line2Pose.position.x - 3.0, line2Pose.position.y, line2Pose.heading.toDouble());
+        }
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            shootPose = new Pose2d(shootPose.position.x + 1.0, shootPose.position.y - 1.0, shootPose.heading.toDouble());
         }
 
 
@@ -182,6 +194,8 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                 getSecondLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
                 fireAll(),
+                new AutoActions.OpenGateAction(),
+                new AutoActions.SpinUpIntakeAction(),
                 gtfo
         );
 //
@@ -239,7 +253,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.725 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.718 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }

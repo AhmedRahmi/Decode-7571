@@ -407,6 +407,8 @@ public class AutoActions {
 
             if(state == States.RESETTING) {
 
+                if(numFired == 3) { breadBot.transfer.spinUp(); }
+
                 if(firstResetTime) {
                     AutoActions.shootStatusExit += "F ";
                     firstResetTime = false;
@@ -428,6 +430,8 @@ public class AutoActions {
                 breadBot.transfer.spinUp();
 
                 if(numFired >= 3 && currTime - shootEndTime > 300 && !breadBot.transfer.isBallDetected()) {
+                    breadBot.transfer.spinUp();
+
                     AutoActions.shootStatusExit += "D ";
                     t.put("shoot status", shootStatusExit);
 

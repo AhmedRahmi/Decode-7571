@@ -153,7 +153,8 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
                 fireAll(),
-                gtfo
+                gtfo,
+                new SleepAction(1)
         );
 //
 //        Action fullAuto = new SequentialAction(

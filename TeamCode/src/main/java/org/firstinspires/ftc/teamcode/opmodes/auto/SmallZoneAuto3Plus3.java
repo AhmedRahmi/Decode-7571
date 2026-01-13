@@ -193,16 +193,13 @@ public abstract class SmallZoneAuto3Plus3 extends BreadAutonomous {
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(0.5),
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(1.0),
-                getSecondLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
-                correctShootingPosition(),
-                fireAll(1.0),
-                gtfo
+                fireAll(0.5),
+                gtfo,
+                new SleepAction(1)
         );
 //
 //        Action fullAuto = new SequentialAction(
@@ -230,8 +227,8 @@ public abstract class SmallZoneAuto3Plus3 extends BreadAutonomous {
                 new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
-                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(9))))
+                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(9))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
