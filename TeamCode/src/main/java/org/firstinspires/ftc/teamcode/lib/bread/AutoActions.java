@@ -350,7 +350,7 @@ public class AutoActions {
 
             if(state == States.TRANSFERRING) {
                 t.put("time", currTime - spinUpEndTime);
-                if(currTime - spinUpEndTime > 1200) {
+                if(currTime - spinUpEndTime > 700) {
                     AutoActions.shootStatusExit += "X ";
                     t.put("shoot status", shootStatusExit);
                     breadBot.transfer.stop();

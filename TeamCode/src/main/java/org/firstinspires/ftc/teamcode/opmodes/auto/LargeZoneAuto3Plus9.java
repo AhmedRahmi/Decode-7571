@@ -42,22 +42,25 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 5,
+            BreadConstants.TILE_LEN * 0.5 - 2.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 5,
+            -BreadConstants.TILE_LEN * 0.5 - 2.5,
             BreadConstants.TILE_LEN+4,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5 - 7,
+            -BreadConstants.TILE_LEN * 1.5 - 2.5,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
+
+    VelConstraint superSpeed;
+    AccelConstraint superAccel;
 
     double intakePauseY = BreadConstants.TILE_LEN+5;
     double intakeEndY = BreadConstants.TILE_LEN * 2.0+6.7;
@@ -75,32 +78,16 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
         ElapsedTime timer = new ElapsedTime();
 
 
-        VelConstraint superSpeed = new MinVelConstraint(Arrays.asList(
+        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
+
+
+
+        superSpeed = new MinVelConstraint(Arrays.asList(
                 bread.drive.drive.kinematics.new WheelVelConstraint(70), // TIL
                 new AngularVelConstraint(MecanumDrive.PARAMS.maxAngVel)
         ));
 
-        AccelConstraint superAccel = new ProfileAccelConstraint(-50, 70);
-
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            line1Pose = new Pose2d(line1Pose.position.x + 2, line1Pose.position.y, line1Pose.heading.toDouble());
-        }
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            line1Pose = new Pose2d(line1Pose.position.x - 3.0, line1Pose.position.y, line1Pose.heading.toDouble());
-        }
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            line2Pose = new Pose2d(line2Pose.position.x - 3.0, line2Pose.position.y, line2Pose.heading.toDouble());
-        }
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            shootPose = new Pose2d(shootPose.position.x + 1.0, shootPose.position.y - 1.0, shootPose.heading.toDouble());
-        }
-
-
-        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
+        superAccel = new ProfileAccelConstraint(-50, 70);
 
 
         bread.transfer.closeGate();
@@ -113,7 +100,7 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose, poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(new Pose2d(shootPose.position.x + 1, shootPose.position.y - 1, shootPose.heading.toDouble()), -Math.PI * 3/4, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
                         .build()
         );
 
@@ -135,11 +122,6 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
         Action getFirstLine = getLine(line1Pose, driveToFirstLine);
 
 
-        Pose2d shootPoseFirst = shootPose;
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            shootPoseFirst = new Pose2d(shootPose.position.x + 1.5, shootPose.position.y - 1.5, shootPose.heading.toDouble());
-        }
 
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
@@ -148,7 +130,7 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
                         Math.PI/2
                 ), poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPoseFirst, -Math.PI/2, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
                         .build();
 
 
@@ -158,23 +140,18 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
                 .splineToSplineHeading(line2Pose,Math.PI/2, superSpeed, superAccel)
                 .build();
 
-        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 6);
+        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 7);
 
 
-        Pose2d shootPoseSecond = shootPose;
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            shootPoseSecond = new Pose2d(shootPose.position.x + 3, shootPose.position.y - 3, shootPose.heading.toDouble());
-        }
 
         Action driveToShootSecondLine =
                 drive.actionBuilder(new Pose2d(
                                 line2Pose.position.x,
-                                intakeEndY+6,
+                                intakeEndY+7,
                                 Math.PI/2
                         ), poseTransform)
                         .setTangent(-Math.PI/4)
-                        .splineToSplineHeading(shootPoseSecond, -Math.PI/4, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
                         .build();
 
         Action driveToThirdLine = drive.actionBuilder(shootPose, poseTransform)
@@ -182,23 +159,18 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
                 .splineToSplineHeading(line3Pose,Math.PI/2, superSpeed, superAccel)
                 .build();
 
-        Action getThirdLine = getLine(line3Pose, driveToThirdLine, 6);
+        Action getThirdLine = getLine(line3Pose, driveToThirdLine, 7);
 
 
-        Pose2d shootPoseThird = shootPose;
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            shootPoseSecond = new Pose2d(shootPose.position.x + 3, shootPose.position.y - 3, shootPose.heading.toDouble());
-        }
 
         Action driveToShootThirdLine =
                 drive.actionBuilder(new Pose2d(
                                 line3Pose.position.x,
-                                intakeEndY+6,
+                                intakeEndY+7,
                                 Math.PI/2
                         ), poseTransform)
                         .setTangent(-Math.PI/4)
-                        .splineToSplineHeading(shootPoseThird, -Math.PI/4, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
                         .build();
 
 
@@ -209,17 +181,17 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
 
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot, openGate()),
-                fireAll(),
+                fireAll(0.5),
                 determinePattern,
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine, openGate()),
-                fireAll(),
+                fireAll(0.5),
                 getSecondLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine, openGate()),
-                fireAll(),
+                fireAll(0.5),
                 getThirdLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootThirdLine, openGate()),
-                fireAll(),
+                fireAll(0.5),
                 new AutoActions.OpenGateAction(),
                 new AutoActions.SpinUpIntakeAction(),
                 gtfo
@@ -252,11 +224,10 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
 
     public Action getLine(Pose2d pose, Action driveTo) {
         return new SequentialAction(
-                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.5), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(35))))
-                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(35))))
+                        .lineToY(intakeEndY, superSpeed, superAccel)
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
@@ -265,11 +236,10 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
 
     public Action getLine(Pose2d pose, Action driveTo, double extraDist) {
         return new SequentialAction(
-                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.5), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(35))))
-                        .lineToY(intakeEndY + extraDist, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(35))))
+                        .lineToY(intakeEndY + extraDist, superSpeed, superAccel)
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
@@ -291,6 +261,16 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
     public Action fireAll() {
         return new SequentialAction(
                 new AutoActions.ShootAllAction(1),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action fireAll(double threshold) {
+        return new SequentialAction(
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2),
+                new AutoActions.ShootAllAction(1,threshold),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
