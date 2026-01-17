@@ -30,10 +30,8 @@ import com.acmerobotics.roadrunner.ftc.LynxFirmware;
 import com.acmerobotics.roadrunner.ftc.OverflowEncoder;
 import com.acmerobotics.roadrunner.ftc.PositionVelocityPair;
 import com.acmerobotics.roadrunner.ftc.RawEncoder;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.ControlSystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -54,7 +52,6 @@ import java.lang.Math;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.function.Function;
 
 @Config
 public final class MecanumDrive {
@@ -77,10 +74,88 @@ public final class MecanumDrive {
         public double kV = 0.000235; // 0.000256
         public double kA = 0.00009; // 0.000079
 
+        // stuff for wheel velo feedback
+        public double kPFrontLeft = 0;
+        public double kPFrontRight = 0;
+        public double kPBackLeft = 0;
+        public double kPBackRight = 0;
 
-        public double kSTeleop = 1.257; // 1.05
-        public double kVTeleop = 0.00024; // 0.000256
-        public double kATeleop = 0.00004; // 0.000079
+        public double inPerTickWheel = 1/384.5 * Math.PI * 96/25.4; // TPS/TPR = R/S * 2pi = rad/sec * diam
+
+
+
+        /**YOU ARE APPROACHING HELL ON EARTH
+         * heres a guide,
+         * 36 constants, 9 per wheel, 3 per axis of movement, kS kV kA
+         *
+         * units!:
+         * kS = volts
+         * kV = volts/(tick/sec)
+         * kA = volts/(tick/sec^2)
+         *
+         * theyre all tuned differently to stop drift from drivetrain gears being different / center of mass being off
+         *
+         * */
+
+        // front left
+
+        public double kSForwardFrontLeft = 1.257;
+        public double kVForwardFrontLeft = 0.00024;
+        public double kAForwardFrontLeft = 0.00004;
+
+        public double kSLateralFrontLeft = 1.257;
+        public double kVLateralFrontLeft = 0.00024;
+        public double kALateralFrontLeft = 0.00004;
+
+        public double kSAngularFrontLeft = 1.257;
+        public double kVAngularFrontLeft = 0.00024;
+        public double kAAngularFrontLeft = 0.00004;
+
+
+        // front right
+        public double kSForwardFrontRight = 1.257;
+        public double kVForwardFrontRight = 0.00024;
+        public double kAForwardFrontRight = 0.00004;
+
+        public double kSLateralFrontRight = 1.257;
+        public double kVLateralFrontRight = 0.00024;
+        public double kALateralFrontRight = 0.00004;
+
+        public double kSAngularFrontRight = 1.257;
+        public double kVAngularFrontRight = 0.00024;
+        public double kAAngularFrontRight = 0.00004;
+
+
+        // back left
+        public double kSForwardBackLeft = 1.257;
+        public double kVForwardBackLeft = 0.00024;
+        public double kAForwardBackLeft = 0.00004;
+
+        public double kSLateralBackLeft = 1.257;
+        public double kVLateralBackLeft = 0.00024;
+        public double kALateralBackLeft = 0.00004;
+
+        public double kSAngularBackLeft = 1.257;
+        public double kVAngularBackLeft = 0.00024;
+        public double kAAngularBackLeft = 0.00004;
+
+
+        // back right
+        public double kSForwardBackRight = 1.257;
+        public double kVForwardBackRight = 0.00024;
+        public double kAForwardBackRight = 0.00004;
+
+        public double kSLateralBackRight = 1.257;
+        public double kVLateralBackRight = 0.00024;
+        public double kALateralBackRight = 0.00004;
+
+        public double kSAngularBackRight = 1.257;
+        public double kVAngularBackRight = 0.00024;
+        public double kAAngularBackRight = 0.00004;
+
+
+
+
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -633,19 +708,35 @@ public final class MecanumDrive {
         MecanumKinematics.WheelVelocities<Time> wheelVels = kinematics.inverse(feedbackVel);
 
         // sets up feedforward
-        TeleOpMotorFeedforward feedforward =
-                new TeleOpMotorFeedforward(
-                        new MotorFeedforward(PARAMS.kSTeleop, PARAMS.kVTeleop / PARAMS.inPerTick, PARAMS.kATeleop / PARAMS.inPerTick),
-                        1 // inches/sec btw
+        MecanumFeedforward feedforward =
+                new MecanumFeedforward(
+                        new MotorFeedforward(PARAMS.kSForwardFrontLeft, PARAMS.kVForwardFrontLeft / PARAMS.inPerTick, PARAMS.kAForwardFrontLeft / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSLateralFrontLeft, PARAMS.kVLateralFrontLeft / PARAMS.inPerTick, PARAMS.kALateralFrontLeft / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSAngularFrontLeft, PARAMS.kVAngularFrontLeft / PARAMS.inPerTick, PARAMS.kAAngularFrontLeft / PARAMS.inPerTick),
+
+                        new MotorFeedforward(PARAMS.kSForwardFrontRight, PARAMS.kVForwardFrontRight / PARAMS.inPerTick, PARAMS.kAForwardFrontRight / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSLateralFrontRight, PARAMS.kVLateralFrontRight / PARAMS.inPerTick, PARAMS.kALateralFrontRight / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSAngularFrontRight, PARAMS.kVAngularFrontRight / PARAMS.inPerTick, PARAMS.kAAngularFrontRight / PARAMS.inPerTick),
+
+                        new MotorFeedforward(PARAMS.kSForwardBackLeft, PARAMS.kVForwardBackLeft / PARAMS.inPerTick, PARAMS.kAForwardBackLeft / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSLateralBackLeft, PARAMS.kVLateralBackLeft / PARAMS.inPerTick, PARAMS.kALateralBackLeft / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSAngularBackLeft, PARAMS.kVAngularBackLeft / PARAMS.inPerTick, PARAMS.kAAngularBackLeft / PARAMS.inPerTick),
+
+                        new MotorFeedforward(PARAMS.kSForwardBackRight, PARAMS.kVForwardBackRight / PARAMS.inPerTick, PARAMS.kAForwardBackRight / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSLateralBackRight, PARAMS.kVLateralBackRight / PARAMS.inPerTick, PARAMS.kALateralBackRight / PARAMS.inPerTick),
+                        new MotorFeedforward(PARAMS.kSAngularBackRight, PARAMS.kVAngularBackRight / PARAMS.inPerTick, PARAMS.kAAngularBackRight / PARAMS.inPerTick),
+
+                        PARAMS.trackWidthTicks,PARAMS.inPerTick/PARAMS.lateralInPerTick, 1
                 );
         double voltage = voltageSensor.getVoltage();
 
-        double leftFrontPower = feedforward.compute(wheelVels.leftFront) / voltage;
-        double leftBackPower = feedforward.compute(wheelVels.leftBack) / voltage;
-        double rightBackPower = feedforward.compute(wheelVels.rightBack) / voltage;
-        double rightFrontPower = feedforward.compute(wheelVels.rightFront) / voltage;
 
+        MecanumFeedforward.DrivetrainPowers drivetrainPowers = feedforward.compute(feedbackVel);
 
+        double leftFrontPower  = drivetrainPowers.frontLeft / voltage;
+        double leftBackPower   = drivetrainPowers.backLeft / voltage;
+        double rightBackPower  = drivetrainPowers.frontRight / voltage;
+        double rightFrontPower = drivetrainPowers.backRight / voltage;
 
 
         setMotorPowers(leftFrontPower, leftBackPower, rightBackPower, rightFrontPower);
