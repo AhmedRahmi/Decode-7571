@@ -87,6 +87,7 @@ public class PIDFMotor extends PositionableMotor {
 
         controlOutput = feedback + feedforward;
 
+
         this.setPower (controlOutput);
     }
 
@@ -156,6 +157,11 @@ public class PIDFMotor extends PositionableMotor {
 
     public double getTargetVel() {
         return targetVel;
+    }
+
+
+    public double getControlOutput() {
+        return controlOutput;
     }
 
 }

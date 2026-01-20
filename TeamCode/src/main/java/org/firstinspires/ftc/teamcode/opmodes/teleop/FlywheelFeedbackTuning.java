@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 
-@TeleOp @Config @Disabled
+@TeleOp @Config
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
     public static double encoderTau = 0.01;
@@ -20,6 +20,8 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
     public static double maxJerk = 7000;
     public static double trajectoryTau = 0.4;
     public static double kI = 0;
+
+
 
 
 
@@ -59,13 +61,13 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             lastTime = deltaTimer.seconds();
 
 
-            double period = (lastTime - startTime) % 20;
+            double period = (lastTime - startTime) % 40;
 
-            if(period <= 5) {
-                targetRPS = 75;
-            } else if(period <= 10) {
+            if(period <= 10) {
+                targetRPS = 72;
+            } else if(period <= 20) {
                 targetRPS = 50;
-            } else if(period <= 15) {
+            } else if(period <= 30) {
                 targetRPS = 0;
             } else {
                 targetRPS = 50;
@@ -87,6 +89,8 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             dashTelem.addData("actual", bread.shooter.getRPS());
             dashTelem.addData("estimated", motor.getEstimatedVel() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("accel", motor.getEstimatedAccel() / BreadConstants.SHOOTER_TPR);
+
+            dashTelem.addData("output", motor.getControlOutput() / (kV * BreadConstants.SHOOTER_TPR));
             dashTelem.addData("resid", bread.shooter.getRPS() * BreadConstants.SHOOTER_TPR - motor.getEstimatedVel()  );
             dashTelem.addData("deltaTime", dt);
 
