@@ -35,12 +35,14 @@ public class PIDFMotor extends PositionableMotor {
 
     double controlOutput;
 
+    double threshold;
+
     ElapsedTime deltaTimer;
 
     ExponentialSmootherDouble encoderSmoother;
     JerkLimitedExponentialSmootherDouble trajectorySmoother;
 
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc) {
+    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
@@ -58,6 +60,9 @@ public class PIDFMotor extends PositionableMotor {
 
         this.estimatedVel = getRawVelocity();
         this.lastUpdateTime = deltaTimer.seconds();
+
+
+        this.threshold = bangBangTheshold * tickRatio;
 
 
         encoderSmoother = new ExponentialSmootherDouble(encoderTau, true);
@@ -81,11 +86,20 @@ public class PIDFMotor extends PositionableMotor {
         integral += (targetVel - estimatedVel) * dt;
         integral = Range.clip(integral, -0.5/kIVel, 0.5/kIVel);
 
-        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
-        double feedback = kPVel * (targetVel - estimatedVel) + kIVel * integral;
 
+        double error = (targetVel - estimatedVel);
+
+        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
+        double feedback = kPVel * error + kIVel * integral;
 
         controlOutput = feedback + feedforward;
+
+
+        if(error < -threshold) {
+            controlOutput = -0.5;
+        } else if (error > threshold) {
+            controlOutput = 1;
+        }
 
 
         this.setPower (controlOutput);

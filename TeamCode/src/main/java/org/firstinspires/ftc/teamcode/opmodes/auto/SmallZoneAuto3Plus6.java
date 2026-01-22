@@ -40,13 +40,13 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
             Math.PI
     );
     Vector2d shootLocation = new Vector2d(
-            -BreadConstants.TILE_LEN * 2 - 1,
-            BreadConstants.TILE_LEN * 0.25 + 1
+            -BreadConstants.TILE_LEN * 2 - 3,
+            BreadConstants.TILE_LEN * 0.25 + 3
     );
 
 
 
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.30 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+    double shootAngle = -0.05+Math.atan2(BreadConstants.TILE_LEN * 2.8 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -72,7 +72,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+7;
-    double intakeEndY = BreadConstants.TILE_LEN * 2.0+7.5;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+16;
 
 
     public void runAuto(PoseMap poseTransform) {
@@ -83,13 +83,13 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
             Vector2d shootLocation = new Vector2d(
-                    -BreadConstants.TILE_LEN * 2 - 3,
-                    BreadConstants.TILE_LEN * 0.25 + 3
+                    -BreadConstants.TILE_LEN * 2-4,
+                    BreadConstants.TILE_LEN * 0.25+4
             );
 
 
 
-            double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.36 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+            double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.43 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
 
             shootPose = new Pose2d(
                     shootLocation,
@@ -144,10 +144,6 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action getFirstLine = getLine(line3Pose, driveToFirstLine);
 
-        Pose2d shootPoseFirst = shootPose;
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            shootPoseFirst = new Pose2d(shootPose.position.x - 1, shootPose.position.y + 1, shootPose.heading.toDouble());
-        }
 
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
@@ -156,7 +152,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                         Math.PI/2
                 ),poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPoseFirst, -Math.PI * 3/4, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
                         .build();
 
 
@@ -168,12 +164,6 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
         Action getSecondLine = getLine(line2Pose, driveToSecondLine);
 
-
-        Pose2d shootPoseSecond = shootPose;
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            shootPoseSecond = new Pose2d(shootPose.position.x - 1, shootPose.position.y + 1, shootPose.heading.toDouble());
-        }
-
         Action driveToShootSecondLine =
                 drive.actionBuilder(new Pose2d(
                                 line2Pose.position.x,
@@ -181,7 +171,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                                 Math.PI/2
                         ),poseTransform)
                         .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPoseSecond, -Math.PI * 7/8, superSpeed, superAccel)
+                        .splineToSplineHeading(shootPose, -Math.PI * 7/8, superSpeed, superAccel)
                         .build();
 
 

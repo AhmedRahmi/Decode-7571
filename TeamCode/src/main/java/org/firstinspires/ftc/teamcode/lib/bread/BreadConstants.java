@@ -12,7 +12,7 @@ public class BreadConstants {
 
     // general... //
 
-    public static double DETECTION_DISTANCE = 0.9;
+    public static double DETECTION_DISTANCE = 0.95;
 
     // drive related... //
     // @TODO: not updated for new season
