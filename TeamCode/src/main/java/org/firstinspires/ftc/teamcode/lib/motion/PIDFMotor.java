@@ -102,7 +102,7 @@ public class PIDFMotor extends PositionableMotor {
         }
 
 
-        this.setPower (controlOutput);
+        this.setRawPower (controlOutput * 12 / voltage); // voltage compensation back IG TODO: retune ts
     }
 
     public void updateTargetVel (double time) {

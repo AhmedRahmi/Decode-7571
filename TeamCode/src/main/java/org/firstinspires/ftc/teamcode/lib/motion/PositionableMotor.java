@@ -190,11 +190,18 @@ public class PositionableMotor {
     }
 
     /**
-     * @brief Wrapper for setPower of DcMotorEx
+     * @brief Wrapper for setPower of DcMotorEx, Also Sets RunMode to RUN_USING_ENCODER
      */
     public void setPower(double power){
         this.motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        this.motor.setPower(power);
+    }
+
+    /**
+     * @brief Wrapper for setPower of DcMotorEx, but doesnt change runMode
+     */
+    public void setRawPower(double power){
         this.motor.setPower(power);
     }
 

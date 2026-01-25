@@ -122,19 +122,27 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
             case INTAKE:
 
-                boolean runIntake = gamepad2.b;
+                boolean hawk = gamepad2.b;
                 boolean tuah = gamepad2.x;
                 boolean backBalls = gamepad2.a;
 
-                boolean trigger = gamepad2.right_trigger > 0.95;
+                boolean startShooting = gamepad2.right_trigger > 0.95;
 
 //                gamepad1.rumble();
+
+
+                if (pointAtGoal) {
+                    double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
+                    bread.shooter.spinUp(shooterRPM);
+                } else {
+                    bread.shooter.stop();
+                }
 
 
                 bread.transfer.closeGate();
 
 
-                if (runIntake) {
+                if (hawk) {
                     bread.intake.spinUp();
                     bread.transfer.spinUp();
                 } else if (tuah) {
@@ -147,12 +155,13 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     bread.intake.stop();
                     bread.transfer.stop();
 
-                    if (trigger) {
+                    if (startShooting) {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
-//                        bread.vision.lookUp();
+                        double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
+
+                        bread.shooter.spinUp(shooterRPM);
                     }
 
                 }
@@ -162,7 +171,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
             case SHOOT:
 
                 boolean fire = gamepad2.right_trigger > 0.95 || gamepad2.left_trigger > 0.95;
-                boolean exitShooting = gamepad2.b;
+                boolean exitShooting = gamepad2.b || gamepad2.x || gamepad2.a;
 
                 shotStatus = -2;
 
@@ -204,7 +213,12 @@ public abstract class BreadTeleOp extends BreadOpMode {
                         }
                     } else {
 
-                        bread.transfer.stop();
+
+                        if(!bread.transfer.isBallDetected()) {
+                            bread.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                        } else {
+                            bread.transfer.stop();
+                        }
 //                        bread.transfer.closeGate();
                         bread.transfer.cancelShot();
 
@@ -213,12 +227,13 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 } else {
                     bread.transfer.cancelShot();
 
-                    bread.transfer.closeGate();
+
                     bread.transfer.stop();
 
                     if(exitShooting) {
                         currentControlMode = ControlMode.INTAKE;
 
+                        bread.transfer.closeGate();
                         bread.shooter.stop();
                         bread.transfer.spinUp();
                         bread.intake.spinUp();

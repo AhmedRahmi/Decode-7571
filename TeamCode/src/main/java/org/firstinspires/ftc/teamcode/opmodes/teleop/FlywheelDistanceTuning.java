@@ -11,10 +11,8 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadBallistics;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 
-import java.util.Vector;
-
 @TeleOp @Config @Disabled
-public class FlywheelDistanceLUTTuning extends BreadTeleOp {
+public class FlywheelDistanceTuning extends BreadTeleOp {
 
     public static double FLYWHEEL_RPS = 30;
 

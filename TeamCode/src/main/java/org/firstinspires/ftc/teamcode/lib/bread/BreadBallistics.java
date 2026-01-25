@@ -32,19 +32,17 @@ public class BreadBallistics {
 
 
     public static double[] getEffectiveTrajectoryAtSpeed (double actualDistance, double botSpeed) {
-        double distance = actualDistance;
-        double time = 0;
+        // I will not be going over derivation but this is the solution to a quadratic
+        // the denominator simplifies to 2, and therefor its just like * 0.5
+        // I derived this by inverting both functions, setting them equal to eachother, then solving
+        // I sincerely apologize for you if you haven't gotten to alg2 or precalc,
+        // there is no way to make math code simpler or more readable than it is
+        double time = timeB * 0.5 * (botSpeed + Math.sqrt(botSpeed*botSpeed- 4 / timeB * (timeA/timeB - actualDistance)));
 
-        for(int i = 0; i < 4; i++) {
-            double time1 = getFlightTimeStationary(distance);
-            double distance1 = actualDistance + time1 * botSpeed;
+        double distance = actualDistance + time * botSpeed;
 
-            double time2 = getFlightTimeStationary(distance1);
-            double distance2 = actualDistance + time2 * botSpeed;
 
-            distance = (distance1+distance2) * 0.5;
-            time = (time1+time2) * 0.5;
-        }
+
 
         return new double[] {distance, time};
     }
