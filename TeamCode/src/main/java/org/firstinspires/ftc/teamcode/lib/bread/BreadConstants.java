@@ -9,7 +9,10 @@ import com.acmerobotics.dashboard.config.Config;
 // make configurable from dashboard
 @Config
 public class BreadConstants {
+
     // general... //
+
+    public static double DETECTION_DISTANCE = 0.95;
 
     // drive related... //
     // @TODO: not updated for new season
@@ -17,19 +20,21 @@ public class BreadConstants {
     public static double IMU_I = 0.05;
     public static double IMU_D = 0.12;
 
-    public static double BOT_LENGTH = 17.4; // 17 inches
+    public static double BOT_LENGTH = 17.1; // 17 inches
     public static double BOT_WIDTH = 14;
     public static double TILE_LEN = 24;
 
     // drive / teleop pid related //
 
 
-    public static double KP_FORWARD = 1.45;
-    public static double KP_LATERAL = 1.5;
-    public static double KP_ANGULAR = 1.3;
+    public static double KP_FORWARD_VEL = 1.45;
+    public static double KP_LATERAL_VEL = 1.5;
+    public static double KP_ANGULAR_VEL = 1.3;
+    public static double KP_ANGULAR_POS = 2.5;
+    public static double KD_ANGULAR_POS = 0;
 
-    public static double MAX_FORWARD_VEL = 50; // inches/sec, just a guess
-    public static double MAX_LATERAL_VEL = 50; // note should not be same in final because mecanum is less efficient strafing
+    public static double MAX_FORWARD_VEL = 65; // inches/sec, just a guess
+    public static double MAX_LATERAL_VEL = 65; // should be same as forward bcs its one of the field axis
     public static double MAX_ANGULAR_VEL = Math.PI * 2; // we using radians/sec IG
 
 
@@ -56,7 +61,9 @@ public class BreadConstants {
     public static double CONVEYOR_GEAR_RATIO = 1;
     public static double CONVEYOR_TPR = 537.7;
 
-    public static double CONVEYOR_SLOW = 0.4;
+    public static double MAX_TRANSFER_SPEED = 312.0/60.0;
+
+    public static double CONVEYOR_SLOW = 0.67;
 
 
     // shooter

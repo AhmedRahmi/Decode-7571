@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
+import androidx.annotation.NonNull;
+
 import com.acmerobotics.roadrunner.DualNum;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
@@ -14,7 +16,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
-import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
 import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
 
 public class BreadDrive {
@@ -25,9 +26,13 @@ public class BreadDrive {
     public MecanumDrive drive;
     public BNO055IMU imu;
 
+    public double effectiveDist;
+
     private double currentForwardVel = 0;
     private double currentLateralVel = 0;
     private double currentAngularVel = 0;
+
+    public double lastErrorRadians;
 
     private Pose2d currentPose = null;
 
@@ -131,9 +136,9 @@ public class BreadDrive {
         currentAngularVel = currentVel.angVel;
 
 
-        double forward = BreadConstants.KP_FORWARD * (targetForwardVel - currentForwardVel);
-        double strafe = BreadConstants.KP_LATERAL * (targetLateralVel - currentLateralVel);
-        double turn = BreadConstants.KP_ANGULAR * (targetAngularVel - currentAngularVel);
+        double forward = BreadConstants.KP_FORWARD_VEL * (targetForwardVel - currentForwardVel);
+        double strafe = BreadConstants.KP_LATERAL_VEL * (targetLateralVel - currentLateralVel);
+        double turn = BreadConstants.KP_ANGULAR_VEL * (targetAngularVel - currentAngularVel);
 
 
         drive.setDrivePowers(new PoseVelocity2d(
@@ -187,17 +192,53 @@ public class BreadDrive {
         };
     }
 
-    public void roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate) {
+    public double getHeadingCorrection (Pose2d actualPose, Pose2d goalPose, PoseVelocity2d actualVel, double dt) {
+        Vector2d difference = goalPose.position.minus(actualPose.position);
+
+
+        Rotation2d goalHeading = Rotation2d.fromDouble(Math.atan2(difference.y, difference.x));
+        Rotation2d actualHeading = actualPose.heading.plus(Math.PI);
+        PoseVelocity2d goalRelativeVelocity = goalHeading.inverse().times(actualPose.heading.times(actualVel));
+
+        double[] trajectory = BreadBallistics.getEffectiveTrajectoryAtSpeed(difference.norm(), -goalRelativeVelocity.linearVel.x);
+        double flightTime = trajectory[1];
+        effectiveDist = trajectory[0];
+
+        double ballVelo = difference.norm()/flightTime; // I think its this instead of effective since thisis real distance over time, not ref frame stuff
+
+        Rotation2d targetHeading = goalHeading.plus(
+                Math.asin(-goalRelativeVelocity.linearVel.y/ballVelo)
+        );
+
+        double errorRadians = actualHeading.minus(targetHeading);
+
+        double errorDeriv = (errorRadians - lastErrorRadians) / dt;
+        lastErrorRadians = errorRadians;
+
+        Rotation2d error = Rotation2d.fromDouble(errorRadians);
+
+
+
+        double movementFeedforward = -goalRelativeVelocity.linearVel.y / difference.norm();
+
+
+
+        return errorRadians * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementFeedforward;
+    }
+
+
+    public void roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate, boolean useHeadingPositionalPID) {
         double time = deltaTimer.seconds();
 
         xSmoother.update(forward, time);
         ySmoother.update(-strafe, time);
-        headingSmoother.update(-rotate, time);
 
 
-        double temporaryMaxVel = 50;
-        double temporaryMaxAngVel = Math.PI;
-
+        if(useHeadingPositionalPID) {
+            headingSmoother.update(-rotate/BreadConstants.MAX_ANGULAR_VEL, time);
+        } else {
+            headingSmoother.update(-rotate, time);
+        }
         double forwardVel = BreadConstants.MAX_FORWARD_VEL * xSmoother.getValue();
         double forwardAcc = BreadConstants.MAX_FORWARD_VEL * xSmoother.getDerivative();
         double lateralVel = BreadConstants.MAX_LATERAL_VEL * ySmoother.getValue();
@@ -216,12 +257,13 @@ public class BreadDrive {
         // adjusts for selected zero point
         Pose2d zeroedHeadingPose = new Pose2d(
                 new Vector2d(0,0),
-                Rotation2d.exp(-gyroOffset)
+                Rotation2d.exp(gyroOffset).inverse()
         );
 
         actualPose = zeroedHeadingPose.times(actualPose);
-        actualVel = zeroedHeadingPose.times(actualVel);
+//        actualVel = zeroedHeadingPose.times(actualVel);
 
-        drive.updateTeleOpVelocityControl(targetVel,actualVel,actualPose,BreadConstants.KP_FORWARD, BreadConstants.KP_LATERAL, BreadConstants.KP_ANGULAR);
+        drive.updateTeleOpVelocityControl(targetVel,actualVel,actualPose,BreadConstants.KP_FORWARD_VEL, BreadConstants.KP_LATERAL_VEL, BreadConstants.KP_ANGULAR_VEL);
     }
+
 }

@@ -52,7 +52,7 @@ public class BreadBot {
 
         shooter = new BreadShooter(hardware.shooter, BreadConstants.SHOOTER_GEAR_RATIO,BreadConstants.SHOOTER_TPR, hardware.voltageSensor);
         intake = new BreadIntake(hardware.intake, BreadConstants.INTAKE_GEAR_RATIO, BreadConstants.INTAKE_TPR);
-        transfer = new BreadTransfer(hardware.conveyor, BreadConstants.CONVEYOR_GEAR_RATIO, BreadConstants.CONVEYOR_TPR, hardware.leftGate, hardware.rightGate, hardware.colorSensor);
+        transfer = new BreadTransfer(hardware.conveyor, BreadConstants.CONVEYOR_GEAR_RATIO, BreadConstants.CONVEYOR_TPR, hardware.leftGate, hardware.rightGate, hardware.colorSensor, hardware.rangeSensor);
 
 
     }

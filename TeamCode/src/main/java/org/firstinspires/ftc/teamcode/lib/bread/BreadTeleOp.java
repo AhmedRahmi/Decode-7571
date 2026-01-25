@@ -2,13 +2,16 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.Drawing;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
 import org.firstinspires.ftc.teamcode.lib.util.AngleHelper;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
@@ -26,6 +29,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
         SHOOT
     }
 
+    double shooterPercent;
+
 
     public ElapsedTime deltaTimer;
 
@@ -40,12 +45,20 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         initialize(hardwareMap);
 
+        bread.drive.drive.localizer.setPose(BreadGlobal.startPose);
+
         deltaTimer = new ElapsedTime();
+
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            gyroOffset = Math.PI;
+        } else {
+            gyroOffset = -Math.PI;
+        }
 
     }
 
     public void update() {
-        double delta = getDelta();
+        double dt = getDelta();
 
         resetDelta();
 
@@ -65,6 +78,16 @@ public abstract class BreadTeleOp extends BreadOpMode {
             gyroOffset = robotYaw;
         }
 
+        Pose2d goalPose;
+        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,BreadConstants.TILE_LEN * 2.8,0);
+        } else {
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,-BreadConstants.TILE_LEN * 2.8,0);
+        }
+
+
+        boolean pointAtGoal = gamepad1.x;
+        double headingCorrection = bread.drive.getHeadingCorrection(pose, goalPose, vel, dt);
 
         double forward;
         double strafe;
@@ -76,52 +99,69 @@ public abstract class BreadTeleOp extends BreadOpMode {
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1);
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1);
         } else if (gamepad1.right_trigger > 0.05) {
-            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.45;
-            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.45;
-            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.3;
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.27;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.27;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.23;
         } else {
-            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.8;
-            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.8;
-            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.5;
+            forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.7;
+            strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.7;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.45;
         }
 
 //        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
 
-        bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate);
 
+        if(pointAtGoal) {
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, headingCorrection, true);
+        } else {
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate, false);
+        }
 
-        switch (this.currentControlMode){
+        switch (this.currentControlMode) {
 
 
             case INTAKE:
 
-                boolean runIntake = gamepad2.b;
+                boolean hawk = gamepad2.b;
                 boolean tuah = gamepad2.x;
+                boolean backBalls = gamepad2.a;
 
-                boolean trigger = gamepad2.right_trigger > 0.95;
+                boolean startShooting = gamepad2.right_trigger > 0.95;
 
 //                gamepad1.rumble();
+
+
+                if (pointAtGoal) {
+                    double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
+                    bread.shooter.spinUp(shooterRPM);
+                } else {
+                    bread.shooter.stop();
+                }
 
 
                 bread.transfer.closeGate();
 
 
-                if(runIntake) {
+                if (hawk) {
                     bread.intake.spinUp();
                     bread.transfer.spinUp();
                 } else if (tuah) {
                     bread.transfer.spitOut();
                     bread.intake.spitOut();
+                } else if (backBalls) {
+                    bread.intake.spinUp();
+                    bread.transfer.spitOut();
                 } else {
                     bread.intake.stop();
                     bread.transfer.stop();
 
-                    if(trigger) {
+                    if (startShooting) {
                         currentControlMode = ControlMode.SHOOT;
 
                         // code for initializing SHOOT
-                        bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.7);
-//                        bread.vision.lookUp();
+                        double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
+
+                        bread.shooter.spinUp(shooterRPM);
                     }
 
                 }
@@ -130,40 +170,70 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
             case SHOOT:
 
-                boolean fire = gamepad2.right_trigger > 0.95;
-                boolean exitShooting = gamepad2.b;
+                boolean fire = gamepad2.right_trigger > 0.95 || gamepad2.left_trigger > 0.95;
+                boolean exitShooting = gamepad2.b || gamepad2.x || gamepad2.a;
 
                 shotStatus = -2;
 
 
-                bread.shooter.spinUp(BreadConstants.SHOOTER_VELOCITY * 0.70);
+                shooterPercent = 1700.0 / 2380.0;
+
+
+                if(gamepad2.left_trigger > 0.95) {
+                    shooterPercent = 2200.0/2380.0;
+                } else if(gamepad2.dpad_left) {
+                    shooterPercent = 1600.0/2380.0;
+                } else if (gamepad2.dpad_down){
+                    shooterPercent = 1650.0/2380.0;
+                } else if (gamepad2.dpad_right){
+                    shooterPercent = 1750.0/2380.0;
+                } else if (gamepad2.dpad_up) {
+                    shooterPercent = 1800.0/2380.0;
+                }
+
+                double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
+
+                bread.shooter.spinUp(shooterRPM);
 
 
                 if(fire) {
                     bread.transfer.openGate();
 
-                    if(bread.shooter.isAtSpeed()) {
+                    if(bread.shooter.isAtSpeed() || bread.transfer.isShooting()) {
 
-                        if(bread.transfer.isBallDetected()) {
+                        if(bread.transfer.isBallDetected() || bread.transfer.isShooting()) {
                             shotStatus = bread.transfer.passToShooter(deltaTimer.milliseconds());
                         } else {
+                            bread.transfer.cancelShot();
+                            bread.transfer.spinUp();
+                        }
+
+                        if(gamepad2.left_trigger > 0.95) {
                             bread.transfer.spinUp();
                         }
                     } else {
-                        bread.transfer.stop();
+
+
+                        if(!bread.transfer.isBallDetected()) {
+                            bread.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                        } else {
+                            bread.transfer.stop();
+                        }
 //                        bread.transfer.closeGate();
                         bread.transfer.cancelShot();
+
                     }
 
                 } else {
                     bread.transfer.cancelShot();
 
-                    bread.transfer.closeGate();
+
                     bread.transfer.stop();
 
                     if(exitShooting) {
                         currentControlMode = ControlMode.INTAKE;
 
+                        bread.transfer.closeGate();
                         bread.shooter.stop();
                         bread.transfer.spinUp();
                         bread.intake.spinUp();
@@ -183,7 +253,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //telemetry...//
         dashTelem.addData("Control Mode: ", this.currentControlMode);
         dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
-        dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY);
+        dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY * shooterPercent);
         dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
         dashTelem.addData("greenScore", bread.transfer.getBallScore());
 
@@ -199,8 +269,20 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         dashTelem.addData("vel", vel.linearVel.norm());
+
+        dashTelem.addData("range", bread.transfer.range);
         dashTelem.addData("shotStatus", shotStatus);
 
+
+        dashTelem.addData("headingCorrection", headingCorrection / BreadConstants.MAX_ANGULAR_VEL);
+
+
+        TelemetryPacket packet = new TelemetryPacket();
+        packet.fieldOverlay().setStroke("#3F51B5");
+        packet.fieldOverlay().setFill("#3F51B5");
+        Drawing.drawRobot(packet.fieldOverlay(), pose);
+        packet.fieldOverlay().fillCircle(goalPose.position.x, goalPose.position.y, 2);
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         dashTelem.update();
 

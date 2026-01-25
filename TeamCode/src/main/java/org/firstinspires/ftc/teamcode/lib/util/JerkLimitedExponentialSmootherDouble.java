@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.util.Range;
 public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother<Double> {
     double value = 0;
     double derivative = 0;
+    double jerk;
     double tau;
     double maxJerk;
     double maxAcc;
@@ -44,7 +45,7 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
 
         double newDerivative = Range.clip(((value * (1-alpha) + target * alpha) - value)/dt, -maxAcc, +maxAcc);
 
-        double jerk = (newDerivative - derivative) / dt;
+        jerk = (newDerivative - derivative) / dt;
 
         if(Math.abs(jerk) > maxJerk) {
             newDerivative = derivative + maxJerk * Math.signum(jerk) * dt;
@@ -69,6 +70,14 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
         }
 
         return derivative;
+    }
+
+    public double getJerk () {
+        if(!initialized) {
+            throw new IllegalStateException("You cannot get the second derivative of the value of the smoother before initialization");
+        }
+
+        return jerk;
     }
 
 

@@ -1,0 +1,295 @@
+package org.firstinspires.ftc.teamcode.opmodes.auto;
+
+import com.acmerobotics.roadrunner.AccelConstraint;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
+import com.acmerobotics.roadrunner.ParallelAction;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Pose2dDual;
+import com.acmerobotics.roadrunner.PoseMap;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.VelConstraint;
+import com.acmerobotics.roadrunner.ftc.Actions;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.lib.bread.AutoActions;
+import org.firstinspires.ftc.teamcode.lib.bread.BreadAutonomous;
+import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
+import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
+
+import java.util.Arrays;
+
+
+public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
+
+    PoseMap poseTransform;
+
+
+    VelConstraint slowDownForIntake;
+
+    Pose2d pose = new Pose2d(
+            BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
+            BreadConstants.TILE_LEN * 3 - 9 - BreadConstants.BOT_WIDTH*0.5,
+            Math.PI
+    );
+
+    Pose2d shootPose = new Pose2d(
+            BreadConstants.TILE_LEN * 0.5 - 6,
+            BreadConstants.TILE_LEN * 0.5,
+            -Math.PI * 3/4 - 0.05
+    );
+
+    Pose2d shootPoseLeave = new Pose2d(
+            BreadConstants.TILE_LEN * 1.5,
+            0,
+            -Math.PI * 5/8 - 0.05
+    );
+
+    Pose2d line1Pose = new Pose2d(
+            BreadConstants.TILE_LEN * 0.5 - 2.5,
+            BreadConstants.TILE_LEN+4,
+            Math.PI/2
+    );
+
+    Pose2d line2Pose = new Pose2d(
+            -BreadConstants.TILE_LEN * 0.5 - 2.5,
+            BreadConstants.TILE_LEN+4,
+            Math.PI/2
+    );
+
+    Pose2d line3Pose = new Pose2d(
+            -BreadConstants.TILE_LEN * 1.5 - 2.5,
+            BreadConstants.TILE_LEN+2,
+            Math.PI/2
+    );
+
+    VelConstraint superSpeed;
+    AccelConstraint superAccel;
+
+    double intakePauseY = BreadConstants.TILE_LEN+5;
+    double intakeEndY = BreadConstants.TILE_LEN * 2.0+6.7;
+
+
+    public void runAuto(PoseMap poseTransform) {
+
+        this.poseTransform = poseTransform;
+
+        setup();
+
+        AutoActions.setBreadBot(this.bread);
+
+
+        ElapsedTime timer = new ElapsedTime();
+
+
+        this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
+
+
+
+        superSpeed = new MinVelConstraint(Arrays.asList(
+                bread.drive.drive.kinematics.new WheelVelConstraint(70), // TIL
+                new AngularVelConstraint(MecanumDrive.PARAMS.maxAngVel)
+        ));
+
+        slowDownForIntake = new MinVelConstraint(Arrays.asList(
+                bread.drive.drive.kinematics.new WheelVelConstraint(50), // TIL
+                new AngularVelConstraint(MecanumDrive.PARAMS.maxAngVel)
+        ));
+
+        superAccel = new ProfileAccelConstraint(-50, 70);
+
+
+
+
+        bread.transfer.closeGate();
+        bread.transfer.stop();
+
+
+
+        MecanumDrive drive = this.bread.drive.drive;
+
+        Action driveToShoot = new SequentialAction(
+                drive.actionBuilder(pose, poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .build()
+        );
+
+
+
+        Action determinePattern = new SequentialAction(
+                drive.actionBuilder(shootPose, poseTransform)
+                        .turnTo(Math.PI * 7/8)
+                        .build(),
+                new AutoActions.DetectPattern()
+        );
+
+        Action driveToFirstLine = drive.actionBuilder(new Pose2d(shootPose.position,
+                        Math.PI * 7/8), poseTransform)
+                .setTangent(Math.PI/2)
+                .splineToSplineHeading(line1Pose,Math.PI/2, slowDownForIntake, superAccel).build();
+
+        Action getFirstLine = getLine(line1Pose, driveToFirstLine);
+
+
+
+        Action driveToShootFirstLine =
+                drive.actionBuilder(new Pose2d(
+                        line1Pose.position.x,
+                        intakeEndY,
+                        Math.PI/2
+                ), poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI/2, superSpeed, superAccel)
+                        .build();
+
+
+
+        Action driveToSecondLine = drive.actionBuilder(shootPose, poseTransform)
+                .setTangent(Math.PI * 3/4)
+                .splineToSplineHeading(line2Pose,Math.PI/2, slowDownForIntake, superAccel).build();
+
+        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 9);
+
+
+
+        Action driveToShootSecondLine =
+                drive.actionBuilder(new Pose2d(
+                                line2Pose.position.x,
+                                intakeEndY+9,
+                                Math.PI/2
+                        ), poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI/4, superSpeed, superAccel)
+                        .build();
+
+        Action driveToThirdLine = drive.actionBuilder(shootPose, poseTransform)
+                .setTangent(Math.PI * 3/4)
+                .splineToSplineHeading(line3Pose,Math.PI/2, slowDownForIntake, superAccel).build();
+
+        Action getThirdLine = getLine(line3Pose, driveToThirdLine, 9);
+
+
+
+        Action driveToShootThirdLine =
+                drive.actionBuilder(new Pose2d(
+                                line3Pose.position.x,
+                                intakeEndY+9,
+                                Math.PI/2
+                        ), poseTransform)
+                        .setTangent(-Math.PI/4)
+                        .splineToSplineHeading(shootPoseLeave, -Math.PI/4, superSpeed, superAccel)
+                        .build();
+
+        Action fullAuto = new SequentialAction(
+                new ParallelAction(spinUp(), backBallsUp(), driveToShoot, openGate()),
+                fireAll(0.5),
+                determinePattern,
+                getFirstLine,
+                new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine, openGate()),
+                fireAll(0.5),
+                getSecondLine,
+                new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine, openGate()),
+                fireAll(0.5),
+                getThirdLine,
+                new ParallelAction(spinUp(), backBallsUp(), driveToShootThirdLine, openGate()),
+                fireAll(0.5),
+                new AutoActions.OpenGateAction(),
+                new AutoActions.SpinUpIntakeAction()
+        );
+//
+//        Action fullAuto = new SequentialAction(
+//                spinUp(),
+//                fireAll()
+//        );
+
+
+
+        waitForStart();
+
+        Actions.runBlocking(
+                new ParallelAction(
+                        fullAuto,
+                        new AutoActions.UpdateSubsystemsAction()
+                )
+        );
+
+        drive.updatePoseEstimate();
+        BreadGlobal.startPose = drive.localizer.getPose();
+
+    }
+
+    public Action openGate () {
+        return new AutoActions.OpenGateAction();
+    }
+
+    public Action getLine(Pose2d pose, Action driveTo) {
+        return new SequentialAction(
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
+                bread.drive.drive.actionBuilder(pose, poseTransform)
+                        .setTangent(Math.PI/2)
+                        .lineToY(intakeEndY, slowDownForIntake, superAccel)
+                        .build(),
+                new AutoActions.StopIntakeAction(),
+                new AutoActions.StopTransferAction()
+        );
+    }
+
+    public Action getLine(Pose2d pose, Action driveTo, double extraDist) {
+        return new SequentialAction(
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
+                bread.drive.drive.actionBuilder(pose, poseTransform)
+                        .setTangent(Math.PI/2)
+                        .lineToY(intakeEndY + extraDist, slowDownForIntake, superAccel)
+                        .build(),
+                new AutoActions.StopIntakeAction(),
+                new AutoActions.StopTransferAction()
+        );
+    }
+
+    public Action correctShootingPosition () {
+        return bread.drive.drive.new CorrectionAction(shootPose, 100);
+    }
+
+
+    public Action spinUp () {
+        return new ParallelAction(
+                new AutoActions.SpinUpShooterAction(0.718 * BreadConstants.SHOOTER_VELOCITY)
+//                new AutoActions.BackTransferAction()
+        );
+    }
+
+    public Action fireAll() {
+        return new SequentialAction(
+                new AutoActions.ShootAllAction(1),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action fireAll(double threshold) {
+        return new SequentialAction(
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2),
+                new AutoActions.ShootAllAction(1,threshold),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action backBallsUp () {
+        return new SequentialAction(
+                new AutoActions.BackTransferAction(),
+                new SleepAction(0.5),
+                new AutoActions.StopTransferAction(),
+                new AutoActions.StopIntakeAction()
+//                new SleepAction(0.1)
+        );
+    }
+}

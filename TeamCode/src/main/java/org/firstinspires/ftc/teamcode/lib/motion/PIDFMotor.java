@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.lib.motion;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
 import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
@@ -12,27 +13,36 @@ public class PIDFMotor extends PositionableMotor {
 
     double kV;
     double kA;
+    double kJ;
     double kStatic;
     double rpm;
 
     double rawTargetVel;
     double targetVel;
     double targetAcc;
+    double targetJerk;
     double estimatedVel = 0;
 
     double lastUpdateTime = 0;
 
     double kPVel = 1;
+    double kIVel = 0;
+
+
+
+    double integral = 0;
 
 
     double controlOutput;
+
+    double threshold;
 
     ElapsedTime deltaTimer;
 
     ExponentialSmootherDouble encoderSmoother;
     JerkLimitedExponentialSmootherDouble trajectorySmoother;
 
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc) {
+    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
@@ -52,6 +62,9 @@ public class PIDFMotor extends PositionableMotor {
         this.lastUpdateTime = deltaTimer.seconds();
 
 
+        this.threshold = bangBangTheshold * tickRatio;
+
+
         encoderSmoother = new ExponentialSmootherDouble(encoderTau, true);
         trajectorySmoother = new JerkLimitedExponentialSmootherDouble(trajectoryTau,maxJerk,maxAcc);
 
@@ -63,22 +76,40 @@ public class PIDFMotor extends PositionableMotor {
     public void update(double voltage) {
 
         double time = deltaTimer.seconds();
+        double dt = time - lastUpdateTime;
+        lastUpdateTime = time;
+
         updateTargetVel(time);
         updateVelocityEstimate(time);
 
-        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
-        double feedback = kPVel * (targetVel - estimatedVel);
 
+        integral += (targetVel - estimatedVel) * dt;
+        integral = Range.clip(integral, -0.5/kIVel, 0.5/kIVel);
+
+
+        double error = (targetVel - estimatedVel);
+
+        double feedforward = Math.signum (targetVel) * kStatic + targetVel * kV + targetAcc * kA;
+        double feedback = kPVel * error + kIVel * integral;
 
         controlOutput = feedback + feedforward;
 
-        this.setPower (controlOutput/voltage);
+
+        if(error < -threshold) {
+            controlOutput = -0.5;
+        } else if (error > threshold) {
+            controlOutput = 1;
+        }
+
+
+        this.setRawPower (controlOutput * 12 / voltage); // voltage compensation back IG TODO: retune ts
     }
 
     public void updateTargetVel (double time) {
         trajectorySmoother.update(rawTargetVel, time);
         this.targetVel = trajectorySmoother.getValue();
         this.targetAcc = trajectorySmoother.getDerivative();
+        this.targetJerk = trajectorySmoother.getJerk();
     }
 
 
@@ -98,14 +129,23 @@ public class PIDFMotor extends PositionableMotor {
         return kPVel;
     }
 
-    public void setKPVel(double kPVel) {
+    public void setFeedback(double kPVel, double kIVel) {
+
         this.kPVel = kPVel;
+        this.kIVel = kIVel;
     }
 
     public void setFeedforward(double kStatic, double kV, double kA) {
         this.kV = kV;
         this.kStatic = kStatic;
         this.kA = kA;
+    }
+
+    public void setFeedforward(double kStatic, double kV, double kA, double kJ) {
+        this.kV = kV;
+        this.kStatic = kStatic;
+        this.kA = kA;
+        this.kJ = kJ;
     }
 
     public void setEncoderTau (double tau) {
@@ -125,9 +165,17 @@ public class PIDFMotor extends PositionableMotor {
     public double getEstimatedVel() {
         return estimatedVel;
     }
+    public double getEstimatedAccel() {
+        return encoderSmoother.getDerivative();
+    }
 
     public double getTargetVel() {
         return targetVel;
+    }
+
+
+    public double getControlOutput() {
+        return controlOutput;
     }
 
 }

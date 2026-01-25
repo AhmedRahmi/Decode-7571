@@ -1,18 +1,13 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
-import androidx.annotation.NonNull;
-
-import com.acmerobotics.roadrunner.ftc.Encoder;
 import com.acmerobotics.roadrunner.ftc.OverflowEncoder;
-import com.acmerobotics.roadrunner.ftc.PositionVelocityPair;
 import com.acmerobotics.roadrunner.ftc.RawEncoder;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
-import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
+import org.firstinspires.ftc.teamcode.lib.util.MultiLUT;
 
 public class BreadShooter {
 
@@ -24,22 +19,21 @@ public class BreadShooter {
 
     VoltageSensor voltageSensor;
 
-
     public static double encoderTau = 0.01;
-    public static double kA = 0.0006;
-    public static double kP = 0.0035;
-    public static double kStatic = 0.006;
-    public static double kV = 0.0052;
-    public static double maxAcc = 1000;
+    public static double kA = 0;
+    public static double kI = 0;
+    public static double kP = 0.00038;
+    public static double kStatic = 0.00006;
+    public static double kV = 0.00042;
+    public static double maxAcc = 1500;
     public static double maxJerk = 7000;
-    public static double trajectoryTau = 0.35;
-
+    public static double trajectoryTau = 0.3;
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
-        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc);
+        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc, 7.5);
         this.flywheel.setFeedforward(kStatic,kV,kA);
-        this.flywheel.setKPVel(kP);
+        this.flywheel.setFeedback(kP, kI);
         this.voltageSensor = voltageSensor;
 
 
@@ -79,6 +73,7 @@ public class BreadShooter {
 
 
     public void stop () {
+        targetVel = 0;
         flywheel.setTargetVelRotations(0);
     }
 
@@ -88,7 +83,9 @@ public class BreadShooter {
 
     }
 
-    public void update () { flywheel.update(voltageSensor.getVoltage()); }
+    public void update () {
+        flywheel.update(voltageSensor.getVoltage());
+    }
 
 
     public boolean isAtSpeed () {
@@ -96,7 +93,17 @@ public class BreadShooter {
         motorRPS = getRPS();
 
 
-        return Math.abs (motorRPS - targetVel) < 2.5;
+        return Math.abs (motorRPS - targetVel) < 1.5;
+
+//        return true;
+    }
+
+    public boolean isAtSpeed (double threshold) {
+
+        motorRPS = getRPS();
+
+
+        return Math.abs (motorRPS - targetVel) < threshold;
 
 //        return true;
     }

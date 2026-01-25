@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.lib.motion;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 
 public class PositionableMotor {
@@ -92,6 +93,7 @@ public class PositionableMotor {
         this.lowerLimit = rotations;
         this.limitsEnabled = true;
     }
+
 
     public void setUpperLimit(double rotations){
         this.upperLimit = rotations;
@@ -188,11 +190,18 @@ public class PositionableMotor {
     }
 
     /**
-     * @brief Wrapper for setPower of DcMotorEx
+     * @brief Wrapper for setPower of DcMotorEx, Also Sets RunMode to RUN_USING_ENCODER
      */
     public void setPower(double power){
         this.motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        this.motor.setPower(power);
+    }
+
+    /**
+     * @brief Wrapper for setPower of DcMotorEx, but doesnt change runMode
+     */
+    public void setRawPower(double power){
         this.motor.setPower(power);
     }
 
@@ -251,6 +260,10 @@ public class PositionableMotor {
 
     public void setRawVelocity(double velocity) {this.motor.setVelocity(velocity);}
 
+    public double getCurrent() {
+        return this.motor.getCurrent(CurrentUnit.AMPS);
+
+    }
     public void setRawPosition (int position){
         this.motor.setTargetPosition(position);
         this.motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);

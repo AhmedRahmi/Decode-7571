@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -34,6 +35,7 @@ public class BreadConfig {
         public Servo aim;
 
         public NormalizedColorSensor colorSensor;
+        public DistanceSensor rangeSensor;
 
 
 
@@ -78,6 +80,7 @@ public class BreadConfig {
 
 
         hardware.colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
+        hardware.rangeSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
         hardware.voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
 

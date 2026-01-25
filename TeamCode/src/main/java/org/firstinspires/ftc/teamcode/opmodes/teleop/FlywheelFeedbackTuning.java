@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
@@ -13,13 +12,16 @@ import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
     public static double encoderTau = 0.01;
-    public static double kA = 0.0006;
-    public static double kP = 0.0035;
-    public static double kStatic = 0.006;
-    public static double kV = 0.0052;
+    public static double kA = 0.00004;
+    public static double kP = 0.00018;
+    public static double kStatic = 0.00006;
+    public static double kV = 0.00042;
     public static double maxAcc = 1000;
     public static double maxJerk = 7000;
-    public static double trajectoryTau = 0.35;
+    public static double trajectoryTau = 0.4;
+    public static double kI = 0;
+
+
 
 
 
@@ -37,6 +39,8 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
+
+        double initialVoltage = bread.drive.drive.voltageSensor.getVoltage();
 
         waitForStart();
 
@@ -57,22 +61,22 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             lastTime = deltaTimer.seconds();
 
 
-            double period = (lastTime - startTime) % 20;
+            double period = (lastTime - startTime) % 40;
 
-            if(period <= 5) {
-                targetRPS = 75;
-            } else if (period <= 10) {
+            if(period <= 10) {
+                targetRPS = 72;
+            } else if(period <= 20) {
                 targetRPS = 50;
-            } else if (period <= 15) {
+            } else if(period <= 30) {
                 targetRPS = 0;
             } else {
                 targetRPS = 50;
             }
 
-            motor.setFeedforward(kStatic, kV, kA);
+            motor.setFeedforward(kStatic, kV, kA, 0);
             motor.setEncoderTau(encoderTau);
             motor.setTrajectoryLimits(trajectoryTau, maxJerk, maxAcc);
-            motor.setKPVel(kP);
+            motor.setFeedback(kP, kI);
 
             bread.shooter.spinUp(targetRPS);
             bread.shooter.update();
@@ -84,8 +88,18 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             dashTelem.addData("smoothed", motor.getTargetVel() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("actual", bread.shooter.getRPS());
             dashTelem.addData("estimated", motor.getEstimatedVel() / BreadConstants.SHOOTER_TPR);
+            dashTelem.addData("accel", motor.getEstimatedAccel() / BreadConstants.SHOOTER_TPR);
+
+            dashTelem.addData("output", motor.getControlOutput() / (kV * BreadConstants.SHOOTER_TPR));
             dashTelem.addData("resid", bread.shooter.getRPS() * BreadConstants.SHOOTER_TPR - motor.getEstimatedVel()  );
             dashTelem.addData("deltaTime", dt);
+
+            dashTelem.addData("currentDrawn", motor.getCurrent());
+            dashTelem.addData("estimatedResistance", (bread.drive.drive.voltageSensor.getVoltage()-initialVoltage)/motor.getCurrent());
+
+            dashTelem.addData("volt per pow", (bread.drive.drive.voltageSensor.getVoltage()-initialVoltage)/(period/50));
+
+            dashTelem.addData("initVolt", initialVoltage);
             dashTelem.update();
         }
     }
