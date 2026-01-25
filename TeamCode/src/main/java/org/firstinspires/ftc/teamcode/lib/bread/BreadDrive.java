@@ -223,7 +223,7 @@ public class BreadDrive {
 
 
 
-        return errorRadians * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementFeedforward;
+        return Math.signum(errorRadians) * Math.sqrt(Math.abs(errorRadians)) * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementFeedforward;
     }
 
 
