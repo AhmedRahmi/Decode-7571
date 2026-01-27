@@ -17,6 +17,7 @@ import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.bread.AutoActions;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadAutonomous;
@@ -66,6 +67,12 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
             -BreadConstants.TILE_LEN * 1.5 - 2,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
+    );
+
+    Pose2d gatePose = new Pose2d(
+            -BreadConstants.TILE_LEN * 0.5 - 2,
+            BreadConstants.TILE_LEN*2.5+2,
+            Math.PI/4
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+7;
@@ -135,33 +142,14 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
 //        );
 
         Action driveToFirstLine = drive.actionBuilder(shootPose,poseTransform)
-                .setTangent(Math.PI/4)
-                .splineToSplineHeading(line3Pose,Math.PI/2)
-                .build();
-
-        Action getFirstLine = getLine(line3Pose, driveToFirstLine);
-
-
-        Action driveToShootFirstLine =
-                drive.actionBuilder(new Pose2d(
-                        line3Pose.position.x,
-                        intakeEndY,
-                        Math.PI/2
-                ),poseTransform)
-                        .setTangent(-Math.PI/2)
-                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
-                        .build();
-
-
-
-        Action driveToSecondLine = drive.actionBuilder(shootPose,poseTransform)
                 .setTangent(Math.PI/8)
                 .splineToSplineHeading(line2Pose,Math.PI/2)
                 .build();
 
-        Action getSecondLine = getLine(line2Pose, driveToSecondLine);
+        Action getFirstLine = getLine(line2Pose, driveToFirstLine);
 
-        Action driveToShootSecondLine =
+
+        Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
                                 line2Pose.position.x,
                                 intakeEndY,
@@ -169,6 +157,46 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
                         ),poseTransform)
                         .setTangent(-Math.PI/2)
                         .splineToSplineHeading(shootPose, -Math.PI * 7/8, superSpeed, superAccel)
+                        .build();
+
+
+        Action driveToGate = drive.actionBuilder(shootPose,poseTransform)
+                .setTangent(Math.PI/8)
+                .splineToSplineHeading(gatePose,Math.PI/2)
+                .build();
+
+        Action getFromGate = new SequentialAction(
+                new ParallelAction(
+                        new AutoActions.SpinUpIntakeAction(),
+                        driveToGate
+                ),
+                new SleepAction(0.75),
+                new AutoActions.StopIntakeAction()
+        );
+
+
+        Action driveToShootGate = drive.actionBuilder(gatePose,poseTransform)
+                .setTangent(-Math.PI/2)
+                .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                .build();
+
+
+
+        Action driveToSecondLine = drive.actionBuilder(shootPose,poseTransform)
+                .setTangent(Math.PI/4)
+                .splineToSplineHeading(line3Pose,Math.PI/2)
+                .build();
+
+        Action getSecondLine = getLine(line3Pose, driveToSecondLine);
+
+        Action driveToShootSecondLine =
+                drive.actionBuilder(new Pose2d(
+                                line3Pose.position.x,
+                                intakeEndY,
+                                Math.PI/2
+                        ),poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
                         .build();
 
 
@@ -180,15 +208,19 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(0.5),
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(0.5),
+                getFromGate,
+                new ParallelAction(spinUp(), backBallsUp(), driveToShootGate),
+                correctShootingPosition(),
+                fireAll(0.5),
                 getSecondLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(0.5),
                 gtfo
         );
 //
@@ -217,8 +249,7 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
                 new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
-                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(40))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()

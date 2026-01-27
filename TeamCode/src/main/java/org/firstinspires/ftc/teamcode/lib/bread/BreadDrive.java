@@ -81,104 +81,13 @@ public class BreadDrive {
         headingSmoother.initialize(0.0, lastTargetUpdate);
     }
 
-    public void initGyro(BNO055IMU IMU){
-        imu = IMU;
-
-        BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
-        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
-        imu.initialize(parameters);
-
-    }
-    public void initGyro(){
-        BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
-        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
-        imu.initialize(parameters);
-    }
-
     public MecanumDrive getDrive(){
         return drive;
     }
 
-    public void roadRunnerDriveFieldOriented(double forward, double strafe, double rotate) {
-        drive.setDrivePowers(
-                new PoseVelocity2d(
-                        new Vector2d(
-                                forward,
-                                strafe
-                        ),
-                        rotate
-                )
-        );
-    }
-    public void noRoadRunnerDriveFieldOriented(double forward, double strafe, double rotate){
-         double fl = forward + strafe + rotate;
-         double fr = forward - strafe - rotate;
-         double bl = forward - strafe + rotate;
-         double br = forward + strafe - rotate;
-         drive.setMotorPowers(fl, bl, br, fr);
-    }
 
     public void setPowers(double v, double v1, double v2, double v3){
         this.drive.setMotorPowers(v, v1, v2, v3);
-    }
-
-
-
-
-    public void updateController () {
-        PoseVelocity2d currentVel = drive.updatePoseEstimate();
-
-        currentPose = drive.localizer.getPose();
-
-
-        currentForwardVel = currentVel.linearVel.x;
-        currentLateralVel = currentVel.linearVel.y;
-        currentAngularVel = currentVel.angVel;
-
-
-        double forward = BreadConstants.KP_FORWARD_VEL * (targetForwardVel - currentForwardVel);
-        double strafe = BreadConstants.KP_LATERAL_VEL * (targetLateralVel - currentLateralVel);
-        double turn = BreadConstants.KP_ANGULAR_VEL * (targetAngularVel - currentAngularVel);
-
-
-        drive.setDrivePowers(new PoseVelocity2d(
-                new Vector2d(forward, strafe),
-                turn
-        ));
-
-    }
-
-
-    public void setTargetVelocity (double forward, double strafe, double turn) {
-        // convert stick input to velocity target
-        forward *= BreadConstants.MAX_FORWARD_VEL;
-        strafe *= BreadConstants.MAX_LATERAL_VEL;
-        turn *= BreadConstants.MAX_ANGULAR_VEL;
-
-        // follow max acceleration limits
-        double currentTime = deltaTimer.seconds();
-
-        double dt = (currentTime - lastTargetUpdate);
-
-        double forwardAcceleration = (forward - targetForwardVel) / dt;
-        double lateralAcceleration = (strafe - targetLateralVel) / dt;
-        double angularAcceleration = (turn - targetAngularVel) / dt;
-
-        targetForwardVel += dt * Range.clip(forwardAcceleration, -BreadConstants.MAX_FORWARD_ACC, BreadConstants.MAX_FORWARD_ACC);
-        targetLateralVel += dt * Range.clip(lateralAcceleration, -BreadConstants.MAX_LATERAL_ACC, BreadConstants.MAX_LATERAL_ACC);
-        targetAngularVel += dt * Range.clip(angularAcceleration, -BreadConstants.MAX_ANGULAR_ACC, BreadConstants.MAX_ANGULAR_ACC);
-
-        lastTargetUpdate = currentTime;
-    }
-
-    public void vanilaFOD (double robotYaw, double gyroOffset, double forward, double strafe, double rotate) {
-
-
-        double temp = strafe * Math.cos(robotYaw - gyroOffset) + forward * Math.sin(robotYaw - gyroOffset);
-        forward = -strafe * Math.sin(robotYaw - gyroOffset) + forward * Math.cos(robotYaw - gyroOffset);
-        strafe = temp;
-
-        this.noRoadRunnerDriveFieldOriented(forward,strafe,rotate);
     }
 
     public double[] getSmootherData () {
@@ -204,10 +113,10 @@ public class BreadDrive {
         double flightTime = trajectory[1];
         effectiveDist = trajectory[0];
 
-        double ballVelo = difference.norm()/flightTime; // I think its this instead of effective since thisis real distance over time, not ref frame stuff
+        double ballVelo = difference.norm()/flightTime; // I think its this instead of effective since this is real distance over time, not ref frame stuff
 
         Rotation2d targetHeading = goalHeading.plus(
-                Math.asin(-goalRelativeVelocity.linearVel.y/ballVelo)
+                Math.atan2(-goalRelativeVelocity.linearVel.y, ballVelo)
         );
 
         double errorRadians = actualHeading.minus(targetHeading);
@@ -219,11 +128,11 @@ public class BreadDrive {
 
 
 
-        double movementFeedforward = -goalRelativeVelocity.linearVel.y / difference.norm();
+        double movementTrackingInput = -goalRelativeVelocity.linearVel.y / difference.norm();
 
 
 
-        return Math.signum(errorRadians) * Math.sqrt(Math.abs(errorRadians)) * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementFeedforward;
+        return Math.signum(errorRadians) * Math.sqrt(Math.abs(errorRadians)) * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementTrackingInput;
     }
 
 
