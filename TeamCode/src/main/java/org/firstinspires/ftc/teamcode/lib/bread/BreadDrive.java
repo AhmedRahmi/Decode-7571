@@ -26,6 +26,8 @@ public class BreadDrive {
     public MecanumDrive drive;
     public BNO055IMU imu;
 
+    private double lastTime;
+
     public double effectiveDist;
 
     private double currentForwardVel = 0;
@@ -74,7 +76,7 @@ public class BreadDrive {
         );
 
         deltaTimer = new ElapsedTime();
-        lastTargetUpdate = deltaTimer.seconds();
+        lastTime = deltaTimer.seconds();
 
         xSmoother.initialize(0.0, lastTargetUpdate);
         ySmoother.initialize(0.0, lastTargetUpdate);
@@ -101,7 +103,7 @@ public class BreadDrive {
         };
     }
 
-    public double getHeadingCorrection (Pose2d actualPose, Pose2d goalPose, PoseVelocity2d actualVel, double dt) {
+    public double getHeadingCorrection (Pose2d actualPose, Pose2d goalPose, PoseVelocity2d actualVel) {
         Vector2d difference = goalPose.position.minus(actualPose.position);
 
 
@@ -121,7 +123,9 @@ public class BreadDrive {
 
         double errorRadians = actualHeading.minus(targetHeading);
 
-        double errorDeriv = (errorRadians - lastErrorRadians) / dt;
+        double time = deltaTimer.seconds();
+        double errorDeriv = (errorRadians - lastErrorRadians) / (time - lastTime);
+        lastTime = time;
         lastErrorRadians = errorRadians;
 
         Rotation2d error = Rotation2d.fromDouble(errorRadians);
