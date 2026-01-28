@@ -87,7 +87,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         boolean pointAtGoal = gamepad1.x;
-        double headingCorrection = bread.drive.getHeadingCorrection(pose, goalPose, vel, dt);
+        double headingCorrection = bread.drive.getHeadingCorrection(pose, goalPose, vel);
 
         double forward;
         double strafe;
@@ -253,7 +253,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //telemetry...//
         dashTelem.addData("Control Mode: ", this.currentControlMode);
         dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
-        dashTelem.addData("Target Rot/Sec: ", BreadConstants.SHOOTER_VELOCITY * shooterPercent);
+        dashTelem.addData("Target Rot/Sec: ", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
         dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
         dashTelem.addData("greenScore", bread.transfer.getBallScore());
 

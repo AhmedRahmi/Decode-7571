@@ -12,14 +12,14 @@ import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
     public static double encoderTau = 0.01;
-    public static double kA = 0.00004;
-    public static double kP = 0.00018;
-    public static double kStatic = 0.00006;
-    public static double kV = 0.00042;
-    public static double maxAcc = 1000;
-    public static double maxJerk = 7000;
-    public static double trajectoryTau = 0.4;
-    public static double kI = 0;
+    public static double kA = 0.0002;
+    public static double kI = 0.0001;
+    public static double kP = 0.00025;
+    public static double kStatic = 0;
+    public static double kV = 0.00047125;
+    public static double maxAcc = 2000;
+    public static double maxJerk = 14000;
+    public static double trajectoryTau = 0.1;
 
 
 

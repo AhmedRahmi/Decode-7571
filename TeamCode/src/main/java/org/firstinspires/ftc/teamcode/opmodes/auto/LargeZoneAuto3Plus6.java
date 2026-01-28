@@ -37,20 +37,20 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
     );
 
     Pose2d shootPose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5-2,
+            BreadConstants.TILE_LEN * 0.5-3,
             BreadConstants.TILE_LEN * 0.5,
-            -Math.PI * 3/4
+            -Math.PI * 3/4-0.025
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5-2,
-            BreadConstants.TILE_LEN+4,
+            BreadConstants.TILE_LEN * 0.5-2.5,
+            BreadConstants.TILE_LEN+6,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5-2,
-            BreadConstants.TILE_LEN+4,
+            -BreadConstants.TILE_LEN * 0.5-2.5,
+            BreadConstants.TILE_LEN+6,
             Math.PI/2
     );
 
@@ -60,7 +60,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
             Math.PI/2
     );
 
-    double intakePauseY = BreadConstants.TILE_LEN+5;
+    double intakePauseY = BreadConstants.TILE_LEN+7;
     double intakeEndY = BreadConstants.TILE_LEN * 2.0+6.7;
 
 
@@ -143,7 +143,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                 .splineToSplineHeading(line2Pose,Math.PI/2, superSpeed, superAccel)
                 .build();
 
-        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 3);
+        Action getSecondLine = getLine(line2Pose, driveToSecondLine, 6.7);
 
 
         Action driveToShootSecondLine =
@@ -158,8 +158,8 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
         Action gtfo = drive.actionBuilder(shootPose, poseTransform)
-                .setTangent(Math.PI * 3/4)
-                .lineToY(shootPose.position.y+10, superSpeed,superAccel)
+                .setTangent(0)
+                .lineToX(shootPose.position.x+15, superSpeed,superAccel)
                 .build();
 
         Action fullAuto = new SequentialAction(

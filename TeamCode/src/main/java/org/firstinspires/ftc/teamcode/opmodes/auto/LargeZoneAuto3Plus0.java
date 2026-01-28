@@ -84,8 +84,8 @@ public abstract class LargeZoneAuto3Plus0 extends BreadAutonomous {
 
 
         Action gtfo = drive.actionBuilder(shootPose, poseTransform)
-                .setTangent(Math.PI * 3/4)
-                .lineToY(shootPose.position.y+10, superSpeed,superAccel)
+                .setTangent(0)
+                .lineToX(shootPose.position.x+15, superSpeed,superAccel)
                 .build();
 
         Action fullAuto = new SequentialAction(

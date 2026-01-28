@@ -46,7 +46,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
 
 
-    double shootAngle = -0.05+Math.atan2(BreadConstants.TILE_LEN * 2.8 - shootLocation.y, BreadConstants.TILE_LEN * 2.5 - shootLocation.x) + Math.PI;
+    double shootAngle = -0.05+Math.atan2(BreadConstants.TILE_LEN * 2.8 - shootLocation.y, BreadConstants.TILE_LEN * 2.8 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -235,7 +235,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.84 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.8425 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }

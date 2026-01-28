@@ -85,6 +85,7 @@ public class PIDFMotor extends PositionableMotor {
 
         integral += (targetVel - estimatedVel) * dt;
         integral = Range.clip(integral, -0.5/kIVel, 0.5/kIVel);
+        integral *= 0.9;
 
 
         double error = (targetVel - estimatedVel);
@@ -102,7 +103,7 @@ public class PIDFMotor extends PositionableMotor {
         }
 
 
-        this.setRawPower (controlOutput * 12 / voltage); // voltage compensation back IG TODO: retune ts
+        this.setPower (controlOutput); // voltage compensation back IG TODO: retune ts
     }
 
     public void updateTargetVel (double time) {

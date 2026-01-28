@@ -40,7 +40,7 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
 
             Pose2d goalPose = new Pose2d(BreadConstants.TILE_LEN * 3, BreadConstants.TILE_LEN * 3, 0);
 
-            double headingCorr = bread.drive.getHeadingCorrection(pose, goalPose, vel, dt);
+            double headingCorr = bread.drive.getHeadingCorrection(pose, goalPose, vel);
 
             Vector2d difference = goalPose.position.minus(pose.position);
 

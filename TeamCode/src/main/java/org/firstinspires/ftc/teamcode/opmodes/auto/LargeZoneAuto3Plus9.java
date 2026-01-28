@@ -187,6 +187,11 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
                         .splineToSplineHeading(shootPoseLeave, -Math.PI/4, superSpeed, superAccel)
                         .build();
 
+        Action gtfo = drive.actionBuilder(shootPose, poseTransform)
+                .setTangent(0)
+                .lineToX(shootPose.position.x+15, superSpeed,superAccel)
+                .build();
+
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot, openGate()),
                 fireAll(0.5),
