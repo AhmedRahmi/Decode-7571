@@ -15,9 +15,6 @@ public class BreadTransfer {
     Servo leftGate;
     Servo rightGate;
 
-    NormalizedColorSensor colorSensor;
-
-    NormalizedRGBA color;
 
     NormalizedRGBA greenBall = new NormalizedRGBA();
     NormalizedRGBA purpleBall = new NormalizedRGBA();
@@ -29,16 +26,14 @@ public class BreadTransfer {
 
     double ballScore = 0;
     boolean ballDetected = false;
-    float colorSensorGain = 18;
 
 
     double gateOpenTime = Double.NaN;
 
     PositionableMotor conveyor;
     DistanceSensor rangeSensor;
-    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, NormalizedColorSensor colorSensor, DistanceSensor rangeSensor) {
+    public BreadTransfer(DcMotorEx conveyor, double conveyorGearRatio, double conveyorTPR, Servo leftGate, Servo rightGate, DistanceSensor rangeSensor) {
         this.conveyor = new PositionableMotor(conveyor, conveyorGearRatio, conveyorTPR);
-        this.colorSensor = colorSensor;
 
         this.leftGate = leftGate;
         this.rightGate = rightGate;
@@ -56,14 +51,13 @@ public class BreadTransfer {
         noBall.green = 0.736f;
         noBall.blue = 0.613f; // do real average tuning later better false positive than negative
 
-        this.colorSensor.setGain(colorSensorGain);
+//        this.colorSensor.setGain(colorSensorGain);
         this.rangeSensor = rangeSensor;
         updateColor();
-        this.ballScore = color.green;
+        this.ballScore = 0;
     }
 
     public void updateColor () {
-        color = colorSensor.getNormalizedColors();
         range = rangeSensor.getDistance(DistanceUnit.INCH);
     }
 
@@ -92,6 +86,11 @@ public class BreadTransfer {
             return 0;
         }
 
+        else if (time - this.gateOpenTime < 40) {
+            stop();
+            return 1;
+        }
+
         else if (time - this.gateOpenTime < 70) {
             spinUp();
             return 2;
@@ -112,23 +111,9 @@ public class BreadTransfer {
 
 
     public String telemLog4ColSense () {
-        return "RGB: " + color.red + " " + color.green + " " + color.blue;
+        return "RGB: " + 0 + " " + 0 + " " + 0;
     }
 
-    public void updateBallScore() {
-        double pr = score(color.red, noBall.red,  purpleBall.red);
-        double pg = score(color.green, noBall.green, purpleBall.green);
-        double pb = score(color.blue, noBall.blue, purpleBall.blue);
-        double gr = score(color.red, noBall.red,  greenBall.red);
-        double gg = score(color.green, noBall.green, greenBall.green);
-        double gb = score(color.blue, noBall.blue, greenBall.blue);
-
-
-
-        ballScore = Math.max(pr + pg + pb, gr + gg + gb) * 0.33333;
-
-        ballDetected = ballScore > 0.4;
-    }
 
 
     // incomprehensible, I made it in rage but fr its just value,  bad value, target it returns 1 if at target, -1 if bad value away form target, tihi
@@ -138,14 +123,7 @@ public class BreadTransfer {
         return (1-x/d);
     }
 
-    public void updatePurple() {
-        updateColor();
-        this.purpleBall = this.color;
-    }
-    public void updateNoBall() {
-        updateColor();
-        this.noBall = this.color;
-    }
+
 
     public double getBallScore () {
         return ballScore;

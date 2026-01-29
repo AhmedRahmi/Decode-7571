@@ -66,7 +66,6 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         bread.transfer.updateColor();
-        bread.transfer.updateBallScore();
         bread.shooter.update();
 
         PoseVelocity2d vel = bread.drive.drive.updatePoseEstimate();

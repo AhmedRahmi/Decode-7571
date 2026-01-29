@@ -69,7 +69,7 @@ public class AutoActions {
         public boolean run(TelemetryPacket t) {
             breadBot.shooter.update();
             breadBot.transfer.updateColor();
-            breadBot.transfer.updateBallScore();
+//            breadBot.transfer.updateBallScore();
 
             t.put("shooterVel", breadBot.shooter.getRPS());
             t.put("shooterAtSpeed", breadBot.shooter.isAtSpeed());
@@ -322,9 +322,9 @@ public class AutoActions {
 
             // it happened once I dont want it to happen again
 
-            if(numFired >= 3 && state != States.RESETTING) {
-                return false; // what the fuck
-            }
+//            if(numFired >= 3 && state != States.RESETTING) {
+//                return false; // what the fuck
+//            }
 
             if(state == States.WAIT_FOR_SHOOTER) {
 
@@ -340,7 +340,7 @@ public class AutoActions {
                     return true;
                 }
 
-                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                breadBot.transfer.spinUp(0.41);
                 spinUpEndTime = currTime;
                 state = States.TRANSFERRING;
                 AutoActions.stateHistory += "WS T ";
@@ -359,7 +359,7 @@ public class AutoActions {
 
 
                 if(!breadBot.transfer.isBallDetected(0.4)) {
-                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                    breadBot.transfer.spinUp(0.41);
                     return true;
                 }
 
@@ -372,7 +372,9 @@ public class AutoActions {
             }
 
             if(state == States.WAIT_FOR_TRANSFER) {
-                if(currTime - transferEndTime < 100) {
+                breadBot.transfer.stop();
+
+                if(currTime - transferEndTime < 50) {
                     breadBot.transfer.stop();
                     return true;
                 }
@@ -392,7 +394,7 @@ public class AutoActions {
                     return true;
                 }
 
-                if(numFired < 2) { breadBot.transfer.stop(); }
+//                if(numFired < 2) { breadBot.transfer.stop(); }
 
                 state = States.RESETTING;
                 shootEndTime = currTime;

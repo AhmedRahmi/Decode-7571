@@ -39,7 +39,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
     Pose2d shootPose = new Pose2d(
             BreadConstants.TILE_LEN * 0.5-3,
             BreadConstants.TILE_LEN * 0.5,
-            -Math.PI * 3/4-0.025
+            -Math.PI * 3/4
     );
 
     Pose2d line1Pose = new Pose2d(
@@ -165,7 +165,6 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
                 fireAll(0.5),
-                determinePattern,
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
                 fireAll(0.5),

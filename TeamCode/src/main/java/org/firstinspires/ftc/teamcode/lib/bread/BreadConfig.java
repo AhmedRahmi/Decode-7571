@@ -79,7 +79,7 @@ public class BreadConfig {
         hardware.rightGate.setDirection(Servo.Direction.REVERSE);
 
 
-        hardware.colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
+//        hardware.colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
         hardware.rangeSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
         hardware.voltageSensor = hardwareMap.voltageSensor.iterator().next();
 

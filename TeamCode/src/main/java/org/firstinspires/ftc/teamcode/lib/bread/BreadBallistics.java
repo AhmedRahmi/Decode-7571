@@ -37,9 +37,18 @@ public class BreadBallistics {
         // I derived this by inverting both functions, setting them equal to eachother, then solving
         // I sincerely apologize for you if you haven't gotten to alg2 or precalc,
         // there is no way to make math code simpler or more readable than it is
+
+        if(actualDistance < 70) actualDistance = 70;
+        if(actualDistance > 170) actualDistance = 170;
+
         double time = timeB * 0.5 * (botSpeed + Math.sqrt(botSpeed*botSpeed- 4 / timeB * (timeA/timeB - actualDistance)));
 
         double distance = actualDistance + time * botSpeed;
+
+
+        if(Double.isNaN(distance) || Double.isNaN(time)) {
+            return new double[] {actualDistance, getFlightTimeStationary(actualDistance)};
+        }
 
 
 

@@ -12,7 +12,7 @@ public class BreadConstants {
 
     // general... //
 
-    public static double DETECTION_DISTANCE = 0.95;
+    public static double DETECTION_DISTANCE = 3;
 
     // drive related... //
     // @TODO: not updated for new season
@@ -63,7 +63,7 @@ public class BreadConstants {
 
     public static double MAX_TRANSFER_SPEED = 312.0/60.0;
 
-    public static double CONVEYOR_SLOW = 0.67;
+    public static double CONVEYOR_SLOW = 0.2;
 
 
     // shooter
@@ -75,7 +75,7 @@ public class BreadConstants {
     // trigger related //
 
     public static double TRIGGER_OPEN = 0.0;
-    public static double TRIGGER_CLOSE = 0.3;
+    public static double TRIGGER_CLOSE = 0.335;
 
     // camera related //
 
