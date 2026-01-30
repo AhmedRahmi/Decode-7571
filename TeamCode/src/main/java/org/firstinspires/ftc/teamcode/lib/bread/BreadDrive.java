@@ -117,9 +117,11 @@ public class BreadDrive {
 
         double ballVelo = difference.norm()/flightTime; // I think its this instead of effective since this is real distance over time, not ref frame stuff
 
-        Rotation2d targetHeading = goalHeading.plus(
-                Math.atan2(-goalRelativeVelocity.linearVel.y, ballVelo)
-        );
+
+        double leadAngle = Math.atan2(-goalRelativeVelocity.linearVel.y, ballVelo);
+        Rotation2d targetHeading = goalHeading.plus(leadAngle);
+
+        effectiveDist = effectiveDist / Math.cos(leadAngle);
 
         double errorRadians = actualHeading.minus(targetHeading);
 

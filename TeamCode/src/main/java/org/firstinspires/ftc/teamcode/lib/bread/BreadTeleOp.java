@@ -22,6 +22,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
     public MultipleTelemetry dashTelem = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     public double gyroOffset = 0.0;
+
+    public double shootStart = 0;
     int shotStatus;
 
     public enum ControlMode {
@@ -50,9 +52,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
         deltaTimer = new ElapsedTime();
 
         if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            gyroOffset = Math.PI;
+            gyroOffset = Math.PI/2;
         } else {
-            gyroOffset = -Math.PI;
+            gyroOffset = -Math.PI/2;
         }
 
     }
@@ -157,6 +159,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     if (startShooting) {
                         currentControlMode = ControlMode.SHOOT;
 
+                        shootStart = deltaTimer.milliseconds();
+
                         // code for initializing SHOOT
                         double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
 
@@ -172,31 +176,35 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 boolean fire = gamepad2.right_trigger > 0.95 || gamepad2.left_trigger > 0.95;
                 boolean exitShooting = gamepad2.b || gamepad2.x || gamepad2.a;
 
+                bread.transfer.openGate();
+
                 shotStatus = -2;
 
 
                 shooterPercent = 1700.0 / 2380.0;
 
 
-                if(gamepad2.left_trigger > 0.95) {
-                    shooterPercent = 2200.0/2380.0;
-                } else if(gamepad2.dpad_left) {
-                    shooterPercent = 1600.0/2380.0;
-                } else if (gamepad2.dpad_down){
-                    shooterPercent = 1650.0/2380.0;
-                } else if (gamepad2.dpad_right){
-                    shooterPercent = 1750.0/2380.0;
+                if (gamepad2.left_trigger > 0.95) {
+                    shooterPercent = 2200.0 / 2380.0;
+                } else if (gamepad2.dpad_left) {
+                    shooterPercent = 1600.0 / 2380.0;
+                } else if (gamepad2.dpad_down) {
+                    shooterPercent = 1650.0 / 2380.0;
+                } else if (gamepad2.dpad_right) {
+                    shooterPercent = 1750.0 / 2380.0;
                 } else if (gamepad2.dpad_up) {
-                    shooterPercent = 1800.0/2380.0;
+                    shooterPercent = 1800.0 / 2380.0;
                 }
 
                 double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
 
                 bread.shooter.spinUp(shooterRPM);
 
+                if(deltaTimer.milliseconds() - shootStart < 150) {
+                    // uwu
+                    dashTelem.addLine("we are waiting for the gate >.<");
+                } else if(fire) {
 
-                if(fire) {
-                    bread.transfer.openGate();
 
                     if(bread.shooter.isAtSpeed() || bread.transfer.isShooting()) {
 

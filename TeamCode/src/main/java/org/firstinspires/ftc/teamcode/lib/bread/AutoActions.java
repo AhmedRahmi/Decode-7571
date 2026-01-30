@@ -374,7 +374,7 @@ public class AutoActions {
             if(state == States.WAIT_FOR_TRANSFER) {
                 breadBot.transfer.stop();
 
-                if(currTime - transferEndTime < 50) {
+                if(currTime - transferEndTime < 100) {
                     breadBot.transfer.stop();
                     return true;
                 }
@@ -422,7 +422,10 @@ public class AutoActions {
                     return true;
                 }
 
-                if(numFired < 3) { breadBot.transfer.stop(); }
+                if(numFired < 3) {
+                    breadBot.transfer.stop();
+                    state = States.WAIT_FOR_SHOOTER;
+            }
 
                 if(numFired == 1) {
                     breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.5);
@@ -442,12 +445,6 @@ public class AutoActions {
                 }
 
 
-
-
-                if(numFired < 3) { state = States.WAIT_FOR_SHOOTER; }
-
-
-
                 return true;
             }
 
@@ -459,19 +456,34 @@ public class AutoActions {
     }
 
 
-    public static class ShootAllActionTeleOp implements Action {
+    public static class ShootActionTeleOp implements Action {
 
-        boolean isFiring = false; // very uwu rising edge detector
-        int numFired = 0;
+
 
         double threshold = 1.5;
-        public ShootAllActionTeleOp () {}
-        public ShootAllActionTeleOp (double threshold) {
+
+        boolean isFiring = false;
+
+        boolean firstTime = true;
+        double startTime = 0;
+
+
+        public ShootActionTeleOp () {}
+        public ShootActionTeleOp (double threshold) {
             this.threshold = threshold;
+
         }
 
         public boolean run(TelemetryPacket t) {
-            if(numFired >= 3) return false;
+
+            if(firstTime) {
+                startTime = deltaTimer.milliseconds();
+                firstTime = false;
+            }
+
+            if(deltaTimer.milliseconds() - startTime > 1500) {
+                return false;
+            }
 
             if(breadBot.shooter.isAtSpeed() || breadBot.transfer.isShooting()) {
 
@@ -483,8 +495,9 @@ public class AutoActions {
                 } else {
 
                     if (isFiring) {
-                        numFired ++;
                         isFiring = false;
+                        breadBot.transfer.stop();
+                        return false;
                     }
 
                     breadBot.transfer.cancelShot();
@@ -494,8 +507,9 @@ public class AutoActions {
             } else {
 
                 if (isFiring) {
-                    numFired ++;
                     isFiring = false;
+                    breadBot.transfer.stop();
+                    return false;
                 }
 
                 if(!breadBot.transfer.isBallDetected()) {
