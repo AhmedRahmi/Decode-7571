@@ -459,6 +459,63 @@ public class AutoActions {
     }
 
 
+    public static class ShootAllActionTeleOp implements Action {
+
+        boolean isFiring = false; // very uwu rising edge detector
+        int numFired = 0;
+
+        double threshold = 1.5;
+        public ShootAllActionTeleOp () {}
+        public ShootAllActionTeleOp (double threshold) {
+            this.threshold = threshold;
+        }
+
+        public boolean run(TelemetryPacket t) {
+            if(numFired >= 3) return false;
+
+            if(breadBot.shooter.isAtSpeed() || breadBot.transfer.isShooting()) {
+
+                if(breadBot.transfer.isBallDetected(threshold) || breadBot.transfer.isShooting()) {
+
+                    if(!isFiring) isFiring = true;
+
+                    breadBot.transfer.passToShooter(deltaTimer.milliseconds());
+                } else {
+
+                    if (isFiring) {
+                        numFired ++;
+                        isFiring = false;
+                    }
+
+                    breadBot.transfer.cancelShot();
+                    breadBot.transfer.spinUp();
+                }
+
+            } else {
+
+                if (isFiring) {
+                    numFired ++;
+                    isFiring = false;
+                }
+
+                if(!breadBot.transfer.isBallDetected()) {
+                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+                } else {
+                    breadBot.transfer.stop();
+                }
+//                        bread.transfer.closeGate();
+                breadBot.transfer.cancelShot();
+
+            }
+
+            return true;
+
+        }
+
+
+    }
+
+
 
 
     public static class DetectPattern implements Action {
