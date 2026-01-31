@@ -111,8 +111,12 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 //        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
 
+        boolean oscillationResetControllers = gamepad1.right_bumper;
 
-        if(pointAtGoal) {
+        if(oscillationResetControllers) {
+            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0,0,0, false);
+            bread.drive.drive.setMotorPowers(0,0,0,0);
+        } else if(pointAtGoal) {
             bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, headingCorrection, true);
         } else {
             bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate, false);

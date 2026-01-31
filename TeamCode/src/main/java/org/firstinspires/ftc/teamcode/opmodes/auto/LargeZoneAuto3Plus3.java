@@ -31,36 +31,36 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
     PoseMap poseTransform;
 
     Pose2d pose = new Pose2d(
-            BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5 + 2,
+            BreadConstants.TILE_LEN * 2 - BreadConstants.BOT_LENGTH*0.5,
             BreadConstants.TILE_LEN * 3 - 9 - BreadConstants.BOT_WIDTH*0.5,
             Math.PI
     );
 
     Pose2d shootPose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 4,
+            BreadConstants.TILE_LEN * 0.5-3,
             BreadConstants.TILE_LEN * 0.5,
-            -Math.PI * 3/4 - 0.05
+            -Math.PI * 3/4
     );
 
     Pose2d line1Pose = new Pose2d(
-            BreadConstants.TILE_LEN * 0.5 - 7,
-            BreadConstants.TILE_LEN+4,
+            BreadConstants.TILE_LEN * 0.5-2.5,
+            BreadConstants.TILE_LEN+6,
             Math.PI/2
     );
 
     Pose2d line2Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 7,
-            BreadConstants.TILE_LEN+4,
+            -BreadConstants.TILE_LEN * 0.5-2.5,
+            BreadConstants.TILE_LEN+6,
             Math.PI/2
     );
 
     Pose2d line3Pose = new Pose2d(
-            -BreadConstants.TILE_LEN * 1.5 - 7,
+            -BreadConstants.TILE_LEN * 1.5 - 2.5,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
 
-    double intakePauseY = BreadConstants.TILE_LEN+5;
+    double intakePauseY = BreadConstants.TILE_LEN+7;
     double intakeEndY = BreadConstants.TILE_LEN * 2.0+6.7;
 
 
@@ -83,10 +83,6 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
 
         AccelConstraint superAccel = new ProfileAccelConstraint(-50, 70);
 
-
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.RED_ALLIANCE) {
-            line1Pose = new Pose2d(line1Pose.position.x + 5, line1Pose.position.y, line1Pose.heading.toDouble());
-        }
 
 
         this.bread.drive.drive.localizer.setPose(poseTransform.map(Pose2dDual.constant(pose,3)).value()); // TODO: we gon try ts but lets not get too mad if it breaks
@@ -148,13 +144,14 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
 
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
-                fireAll(),
-                determinePattern,
+                fireAll(0.5),
                 getFirstLine,
                 new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
-                fireAll(),
-                gtfo,
-                new SleepAction(1)
+                fireAll(0.5),
+                new AutoActions.OpenGateAction(),
+                new AutoActions.SpinUpIntakeAction(),
+                new SleepAction(0.5),
+                gtfo
         );
 //
 //        Action fullAuto = new SequentialAction(
@@ -183,8 +180,8 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
                 new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
-                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(30))))
+                        .lineToY(intakeEndY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(30))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
@@ -196,8 +193,8 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
                 new ParallelAction(new AutoActions.SpinUpIntakeAction(0.15), driveTo),
                 bread.drive.drive.actionBuilder(pose, poseTransform)
                         .setTangent(Math.PI/2)
-                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
-                        .lineToY(intakeEndY + extraDist, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(12))))
+                        .lineToY(intakePauseY, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(30))))
+                        .lineToY(intakeEndY + extraDist, new MinVelConstraint(Arrays.asList(new TranslationalVelConstraint(30))))
                         .build(),
                 new AutoActions.StopIntakeAction(),
                 new AutoActions.StopTransferAction()
@@ -211,7 +208,7 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.725 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.738 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -221,6 +218,21 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
                 new AutoActions.OpenGateAction(),
                 new SleepAction(0.2),
                 new AutoActions.ShootAllAction(1),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action fireAll(double threshold) {
+        return new SequentialAction(
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.22),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.12),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.12),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.25),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
