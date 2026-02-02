@@ -281,8 +281,13 @@ public abstract class LargeZoneAuto3Plus9 extends BreadAutonomous {
     public Action fireAll(double threshold) {
         return new SequentialAction(
                 new AutoActions.OpenGateAction(),
-                new SleepAction(0.2),
-                new AutoActions.ShootAllAction(1,threshold),
+                new SleepAction(0.22),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.12),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.12),
+                new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.25),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
