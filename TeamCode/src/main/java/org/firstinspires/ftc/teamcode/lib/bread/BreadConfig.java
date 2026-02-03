@@ -22,6 +22,8 @@ public class BreadConfig {
         public DcMotorEx conveyor;
         public DcMotorEx shooter;
 
+        public DcMotorEx auxillaryShooter;
+
         public VoltageSensor voltageSensor;
 
         public DcMotorEx intake;
@@ -71,7 +73,14 @@ public class BreadConfig {
 //        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 //        hardware.shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        hardware.shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        hardware.shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+
+        hardware.auxillaryShooter = hardwareMap.get(DcMotorEx.class, "auxOuttake");
+//        hardware.shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        hardware.auxillaryShooter.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        hardware.auxillaryShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         hardware.leftGate = hardwareMap.get(Servo.class, "lgate");

@@ -73,7 +73,7 @@ public class PIDFMotor extends PositionableMotor {
     }
 
 
-    public void update(double voltage) {
+    public double update(double voltage) {
 
         double time = deltaTimer.seconds();
         double dt = time - lastUpdateTime;
@@ -104,6 +104,8 @@ public class PIDFMotor extends PositionableMotor {
 
 
         this.setPower (controlOutput); // voltage compensation back IG TODO: retune ts
+
+        return controlOutput;
     }
 
     public void updateTargetVel (double time) {
