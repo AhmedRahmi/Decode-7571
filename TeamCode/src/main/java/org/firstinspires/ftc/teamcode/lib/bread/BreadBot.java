@@ -5,8 +5,11 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 import org.firstinspires.ftc.teamcode.lib.pipelines.ArtifactProcessor;
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 public class BreadBot {
@@ -42,7 +45,14 @@ public class BreadBot {
                 .setDrawCubeProjection(true)
                 .setDrawTagOutline(true)
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
+                .setTagLibrary(AprilTagGameDatabase.getDecodeTagLibrary())
                 .build();
+
+
+        AprilTagLibrary uwu = AprilTagGameDatabase.getDecodeTagLibrary();
+
+        VectorF tagLoc = uwu.lookupTag(22).fieldPosition;
+
 
         ArtifactProcessor artifactProcessor = new ArtifactProcessor();
 
