@@ -47,6 +47,8 @@ public class BreadShooter {
 
         this.flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         this.flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        this.auxillary.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        this.auxillary.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
 

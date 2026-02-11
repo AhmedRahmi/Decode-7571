@@ -75,7 +75,7 @@ public class BreadConstants {
     // trigger related //
 
     public static double TRIGGER_OPEN = 0.0;
-    public static double TRIGGER_CLOSE = 0.335;
+    public static double TRIGGER_CLOSE = 0.32;
 
     // camera related //
 

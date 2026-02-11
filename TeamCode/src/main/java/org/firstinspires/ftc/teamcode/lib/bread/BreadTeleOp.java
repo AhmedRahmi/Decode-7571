@@ -262,6 +262,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //updateBallScore....//
 
         //telemetry...//
+        dashTelem.addData("loop time: ", dt);
         dashTelem.addData("Control Mode: ", this.currentControlMode);
         dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
         dashTelem.addData("Target Rot/Sec: ", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
