@@ -29,6 +29,9 @@ public class PIDFMotor extends PositionableMotor {
     double kIVel = 0;
 
 
+    public double modelEst = 0;
+
+
 
     double integral = 0;
 
@@ -96,14 +99,18 @@ public class PIDFMotor extends PositionableMotor {
         controlOutput = feedback + feedforward;
 
 
-        if(error < -threshold) {
-            controlOutput = -0.5;
-        } else if (error > threshold) {
+        if (error > threshold) {
             controlOutput = 1;
         }
 
 
-        this.setPower (controlOutput); // voltage compensation back IG TODO: retune ts
+
+
+        controlOutput = controlOutput * voltage / 12;
+
+        modelEst += dt * (-kV / kA * modelEst + controlOutput / kA);
+
+        this.setRawPower (controlOutput); // voltage compensation back IG TODO: retune ts
 
         return controlOutput;
     }
