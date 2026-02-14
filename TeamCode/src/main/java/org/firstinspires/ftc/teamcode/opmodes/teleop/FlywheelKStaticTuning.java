@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 
 @TeleOp
 @Config
-@Disabled
+//@Disabled
 public class FlywheelKStaticTuning extends BreadTeleOp {
 
 

@@ -21,15 +21,16 @@ public class BreadShooter {
 
     VoltageSensor voltageSensor;
 
-    public static double encoderTau = 0.01;
-    public static double kA = 0;
-    public static double kI = 0;
-    public static double kP = 0.00038;
-    public static double kStatic = 0.00006;
-    public static double kV = 0.00042;
+    public static double encoderTau = 0.002;
+    public static double kA = 0.0002;
+    public static double kI = 0.0001;
+    public static double kP = 0.0004;
+    public static double kStatic = 0;
+    public static double kV = 0.000467;
     public static double maxAcc = 1500;
-    public static double maxJerk = 7000;
-    public static double trajectoryTau = 0.3;
+    public static double maxJerk = 100000;
+    public static double trajectoryTau = 0.04;
+
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, DcMotorEx auxillary, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
@@ -47,6 +48,8 @@ public class BreadShooter {
 
         this.flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         this.flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        this.auxillary.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        this.auxillary.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
 

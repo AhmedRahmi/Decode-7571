@@ -11,15 +11,16 @@ import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 @TeleOp @Config
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
-    public static double encoderTau = 0.01;
+    public static double encoderTau = 0.002;
     public static double kA = 0.0002;
     public static double kI = 0.0001;
-    public static double kP = 0.00025;
+    public static double kP = 0.0004;
     public static double kStatic = 0;
-    public static double kV = 0.00047125;
-    public static double maxAcc = 2000;
-    public static double maxJerk = 14000;
-    public static double trajectoryTau = 0.1;
+    public static double kV = 0.000467;
+    public static double maxAcc = 1500;
+    public static double maxJerk = 100000;
+    public static double trajectoryTau = 0.04;
+
 
 
 
@@ -83,7 +84,7 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
 
 
 
-
+            dashTelem.addData("model stuff!:", motor.modelEst / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("target", targetRPS);
             dashTelem.addData("smoothed", motor.getTargetVel() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("actual", bread.shooter.getRPS());

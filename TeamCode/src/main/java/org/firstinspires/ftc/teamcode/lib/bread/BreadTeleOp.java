@@ -60,8 +60,8 @@ public abstract class BreadTeleOp extends BreadOpMode {
     }
 
     public void update() {
-
         double dt = getDelta();
+
         resetDelta();
 
         updateControllerStates();
@@ -262,7 +262,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //updateBallScore....//
 
         //telemetry...//
-        dashTelem.addData("LOOP TIME: ", dt);
+        dashTelem.addData("loop time: ", dt);
         dashTelem.addData("Control Mode: ", this.currentControlMode);
         dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
         dashTelem.addData("Target Rot/Sec: ", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
