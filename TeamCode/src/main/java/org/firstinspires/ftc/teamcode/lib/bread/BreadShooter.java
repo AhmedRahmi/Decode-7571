@@ -6,14 +6,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
+import org.firstinspires.ftc.teamcode.lib.motion.ControllableMotor;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
-import org.firstinspires.ftc.teamcode.lib.util.MultiLUT;
 
 public class BreadShooter {
 
 
-    PIDFMotor flywheel;
+    ControllableMotor flywheel;
     PositionableMotor auxillary;
     OverflowEncoder flywheelEncoder;
 
@@ -34,7 +33,7 @@ public class BreadShooter {
 
     public double motorRPS = 0;
     public BreadShooter (DcMotorEx flywheel, DcMotorEx auxillary, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
-        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc, 7.5);
+        this.flywheel = new ControllableMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc, 7.5);
         this.flywheel.setFeedforward(kStatic,kV,kA);
         this.flywheel.setFeedback(kP, kI);
 
@@ -53,7 +52,7 @@ public class BreadShooter {
     }
 
 
-    public PIDFMotor getFlywheel () {
+    public ControllableMotor getFlywheel () {
         return flywheel;
     }
 

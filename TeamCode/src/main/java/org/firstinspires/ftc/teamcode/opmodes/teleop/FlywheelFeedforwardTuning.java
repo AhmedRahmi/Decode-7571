@@ -3,13 +3,12 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import static org.firstinspires.ftc.teamcode.opmodes.teleop.FlywheelFeedbackTuning.kI;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
-import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
+import org.firstinspires.ftc.teamcode.lib.motion.ControllableMotor;
 
 @TeleOp @Config
 public class FlywheelFeedforwardTuning extends BreadTeleOp {
@@ -27,7 +26,7 @@ public class FlywheelFeedforwardTuning extends BreadTeleOp {
 
         setup();
 
-        PIDFMotor motor = bread.shooter.getFlywheel();
+        ControllableMotor motor = bread.shooter.getFlywheel();
 
 //        kV = motor.getKV();
 //        kP = motor.getKPVel();

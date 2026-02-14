@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDou
 
 
 // I might make a doc that documents this uwa~
-public class PIDFMotor extends PositionableMotor {
+public class ControllableMotor extends PositionableMotor {
 
     double kV;
     double kA;
@@ -45,7 +45,7 @@ public class PIDFMotor extends PositionableMotor {
     ExponentialSmootherDouble encoderSmoother;
     JerkLimitedExponentialSmootherDouble trajectorySmoother;
 
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold) {
+    public ControllableMotor(DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
