@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
+import org.firstinspires.ftc.teamcode.lib.util.CachingVoltageSensor;
 import org.firstinspires.ftc.teamcode.lib.util.MultiLUT;
 
 public class BreadShooter {
@@ -17,26 +18,38 @@ public class BreadShooter {
     PositionableMotor auxillary;
     OverflowEncoder flywheelEncoder;
 
+    CachingVoltageSensor voltageSensor;
+
     double targetVel;
 
-    VoltageSensor voltageSensor;
-
+    public static double Q = 300;
+    public static double R = 500;
     public static double encoderTau = 0.002;
-    public static double kA = 0.0002;
-    public static double kI = 0.0001;
-    public static double kP = 0.0004;
+    public static double kA = 0.00014;
+    public static double kI = 0.002;
+    public static double kP = 0.0065;
     public static double kStatic = 0;
-    public static double kV = 0.000467;
-    public static double maxAcc = 1500;
+    public static double kV = 0.00043;
+    public static double maxAcc = 2000;
     public static double maxJerk = 100000;
     public static double trajectoryTau = 0.04;
 
 
+
+
+
+
+    boolean initialized = false;
+
+
+
     public double motorRPS = 0;
-    public BreadShooter (DcMotorEx flywheel, DcMotorEx auxillary, double gearRatio, double ticksRatio, VoltageSensor voltageSensor) {
-        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc, 7.5);
+    public BreadShooter (DcMotorEx flywheel, DcMotorEx auxillary, double gearRatio, double ticksRatio, CachingVoltageSensor voltageSensor) {
+        this.flywheel = new PIDFMotor(flywheel, gearRatio, ticksRatio, 6000, encoderTau, trajectoryTau, maxJerk, maxAcc, 7.5, kStatic,kV,kA);
         this.flywheel.setFeedforward(kStatic,kV,kA);
         this.flywheel.setFeedback(kP, kI);
+        this.flywheel.setFilterNoises(Q,R);
+        this.flywheel.initialize();
 
         this.auxillary = new PositionableMotor(auxillary, gearRatio, ticksRatio);
 
@@ -87,12 +100,23 @@ public class BreadShooter {
 
     public double getRPS () {
 //        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
-        return (double) flywheelEncoder.getPositionAndVelocity().velocity / flywheel.tickRatio;
+        return flywheel.getEstimatedVel() / flywheel.tickRatio;
+
+    }
+
+    public double getRawRPS () {
+        return ((double) flywheelEncoder.getPositionAndVelocity().velocity) / flywheel.gearRatio;
+//        return flywheel.getEstimatedVel() / flywheel.tickRatio;
 
     }
 
     public void update () {
         double input = flywheel.update(voltageSensor.getVoltage());
+
+        if(Double.isNaN(input)) {
+            return;
+        }
+
         auxillary.setRawPower(input);
     }
 
@@ -102,7 +126,7 @@ public class BreadShooter {
         motorRPS = getRPS();
 
 
-        return Math.abs (motorRPS - targetVel) < 1.5;
+        return Math.abs (motorRPS - targetVel) < 0.5;
 
 //        return true;
     }

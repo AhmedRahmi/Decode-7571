@@ -18,9 +18,13 @@ public class TeleOpMotorFeedforward {
             return 0;
         }
 
-        return this.feedforward.compute(vel, acc);
+        return feedforward.kS * smoothSign(vel) + feedforward.kV * vel + feedforward.kA * acc;
     }
 
+
+    private double smoothSign(double vel) {
+        return 2 * Math.atan(3 * vel) / Math.PI;
+    }
     public double compute(DualNum<Time> vel) {
         return compute(vel.get(0), vel.get(1));
     }

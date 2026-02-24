@@ -93,7 +93,7 @@ public class BreadConfig {
         hardware.voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
 
-//        hardware.camera = hardwareMap.get(CameraName.class, "webcam");
+        hardware.camera = hardwareMap.get(CameraName.class, "webcam");
 
 //        hardware.aim = hardwareMap.get(Servo.class, "cam");
 

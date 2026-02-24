@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.lib.util.CachingVoltageSensor;
 import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
 
 public class BreadDrive {
@@ -25,6 +26,8 @@ public class BreadDrive {
     private Vector2d poseOffset;
     public MecanumDrive drive;
     public BNO055IMU imu;
+
+    CachingVoltageSensor voltageSensor;
 
     private double lastTime;
 
@@ -56,18 +59,22 @@ public class BreadDrive {
     private JerkLimitedExponentialSmootherDouble headingSmoother;
 
 
-    public BreadDrive(HardwareMap hardwareMap){
+    public BreadDrive(HardwareMap hardwareMap, CachingVoltageSensor voltageSensor){
         this.drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+
+        this.voltageSensor = voltageSensor;
 
         this.xSmoother = new JerkLimitedExponentialSmootherDouble(
                 BreadConstants.FORWARD_TAU,
                 BreadConstants.MAX_FORWARD_JERK/BreadConstants.MAX_FORWARD_VEL,
-                BreadConstants.MAX_FORWARD_ACC/BreadConstants.MAX_FORWARD_VEL
+                BreadConstants.MAX_FORWARD_ACC/BreadConstants.MAX_FORWARD_VEL,
+                BreadConstants.MAX_FORWARD_DEC/BreadConstants.MAX_FORWARD_VEL
         );
 
         this.ySmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.LATERAL_TAU,
                 BreadConstants.MAX_LATERAL_JERK/BreadConstants.MAX_LATERAL_VEL,
-                BreadConstants.MAX_LATERAL_ACC/BreadConstants.MAX_LATERAL_VEL
+                BreadConstants.MAX_LATERAL_ACC/BreadConstants.MAX_LATERAL_VEL,
+                BreadConstants.MAX_LATERAL_DEC/BreadConstants.MAX_LATERAL_VEL
         );
 
         this.headingSmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.ANGULAR_TAU,
@@ -126,7 +133,13 @@ public class BreadDrive {
         double errorRadians = actualHeading.minus(targetHeading);
 
         double time = deltaTimer.seconds();
-        double errorDeriv = (errorRadians - lastErrorRadians) / (time - lastTime);
+        double dt = (time - lastTime);
+        double errorDeriv = (errorRadians - lastErrorRadians) / dt;
+
+        if(dt > 0.1) {
+            errorDeriv = 0;
+        }
+
         lastTime = time;
         lastErrorRadians = errorRadians;
 
@@ -141,16 +154,50 @@ public class BreadDrive {
         return errorRadians * BreadConstants.KP_ANGULAR_POS + errorDeriv * BreadConstants.KD_ANGULAR_POS + movementTrackingInput;
     }
 
+    public double getSpeedDriveCorrection (Pose2d actualPose, double gyroOffset, double forward, double strafe) {
 
-    public void roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate, boolean useHeadingPositionalPID) {
+
+        double speed = Math.hypot(forward, strafe);
+
+
+        if(speed < BreadConstants.MIN_TURN_TOWARDS_SPEED) {
+            return 0;
+        }
+
+
+        Vector2d targetVel = new Vector2d(forward, -strafe);
+        Rotation2d targetHeading = targetVel.angleCast();
+        targetHeading = targetHeading.plus(gyroOffset);
+
+        Rotation2d actualHeading = actualPose.heading;
+        Rotation2d actualHeadingBackwards = actualPose.heading.plus(Math.PI);
+
+        double errorRadians = actualHeading.minus(targetHeading);
+        double errorRadiansBackwards = actualHeadingBackwards.minus(targetHeading);
+
+
+        if(Math.abs(errorRadiansBackwards) < errorRadians) {
+            errorRadians = errorRadiansBackwards;
+        }
+
+
+
+        Rotation2d error = Rotation2d.fromDouble(errorRadians);
+
+
+        return errorRadians * BreadConstants.KP_ANGULAR_POS ;
+    }
+
+
+    public double[] roadrunnerPIDFOD (Pose2d actualPose, PoseVelocity2d actualVel, double gyroOffset, double forward, double strafe, double rotate, boolean usePositionalPID) {
         double time = deltaTimer.seconds();
 
         xSmoother.update(forward, time);
         ySmoother.update(-strafe, time);
 
 
-        if(useHeadingPositionalPID) {
-            headingSmoother.update(-rotate/BreadConstants.MAX_ANGULAR_VEL, time);
+        if(usePositionalPID) {
+            headingSmoother.setValue(-rotate/BreadConstants.MAX_ANGULAR_VEL, time);
         } else {
             headingSmoother.update(-rotate, time);
         }
@@ -178,7 +225,10 @@ public class BreadDrive {
         actualPose = zeroedHeadingPose.times(actualPose);
 //        actualVel = zeroedHeadingPose.times(actualVel);
 
-        drive.updateTeleOpVelocityControl(targetVel,actualVel,actualPose,BreadConstants.KP_FORWARD_VEL, BreadConstants.KP_LATERAL_VEL, BreadConstants.KP_ANGULAR_VEL);
+
+        double voltage = voltageSensor.getVoltage();
+
+        return drive.updateTeleOpVelocityControl(targetVel,actualVel,actualPose,BreadConstants.KP_FORWARD_VEL, BreadConstants.KP_LATERAL_VEL, BreadConstants.KP_ANGULAR_VEL, voltage);
     }
 
 }

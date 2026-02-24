@@ -94,6 +94,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
 
         MecanumDrive drive = this.bread.drive.drive;
+        BreadGlobal.universalDrive = this.bread.drive.drive;
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose, poseTransform)
@@ -163,14 +164,14 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
-                fireAll(0.5),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
+                fireAll(1.0),
                 getFirstLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
-                fireAll(0.5),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
+                fireAll(1.0),
                 getSecondLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
-                fireAll(0.5),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootSecondLine),
+                fireAll(1.0),
                 new AutoActions.OpenGateAction(),
                 new AutoActions.SpinUpIntakeAction(),
                 new SleepAction(0.5),
@@ -189,12 +190,9 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         Actions.runBlocking(
                 new ParallelAction(
                         fullAuto,
-                        new AutoActions.UpdateSubsystemsAction()
+                        new AutoActions.UpdateSubsystemsAction(drive.localizer)
                 )
         );
-
-        drive.updatePoseEstimate();
-        BreadGlobal.startPose = drive.localizer.getPose();
 
     }
 
@@ -231,7 +229,7 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.738 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.735 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -246,16 +244,17 @@ public abstract class LargeZoneAuto3Plus6 extends BreadAutonomous {
         );
     }
 
+    public Action openGate () {
+        return new SequentialAction(
+                new SleepAction(0.3),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2)
+        );
+    }
+
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.OpenGateAction(),
-                new SleepAction(0.22),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.12),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.12),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.25),
+                new AutoActions.ShootAllAction(1, threshold),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

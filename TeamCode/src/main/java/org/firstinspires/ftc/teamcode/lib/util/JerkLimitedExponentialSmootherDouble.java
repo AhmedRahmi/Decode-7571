@@ -9,15 +9,25 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
     double tau;
     double maxJerk;
     double maxAcc;
+    double maxDec;
     double minJerk;
     double lastTime = 0;
     boolean initialized = false;
 
 
+    public JerkLimitedExponentialSmootherDouble(double tau, double maxJerk, double maxAcc, double maxDec) {
+        this.maxJerk = maxJerk;
+        this.minJerk = minJerk;
+        this.maxAcc = maxAcc;
+        this.maxDec = maxDec;
+        this.tau = tau;
+    }
+
     public JerkLimitedExponentialSmootherDouble(double tau, double maxJerk, double maxAcc) {
         this.maxJerk = maxJerk;
         this.minJerk = minJerk;
         this.maxAcc = maxAcc;
+        this.maxDec = -maxAcc;
         this.tau = tau;
     }
 
@@ -43,7 +53,22 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
 
         double alpha = 1 - Math.exp(-dt/tau);
 
-        double newDerivative = Range.clip(((value * (1-alpha) + target * alpha) - value)/dt, -maxAcc, +maxAcc);
+        double lower;
+        double upper;
+
+        double newDerivative = ((value * (1-alpha) + target * alpha) - value)/dt;
+
+        if(value > 0) {
+            lower = maxDec;
+            upper = maxAcc;
+        } else {
+            lower = -maxAcc;
+            upper = -maxDec;
+        }
+
+
+
+        newDerivative = Range.clip(newDerivative, lower, upper);
 
         jerk = (newDerivative - derivative) / dt;
 
@@ -54,6 +79,24 @@ public class JerkLimitedExponentialSmootherDouble implements ExponentialSmoother
         derivative = newDerivative;
         value += derivative * dt;
 
+    }
+
+    public void setValue (Double target, double time) {
+
+        if(!initialized) {
+            throw new IllegalStateException("You cannot update smoother before initialization");
+        }
+
+        double dt = time - lastTime;
+        lastTime = time;
+
+
+        double newDerivative = (target - value) / dt;
+
+        jerk = (newDerivative - derivative) / dt;
+        derivative = newDerivative;
+
+        value = target;
     }
 
     public Double getValue() {

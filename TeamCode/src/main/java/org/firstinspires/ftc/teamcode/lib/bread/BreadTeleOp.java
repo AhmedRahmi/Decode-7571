@@ -5,19 +5,15 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.qualcomm.robotcore.hardware.ColorRangeSensor;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Drawing;
-import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
-import org.firstinspires.ftc.teamcode.lib.util.AngleHelper;
-import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
+
+import java.util.List;
 
 public abstract class BreadTeleOp extends BreadOpMode {
-
 
     public MultipleTelemetry dashTelem = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
@@ -25,6 +21,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
     public double shootStart = 0;
     int shotStatus;
+
+
+    double lastDt = 0.023;
 
     public enum ControlMode {
         INTAKE,
@@ -36,7 +35,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
     public ElapsedTime deltaTimer;
 
-
+    List<LynxModule> allHubs;
 
     private ControlMode currentControlMode = ControlMode.INTAKE;
 
@@ -46,6 +45,14 @@ public abstract class BreadTeleOp extends BreadOpMode {
     public void setup() {
 
         initialize(hardwareMap);
+
+        allHubs = hardwareMap.getAll(LynxModule.class);
+
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
+        bread.drive.drive = BreadGlobal.universalDrive;
 
         bread.drive.drive.localizer.setPose(BreadGlobal.startPose);
 
@@ -66,29 +73,38 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
         updateControllerStates();
 
+        for (LynxModule hub : allHubs) {
+            hub.clearBulkCache();
+        }
 
-        bread.transfer.updateColor();
+
+        bread.voltageSensor.newLoop();
+        if(dt < 0.01) bread.transfer.updateRangeSensor();
+
+
         bread.shooter.update();
 
         PoseVelocity2d vel = bread.drive.drive.updatePoseEstimate();
         Pose2d pose = bread.drive.drive.localizer.getPose();
         double robotYaw = pose.heading.toDouble();
-        
+
         //drive states
         if (gamepad1.y) {
             gyroOffset = robotYaw;
         }
 
         Pose2d goalPose;
-        if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,BreadConstants.TILE_LEN * 2.8,0);
+        if (BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8, BreadConstants.TILE_LEN * 2.8, 0);
         } else {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8,-BreadConstants.TILE_LEN * 2.8,0);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8, -BreadConstants.TILE_LEN * 2.8, 0);
         }
 
 
         boolean pointAtGoal = gamepad1.x;
+        boolean turnIntoMovement = gamepad1.b;
         double headingCorrection = bread.drive.getHeadingCorrection(pose, goalPose, vel);
+
 
         double forward;
         double strafe;
@@ -102,25 +118,43 @@ public abstract class BreadTeleOp extends BreadOpMode {
         } else if (gamepad1.right_trigger > 0.05) {
             forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.27;
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.27;
-            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) *0.23;
+            rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.23;
         } else {
             forward = Range.clip(-gamepad1.left_stick_y, -1, 1) * 0.7;
             strafe = Range.clip(gamepad1.left_stick_x, -1, 1) * 0.7;
             rotate = Range.clip(gamepad1.right_stick_x, -1, 1) * 0.45;
         }
 
+        double turnIntoMovementCorrection = bread.drive.getSpeedDriveCorrection(pose, gyroOffset, forward, strafe);
+
 //        bread.drive.vanilaFOD(robotYaw, gyroOffset, forward, strafe, rotate);
 
         boolean oscillationResetControllers = gamepad1.right_bumper;
 
-        if(oscillationResetControllers) {
-            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0,0,0, false);
-            bread.drive.drive.setMotorPowers(0,0,0,0);
-        } else if(pointAtGoal) {
-            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, headingCorrection, true);
+        double[] powers;
+
+        double a = deltaTimer.seconds();
+
+        if (oscillationResetControllers) {
+            powers = bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, 0, 0, 0, false);
+            bread.drive.drive.setMotorPowers(0, 0, 0, 0);
+        } else if (pointAtGoal) {
+            powers =bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, headingCorrection, true);
+        } else if(turnIntoMovement && turnIntoMovementCorrection != 0) {
+            powers = bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, turnIntoMovementCorrection, true);
         } else {
-            bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate, false);
+            powers = bread.drive.roadrunnerPIDFOD(pose, vel, gyroOffset, forward, strafe, rotate, false);
         }
+
+        double timeToDoDriveCalcs = deltaTimer.seconds() - a;
+
+
+//        dashTelem.addData("drive lf:", powers[0]);
+//        dashTelem.addData("drive lb:", powers[1]);
+//        dashTelem.addData("drive rb:", powers[2]);
+//        dashTelem.addData("drive rf:", powers[3]);
+//
+        dashTelem.addData("drive time:", timeToDoDriveCalcs);
 
         switch (this.currentControlMode) {
 
@@ -262,31 +296,34 @@ public abstract class BreadTeleOp extends BreadOpMode {
         //updateBallScore....//
 
         //telemetry...//
-        dashTelem.addData("loop time: ", dt);
-        dashTelem.addData("Control Mode: ", this.currentControlMode);
-        dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
-        dashTelem.addData("Target Rot/Sec: ", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
-        dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
-        dashTelem.addData("greenScore", bread.transfer.getBallScore());
+
+        lastDt = dt * 0.1 + lastDt * 0.9;
+
+        dashTelem.addData("loop time: ", lastDt * 1000);
+//        dashTelem.addData("Control Mode: ", this.currentControlMode);
+//        dashTelem.addData("Flywheel Rot/Sec: ", this.bread.shooter.getRPS());
+//        dashTelem.addData("Target Rot/Sec: ", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
+//        dashTelem.addData("Color Sensor: ",bread.transfer.telemLog4ColSense());
+//        dashTelem.addData("greenScore", bread.transfer.getBallScore());
 
 
-        double[] vels = bread.drive.getSmootherData();
-
-        dashTelem.addData("xv", vels[0]);
-        dashTelem.addData("xa", vels[1]);
-        dashTelem.addData("yv", vels[2]);
-        dashTelem.addData("ya", vels[3]);
-        dashTelem.addData("hv", vels[4]);
-        dashTelem.addData("ha", vels[5]);
-
-
-        dashTelem.addData("vel", vel.linearVel.norm());
-
-        dashTelem.addData("range", bread.transfer.range);
-        dashTelem.addData("shotStatus", shotStatus);
+//        double[] vels = bread.drive.getSmootherData();
+//
+//        dashTelem.addData("xv", vels[0]);
+//        dashTelem.addData("xa", vels[1]);
+//        dashTelem.addData("yv", vels[2]);
+//        dashTelem.addData("ya", vels[3]);
+//        dashTelem.addData("hv", vels[4]);
+//        dashTelem.addData("ha", vels[5]);
 
 
-        dashTelem.addData("headingCorrection", headingCorrection / BreadConstants.MAX_ANGULAR_VEL);
+//        dashTelem.addData("vel", vel.linearVel.norm());
+//
+//        dashTelem.addData("range", bread.transfer.range);
+//        dashTelem.addData("shotStatus", shotStatus);
+
+
+//        dashTelem.addData("headingCorrection", headingCorrection / BreadConstants.MAX_ANGULAR_VEL);
 
 
         TelemetryPacket packet = new TelemetryPacket();

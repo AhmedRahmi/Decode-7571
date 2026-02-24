@@ -109,6 +109,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
 
         MecanumDrive drive = this.bread.drive.drive;
+        BreadGlobal.universalDrive = this.bread.drive.drive;
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose,poseTransform)
@@ -170,17 +171,17 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(0.8825), backBallsUp(), driveToShoot),
+                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.0),
                 getFirstLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
+                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.0),
                 getSecondLine,
-                new ParallelAction(spinUp(0.875), backBallsUp(), driveToShootSecondLine),
+                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShootSecondLine),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.0),
                 gtfo
         );
 //
@@ -196,7 +197,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         Actions.runBlocking(
                 new ParallelAction(
                         fullAuto,
-                        new AutoActions.UpdateSubsystemsAction()
+                        new AutoActions.UpdateSubsystemsAction(drive.localizer)
                 )
         );
 
@@ -221,6 +222,13 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         return bread.drive.drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(shootPose,3)).value(), 350);
     }
 
+    public Action openGate() {
+        return new SequentialAction(
+                new SleepAction(0.3),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2)
+        );
+    }
 
     public Action spinUp () {
         return new ParallelAction(
@@ -236,15 +244,16 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         );
     }
 
+
+
     public Action fireAll() {
         return new SequentialAction(
-                new AutoActions.OpenGateAction(),
-                new SleepAction(0.2),
                 new AutoActions.ShootActionTeleOp(),
-                new SleepAction(0.1),
+                new SleepAction(0.02),
                 new AutoActions.ShootActionTeleOp(),
-                new SleepAction(0.1),
+                new SleepAction(0.02),
                 new AutoActions.ShootActionTeleOp(),
+                new SleepAction(0.02),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
@@ -252,14 +261,12 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.OpenGateAction(),
-                new SleepAction(0.22),
                 new AutoActions.ShootActionTeleOp(threshold),
-                spinUp(0.8725),
-                new SleepAction(0.07),
+                new SleepAction(0.02),
                 new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.07),
+                new SleepAction(0.02),
                 new AutoActions.ShootActionTeleOp(threshold),
+                new SleepAction(0.02),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

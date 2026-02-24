@@ -65,7 +65,7 @@ public class FlywheelFeedforwardTuning extends BreadTeleOp {
 
 
             motor.setFeedforward(kStatic, kV, kA);
-            motor.setEncoderTau(alpha);
+//            motor.setEncoderTau(alpha);
             motor.setFeedback(kP, kI);
 
             bread.shooter.spinUp(Range.clip(targetRPM, -maxVel, maxVel));

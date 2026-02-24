@@ -6,6 +6,9 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Localizer;
+import org.firstinspires.ftc.teamcode.MecanumDrive;
+
 public class AutoActions {
 
     public static BreadBot breadBot;
@@ -64,15 +67,30 @@ public class AutoActions {
     }
 
     public static class UpdateSubsystemsAction implements Action {
-        public UpdateSubsystemsAction() {}
+
+        Localizer localizer;
+        public UpdateSubsystemsAction(Localizer localizer) {
+            this.localizer=localizer;
+        }
 
         public boolean run(TelemetryPacket t) {
+            breadBot.voltageSensor.newLoop();
             breadBot.shooter.update();
-            breadBot.transfer.updateColor();
+
+
+            localizer.update();
+            BreadGlobal.startPose = localizer.getPose();
+
 //            breadBot.transfer.updateBallScore();
 
             t.put("shooterVel", breadBot.shooter.getRPS());
+            t.put("targetVel", breadBot.shooter.targetVel);
             t.put("shooterAtSpeed", breadBot.shooter.isAtSpeed());
+            t.put("x", BreadGlobal.startPose.position.x);
+            t.put("y", BreadGlobal.startPose.position.y);
+            t.put("h", BreadGlobal.startPose.heading.toDouble());
+            t.put("Q", breadBot.shooter.flywheel.getQ());
+            t.put("R", breadBot.shooter.flywheel.getR());
 
             return true;
         }
@@ -261,6 +279,8 @@ public class AutoActions {
 
         boolean firstTime = true;
 
+        boolean firstShot = false;
+
         enum States {
                 TRANSFERRING,
                 WAIT_FOR_TRANSFER,
@@ -269,7 +289,11 @@ public class AutoActions {
                 RESETTING
         }
 
+        double shooterTime = 0;
+
         States state = States.WAIT_FOR_SHOOTER;
+
+        boolean isOut = false;
 
         public ShootAllAction(int id) {
             this.id = id;
@@ -280,181 +304,440 @@ public class AutoActions {
             this.threshold = threshold;
         }
 
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//
-//            double currTime = deltaTimer.milliseconds();
-//
-//            if(firstTime) {
-//                firstTime = false;
-//                shootStartTime = currTime;
-//                return true;
-//            }
-//
-//            if(!breadBot.transfer.isBallDetected(0.2)) {
-//                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
-//            } else {
-//                if(breadBot.shooter.isAtSpeed()) {
-//                    breadBot.transfer.spinUp();
-//                } else {
-//                    breadBot.transfer.stop();
-//                }
-//            }
-//
-//            if(currTime - shootStartTime < 2300) {
-//                return true;
-//            }
-//
-//            return false;
-//        }
-
-
-        public boolean run (TelemetryPacket t) {
-            // ok technically nothing should happen before start but this is setup
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
 
             double currTime = deltaTimer.milliseconds();
 
-
-            t.put("ballNum", numFired);
-            t.put("state", state);
-            t.put("shoot status", shootStatusExit);
-            t.put("state history", stateHistory);
-
-            // it happened once I dont want it to happen again
-
-//            if(numFired >= 3 && state != States.RESETTING) {
-//                return false; // what the fuck
-//            }
-
-            if(state == States.WAIT_FOR_SHOOTER) {
-
-                if(firstTime) {
-                    AutoActions.shootStatusExit += "/ ";
-                    AutoActions.stateHistory += "/ ";
-                    firstTime = false;
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.5);
-                }
-
-                if(!breadBot.shooter.isAtSpeed()) {
-                    breadBot.transfer.stop();
-                    return true;
-                }
-
-                breadBot.transfer.spinUp(0.41);
-                spinUpEndTime = currTime;
-                state = States.TRANSFERRING;
-                AutoActions.stateHistory += "WS T ";
-
-                return true;
-            }
-
-            if(state == States.TRANSFERRING) {
-                t.put("time", currTime - spinUpEndTime);
-                if(currTime - spinUpEndTime > 1000) {
-                    AutoActions.shootStatusExit += "X ";
-                    t.put("shoot status", shootStatusExit);
-                    breadBot.transfer.stop();
-                    return false;
-                }
-
-
-                if(!breadBot.transfer.isBallDetected(0.4)) {
-                    breadBot.transfer.spinUp(0.41);
-                    return true;
-                }
-
-                breadBot.transfer.stop();
-                state = States.WAIT_FOR_TRANSFER;
-                transferEndTime = currTime;
-                AutoActions.stateHistory += "WT ";
-
-                return true;
-            }
-
-            if(state == States.WAIT_FOR_TRANSFER) {
-                breadBot.transfer.stop();
-
-                if(currTime - transferEndTime < 100) {
-                    breadBot.transfer.stop();
-                    return true;
-                }
-
-                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
-                state = States.SHOOTING;
-                AutoActions.stateHistory += "S ";
-
-
-                return true;
-            }
-
-            if(state == States.SHOOTING) {
-                if(breadBot.shooter.isAtSpeed(threshold)) {
-                    shootStartTime = currTime;
-                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
-                    return true;
-                }
-
-//                if(numFired < 2) { breadBot.transfer.stop(); }
-
-                state = States.RESETTING;
-                shootEndTime = currTime;
-
-                firstResetTime = true;
-
-                AutoActions.stateHistory += "R ";
-
+            if(firstTime) {
+                firstTime = false;
+                shootStartTime = currTime;
                 return true;
             }
 
 
-            if(state == States.RESETTING) {
+            if(!firstShot && !breadBot.shooter.isAtSpeed(threshold)) {
+                shooterTime = currTime;
+                return true;
+            }
 
-                if(numFired == 3) { breadBot.transfer.spinUp(); }
+            if(currTime - shooterTime < 60) {
+                return true;
+            }
 
-                if(firstResetTime) {
-                    AutoActions.shootStatusExit += "F ";
-                    firstResetTime = false;
+            firstShot = true;
+            breadBot.transfer.spinUp();
+
+            if(!breadBot.shooter.isAtSpeed(threshold*4)) {
+                if(!isOut) {
                     numFired ++;
-                    return true;
                 }
 
-                if(currTime - shootEndTime < 25) {
-                    return true;
-                }
-
-                if(numFired < 3) {
-                    breadBot.transfer.stop();
-                    state = States.WAIT_FOR_SHOOTER;
+                isOut = true;
+                return true;
             }
 
-                if(numFired == 1) {
-                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.5);
-                }
+            isOut = false;
 
 
-                breadBot.transfer.spinUp();
-
-                if(numFired >= 3 && currTime - shootEndTime > 300 && !breadBot.transfer.isBallDetected()) {
-                    breadBot.transfer.spinUp();
-
-                    AutoActions.shootStatusExit += "D ";
-                    t.put("shoot status", shootStatusExit);
 
 
-                    return false;
-                }
 
+            if(currTime - shootStartTime < 1400 && numFired < 3) {
 
                 return true;
             }
 
-            throw new IllegalStateException("No recognized state was given");
-//            return true;
-
+            breadBot.transfer.stop();
+            return false;
         }
+
+
+//        public boolean run (TelemetryPacket t) {
+//            // ok technically nothing should happen before start but this is setup
+//
+//            double currTime = deltaTimer.milliseconds();
+//
+//
+//            t.put("ballNum", numFired);
+//            t.put("state", state);
+//            t.put("shoot status", shootStatusExit);
+//            t.put("state history", stateHistory);
+//
+//            // it happened once I dont want it to happen again
+//
+////            if(numFired >= 3 && state != States.RESETTING) {
+////                return false; // what the fuck
+////            }
+//
+//            if(state == States.WAIT_FOR_SHOOTER) {
+//
+//                if(firstTime) {
+//                    AutoActions.shootStatusExit += "/ ";
+//                    AutoActions.stateHistory += "/ ";
+//                    firstTime = false;
+//                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.5);
+//                }
+//
+//                if(!breadBot.shooter.isAtSpeed()) {
+//                    breadBot.transfer.stop();
+//                    return true;
+//                }
+//
+//                breadBot.transfer.spinUp(0.41);
+//                spinUpEndTime = currTime;
+//                state = States.TRANSFERRING;
+//                AutoActions.stateHistory += "WS T ";
+//
+//                return true;
+//            }
+//
+//            if(state == States.TRANSFERRING) {
+//                t.put("time", currTime - spinUpEndTime);
+//                if(currTime - spinUpEndTime > 1000) {
+//                    AutoActions.shootStatusExit += "X ";
+//                    t.put("shoot status", shootStatusExit);
+//                    breadBot.transfer.stop();
+//                    return false;
+//                }
+//
+//
+//                if(!breadBot.transfer.isBallDetected(0.4)) {
+//                    breadBot.transfer.spinUp(0.41);
+//                    return true;
+//                }
+//
+//                breadBot.transfer.stop();
+//                state = States.WAIT_FOR_TRANSFER;
+//                transferEndTime = currTime;
+//                AutoActions.stateHistory += "WT ";
+//
+//                return true;
+//            }
+//
+//            if(state == States.WAIT_FOR_TRANSFER) {
+//                breadBot.transfer.stop();
+//
+//                if(currTime - transferEndTime < 100) {
+//                    breadBot.transfer.stop();
+//                    return true;
+//                }
+//
+//                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+//                state = States.SHOOTING;
+//                AutoActions.stateHistory += "S ";
+//
+//
+//                return true;
+//            }
+//
+//            if(state == States.SHOOTING) {
+//                if(breadBot.shooter.isAtSpeed(threshold)) {
+//                    shootStartTime = currTime;
+//                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+//                    return true;
+//                }
+//
+////                if(numFired < 2) { breadBot.transfer.stop(); }
+//
+//                state = States.RESETTING;
+//                shootEndTime = currTime;
+//
+//                firstResetTime = true;
+//
+//                AutoActions.stateHistory += "R ";
+//
+//                return true;
+//            }
+//
+//
+//            if(state == States.RESETTING) {
+//
+//                if(numFired == 3) { breadBot.transfer.spinUp(); }
+//
+//                if(firstResetTime) {
+//                    AutoActions.shootStatusExit += "F ";
+//                    firstResetTime = false;
+//                    numFired ++;
+//                    return true;
+//                }
+//
+//                if(currTime - shootEndTime < 25) {
+//                    return true;
+//                }
+//
+//                if(numFired < 3) {
+//                    breadBot.transfer.stop();
+//                    state = States.WAIT_FOR_SHOOTER;
+//            }
+//
+//                if(numFired == 1) {
+//                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.5);
+//                }
+//
+//
+//                breadBot.transfer.spinUp();
+//
+//                if(numFired >= 3 && currTime - shootEndTime > 300 && !breadBot.transfer.isBallDetected()) {
+//                    breadBot.transfer.spinUp();
+//
+//                    AutoActions.shootStatusExit += "D ";
+//                    t.put("shoot status", shootStatusExit);
+//
+//
+//                    return false;
+//                }
+//
+//
+//                return true;
+//            }
+//
+//            throw new IllegalStateException("No recognized state was given");
+////            return true;
+//
+//        }
 
     }
 
+    public static class ShootAllActionFar implements Action {
+
+
+        int id;
+        int numFired = 0;
+
+        double transferEndTime;
+        double shootEndTime;
+        double spinUpEndTime;
+        double threshold;
+
+        boolean firstResetTime = false;
+
+        double shootStartTime;
+
+
+        boolean firstTime = true;
+
+        boolean firstShot = false;
+
+        enum States {
+            TRANSFERRING,
+            WAIT_FOR_TRANSFER,
+            WAIT_FOR_SHOOTER,
+            SHOOTING,
+            RESETTING
+        }
+
+        double shooterTime = 0;
+
+        States state = States.WAIT_FOR_SHOOTER;
+
+        boolean isOut = false;
+
+        public ShootAllActionFar(int id) {
+            this.id = id;
+        }
+
+        public ShootAllActionFar(int id,double threshold) {
+            this.id = id;
+            this.threshold = threshold;
+        }
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+
+            double currTime = deltaTimer.milliseconds();
+
+            if(firstTime) {
+                firstTime = false;
+                shootStartTime = currTime;
+                return true;
+            }
+
+
+            if(!firstShot && !breadBot.shooter.isAtSpeed(threshold)) {
+                shooterTime = currTime;
+                return true;
+            }
+
+            if(currTime - shooterTime < 60) {
+                return true;
+            }
+
+            firstShot = true;
+
+
+            if(!breadBot.shooter.isAtSpeed(threshold)) {
+                if(!isOut) {
+                    numFired ++;
+                }
+
+                breadBot.transfer.stop();
+
+                isOut = true;
+                return true;
+            }
+
+            isOut = false;
+
+
+            breadBot.transfer.spinUp();
+
+
+            if(currTime - shootStartTime < 2000 && numFired < 3) {
+
+                return true;
+            }
+
+            breadBot.transfer.stop();
+            return false;
+        }
+
+
+//        public boolean run (TelemetryPacket t) {
+//            // ok technically nothing should happen before start but this is setup
+//
+//            double currTime = deltaTimer.milliseconds();
+//
+//
+//            t.put("ballNum", numFired);
+//            t.put("state", state);
+//            t.put("shoot status", shootStatusExit);
+//            t.put("state history", stateHistory);
+//
+//            // it happened once I dont want it to happen again
+//
+////            if(numFired >= 3 && state != States.RESETTING) {
+////                return false; // what the fuck
+////            }
+//
+//            if(state == States.WAIT_FOR_SHOOTER) {
+//
+//                if(firstTime) {
+//                    AutoActions.shootStatusExit += "/ ";
+//                    AutoActions.stateHistory += "/ ";
+//                    firstTime = false;
+//                    breadBot.shooter.spinUp(breadBot.shooter.targetVel + 2.5);
+//                }
+//
+//                if(!breadBot.shooter.isAtSpeed()) {
+//                    breadBot.transfer.stop();
+//                    return true;
+//                }
+//
+//                breadBot.transfer.spinUp(0.41);
+//                spinUpEndTime = currTime;
+//                state = States.TRANSFERRING;
+//                AutoActions.stateHistory += "WS T ";
+//
+//                return true;
+//            }
+//
+//            if(state == States.TRANSFERRING) {
+//                t.put("time", currTime - spinUpEndTime);
+//                if(currTime - spinUpEndTime > 1000) {
+//                    AutoActions.shootStatusExit += "X ";
+//                    t.put("shoot status", shootStatusExit);
+//                    breadBot.transfer.stop();
+//                    return false;
+//                }
+//
+//
+//                if(!breadBot.transfer.isBallDetected(0.4)) {
+//                    breadBot.transfer.spinUp(0.41);
+//                    return true;
+//                }
+//
+//                breadBot.transfer.stop();
+//                state = States.WAIT_FOR_TRANSFER;
+//                transferEndTime = currTime;
+//                AutoActions.stateHistory += "WT ";
+//
+//                return true;
+//            }
+//
+//            if(state == States.WAIT_FOR_TRANSFER) {
+//                breadBot.transfer.stop();
+//
+//                if(currTime - transferEndTime < 100) {
+//                    breadBot.transfer.stop();
+//                    return true;
+//                }
+//
+//                breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+//                state = States.SHOOTING;
+//                AutoActions.stateHistory += "S ";
+//
+//
+//                return true;
+//            }
+//
+//            if(state == States.SHOOTING) {
+//                if(breadBot.shooter.isAtSpeed(threshold)) {
+//                    shootStartTime = currTime;
+//                    breadBot.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
+//                    return true;
+//                }
+//
+////                if(numFired < 2) { breadBot.transfer.stop(); }
+//
+//                state = States.RESETTING;
+//                shootEndTime = currTime;
+//
+//                firstResetTime = true;
+//
+//                AutoActions.stateHistory += "R ";
+//
+//                return true;
+//            }
+//
+//
+//            if(state == States.RESETTING) {
+//
+//                if(numFired == 3) { breadBot.transfer.spinUp(); }
+//
+//                if(firstResetTime) {
+//                    AutoActions.shootStatusExit += "F ";
+//                    firstResetTime = false;
+//                    numFired ++;
+//                    return true;
+//                }
+//
+//                if(currTime - shootEndTime < 25) {
+//                    return true;
+//                }
+//
+//                if(numFired < 3) {
+//                    breadBot.transfer.stop();
+//                    state = States.WAIT_FOR_SHOOTER;
+//            }
+//
+//                if(numFired == 1) {
+//                    breadBot.shooter.spinUp(breadBot.shooter.targetVel - 2.5);
+//                }
+//
+//
+//                breadBot.transfer.spinUp();
+//
+//                if(numFired >= 3 && currTime - shootEndTime > 300 && !breadBot.transfer.isBallDetected()) {
+//                    breadBot.transfer.spinUp();
+//
+//                    AutoActions.shootStatusExit += "D ";
+//                    t.put("shoot status", shootStatusExit);
+//
+//
+//                    return false;
+//                }
+//
+//
+//                return true;
+//            }
+//
+//            throw new IllegalStateException("No recognized state was given");
+////            return true;
+//
+//        }
+
+    }
 
     public static class ShootActionTeleOp implements Action {
 
@@ -485,9 +768,9 @@ public class AutoActions {
                 return false;
             }
 
-            if(breadBot.shooter.isAtSpeed() || breadBot.transfer.isShooting()) {
+            if(breadBot.shooter.isAtSpeed(threshold) || breadBot.transfer.isShooting()) {
 
-                if(breadBot.transfer.isBallDetected(threshold) || breadBot.transfer.isShooting()) {
+                if(breadBot.transfer.isBallDetected() || breadBot.transfer.isShooting()) {
 
                     if(!isFiring) isFiring = true;
 

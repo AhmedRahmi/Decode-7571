@@ -5,14 +5,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.lib.util.ExponentialSmootherDouble;
+import org.firstinspires.ftc.teamcode.lib.util.FlywheelMotorKalmanFilter;
 import org.firstinspires.ftc.teamcode.lib.util.JerkLimitedExponentialSmootherDouble;
 
 
 // I might make a doc that documents this uwa~
 public class PIDFMotor extends PositionableMotor {
 
-    double kV;
-    double kA;
+    double kV=0.1;
+    double kA=0.1;
     double kJ;
     double kStatic;
     double rpm;
@@ -29,6 +30,8 @@ public class PIDFMotor extends PositionableMotor {
     double kIVel = 0;
 
 
+    double lastOutput = 0;
+
     public double modelEst = 0;
 
 
@@ -36,16 +39,16 @@ public class PIDFMotor extends PositionableMotor {
     double integral = 0;
 
 
-    double controlOutput;
+    double controlOutput = 0;
 
     double threshold;
 
     ElapsedTime deltaTimer;
 
-    ExponentialSmootherDouble encoderSmoother;
+    FlywheelMotorKalmanFilter encoderFilter;
     JerkLimitedExponentialSmootherDouble trajectorySmoother;
 
-    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold) {
+    public PIDFMotor (DcMotorEx motor, double gearRatio, double tickRatio, double rpm, double encoderTau, double trajectoryTau, double maxJerk, double maxAcc, double bangBangTheshold, double kStatic, double kV, double kA) {
         super(motor, gearRatio, tickRatio);
 
         this.rpm = rpm;
@@ -56,7 +59,8 @@ public class PIDFMotor extends PositionableMotor {
         // default kPVel value is same as default kV value because of this
         // in tuning it should be a multiple of that ofc since one to one probably isnt the best
 
-        this.kV = 1 / (tickRatio * rpm / 60);
+        this.kV = kV;
+        this.kA = kA;
         this.kStatic = 0;
         this.kPVel = 1 / (tickRatio * rpm / 60);
 
@@ -68,27 +72,42 @@ public class PIDFMotor extends PositionableMotor {
         this.threshold = bangBangTheshold * tickRatio;
 
 
-        encoderSmoother = new ExponentialSmootherDouble(encoderTau, true);
+        encoderFilter = new FlywheelMotorKalmanFilter(this.kV, this.kA, 50,728);
         trajectorySmoother = new JerkLimitedExponentialSmootherDouble(trajectoryTau,maxJerk,maxAcc);
 
-        encoderSmoother.initialize(estimatedVel, lastUpdateTime);
+
         trajectorySmoother.initialize(0.0,lastUpdateTime);
+
+
+    }
+
+
+    public void initialize() {
+        this.estimatedVel = getRawVelocity();
+        this.lastUpdateTime = deltaTimer.seconds();
+        encoderFilter.initialize(getRawVelocity(), encoderFilter.getR(), lastUpdateTime);
     }
 
 
     public double update(double voltage) {
+
+
 
         double time = deltaTimer.seconds();
         double dt = time - lastUpdateTime;
         lastUpdateTime = time;
 
         updateTargetVel(time);
-        updateVelocityEstimate(time);
+        updateVelocityEstimate(time, controlOutput * voltage/12);
 
 
         integral += (targetVel - estimatedVel) * dt;
         integral = Range.clip(integral, -0.5/kIVel, 0.5/kIVel);
-        integral *= 0.9;
+        integral = Math.exp((0.9-1)*dt) * integral; // we love exp for its calculus properties
+
+        if(Math.abs(targetAcc) > 30) {
+            integral = 0;
+        }
 
 
         double error = (targetVel - estimatedVel);
@@ -100,13 +119,20 @@ public class PIDFMotor extends PositionableMotor {
 
 
         if (error > threshold) {
-            controlOutput = 1;
+            controlOutput = 12;
         }
 
 
-
-
         controlOutput = controlOutput * voltage / 12;
+
+        controlOutput = Range.clip(controlOutput,-1,1);
+
+
+        if(Math.abs(lastOutput - controlOutput) < 0.025) {
+            return Double.NaN;
+        }
+
+        double lastOutput = controlOutput;
 
         modelEst += dt * (-kV / kA * modelEst + controlOutput / kA);
 
@@ -156,10 +182,8 @@ public class PIDFMotor extends PositionableMotor {
         this.kStatic = kStatic;
         this.kA = kA;
         this.kJ = kJ;
-    }
 
-    public void setEncoderTau (double tau) {
-        encoderSmoother.setTau(tau);
+        this.encoderFilter.setModelParams(this.kV, this.kA);
     }
 
     public void setTrajectoryLimits (double tau, double maxJerk, double maxAcc) {
@@ -167,17 +191,30 @@ public class PIDFMotor extends PositionableMotor {
         trajectorySmoother.setLimits(maxJerk, maxAcc);
     }
 
-    public void updateVelocityEstimate(double time) {
-        encoderSmoother.update(getRawVelocity(), time);
-        estimatedVel = encoderSmoother.getValue();
+    public void setFilterNoises(double Q, double R) {
+        encoderFilter.setNoises(Q,R);
+    }
+
+
+    public double getQ() {
+        return encoderFilter.getQ();
+    }
+
+    public double getR() {
+        return encoderFilter.getR();
+    }
+
+    public void updateVelocityEstimate(double time, double controlOutput) {
+        encoderFilter.predict(controlOutput, time);
+        encoderFilter.update(getRawVelocity(), time);
+
+        estimatedVel = encoderFilter.getValue();
     }
 
     public double getEstimatedVel() {
         return estimatedVel;
     }
-    public double getEstimatedAccel() {
-        return encoderSmoother.getDerivative();
-    }
+
 
     public double getTargetVel() {
         return targetVel;

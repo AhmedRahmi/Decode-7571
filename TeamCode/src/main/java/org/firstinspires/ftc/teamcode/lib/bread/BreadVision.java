@@ -2,14 +2,21 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import android.util.Size;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
+import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 import org.firstinspires.ftc.teamcode.lib.pipelines.ArtifactProcessor;
+import org.firstinspires.ftc.teamcode.lib.pipelines.CameraStreamProcessor;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
+import org.firstinspires.ftc.vision.apriltag.AprilTagMetadata;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
@@ -21,7 +28,9 @@ public class BreadVision {
     Servo aim;
 
     AprilTagProcessor aprilTagProcessor;
+    AprilTagLibrary tagLibrary;
     ArtifactProcessor artifactProcessor;
+    CameraStreamProcessor dashboardProcessor;
 
     VisionPortal visionPortal;
 
@@ -38,20 +47,26 @@ public class BreadVision {
     }
 
 
-    public BreadVision(CameraName camera, Servo aim, AprilTagProcessor aprilTagProcessor, ArtifactProcessor artifactProcessor) {
+    public BreadVision(CameraName camera, AprilTagProcessor aprilTagProcessor, ArtifactProcessor artifactProcessor, CameraStreamProcessor dashboardProcessor) {
         this.camera = camera;
-        this.aim = aim;
+//        this.aim = aim;
 
         this.aprilTagProcessor = aprilTagProcessor;
         this.artifactProcessor = artifactProcessor;
+        this.dashboardProcessor = dashboardProcessor;
+
+
+        tagLibrary = AprilTagGameDatabase.getDecodeTagLibrary();
 
         this.visionPortal = new VisionPortal.Builder()
                 .setCamera(camera)
-                .addProcessors(aprilTagProcessor, artifactProcessor)
-                .setCameraResolution(new Size(1280, 720))
+                .addProcessors(aprilTagProcessor, artifactProcessor, dashboardProcessor)
+                .setCameraResolution(new Size(640, 480))
                 .setStreamFormat(VisionPortal.StreamFormat.YUY2)
                 .setAutoStopLiveView(true)
                 .build();
+
+        FtcDashboard.getInstance().startCameraStream(dashboardProcessor,60);
 
 
         // so uwu so owo so >.< as a method to stall the program
@@ -59,6 +74,11 @@ public class BreadVision {
 
         createControllers();
 
+    }
+
+
+    public AprilTagMetadata getTagById (int id) {
+        return tagLibrary.lookupTag(id);
     }
 
     public void lookUp () {

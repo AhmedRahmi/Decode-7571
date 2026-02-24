@@ -4,12 +4,11 @@ import com.acmerobotics.roadrunner.IdentityPoseMap;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
-import org.firstinspires.ftc.teamcode.opmodes.auto.SmallZoneAuto3Plus6;
-import org.firstinspires.ftc.teamcode.opmodes.auto.SmallZoneAutoGate3Plus9;
+import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus12Gate;
 
 
-@Autonomous(name="BLUE | small zone gate 3+9", group="Comp Blue Autos", preselectTeleOp = "AdvancedDrive")
-public class BlueSmallZoneAutoGate3Plus9 extends SmallZoneAutoGate3Plus9 {
+@Autonomous(name="BLUE | large zone 3+12 gate", group="Comp Blue Autos", preselectTeleOp = "AdvancedDrive")
+public class BlueLargeZoneAuto3Plus12Gate extends LargeZoneAuto3Plus12Gate {
     @Override
     public void runOpMode() {
         BreadGlobal.setBlueAlliance();

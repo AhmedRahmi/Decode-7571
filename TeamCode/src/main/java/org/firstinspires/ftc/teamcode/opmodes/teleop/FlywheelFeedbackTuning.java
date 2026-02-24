@@ -11,16 +11,17 @@ import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 @TeleOp @Config
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
+    public static double Q = 50;
+    public static double R = 500;
     public static double encoderTau = 0.002;
-    public static double kA = 0.0002;
-    public static double kI = 0.0001;
-    public static double kP = 0.0004;
+    public static double kA = 0.00014;
+    public static double kI = 0;
+    public static double kP = 0.0045;
     public static double kStatic = 0;
-    public static double kV = 0.000467;
-    public static double maxAcc = 1500;
+    public static double kV = 0.00043;
+    public static double maxAcc = 2000;
     public static double maxJerk = 100000;
     public static double trajectoryTau = 0.04;
-
 
 
 
@@ -65,7 +66,7 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             double period = (lastTime - startTime) % 40;
 
             if(period <= 10) {
-                targetRPS = 72;
+                targetRPS = 66.45;
             } else if(period <= 20) {
                 targetRPS = 50;
             } else if(period <= 30) {
@@ -75,7 +76,8 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             }
 
             motor.setFeedforward(kStatic, kV, kA, 0);
-            motor.setEncoderTau(encoderTau);
+//            motor.setEncoderTau(encoderTau);
+            motor.setFilterNoises(Q,R);
             motor.setTrajectoryLimits(trajectoryTau, maxJerk, maxAcc);
             motor.setFeedback(kP, kI);
 
@@ -87,9 +89,9 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             dashTelem.addData("model stuff!:", motor.modelEst / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("target", targetRPS);
             dashTelem.addData("smoothed", motor.getTargetVel() / BreadConstants.SHOOTER_TPR);
-            dashTelem.addData("actual", bread.shooter.getRPS());
+            dashTelem.addData("actual", bread.shooter.getRawRPS() / BreadConstants.SHOOTER_TPR);
             dashTelem.addData("estimated", motor.getEstimatedVel() / BreadConstants.SHOOTER_TPR);
-            dashTelem.addData("accel", motor.getEstimatedAccel() / BreadConstants.SHOOTER_TPR);
+//            dashTelem.addData("accel", motor.getEstimatedAccel() / BreadConstants.SHOOTER_TPR);
 
             dashTelem.addData("output", motor.getControlOutput() / (kV * BreadConstants.SHOOTER_TPR));
             dashTelem.addData("resid", bread.shooter.getRPS() * BreadConstants.SHOOTER_TPR - motor.getEstimatedVel()  );

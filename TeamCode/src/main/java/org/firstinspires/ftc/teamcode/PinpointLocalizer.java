@@ -17,8 +17,8 @@ import java.util.Objects;
 @Config
 public final class PinpointLocalizer implements Localizer {
     public static class Params {
-        public double parYTicks =  3048.5178157311034; // y position of the parallel encoder (in tick units)
-        public double perpXTicks = -1895.1957699964196; // x position of the perpendicular encoder (in tick units)
+        public double parYTicks =  3082.65342056218; // y position of the parallel encoder (in tick units)
+        public double perpXTicks = -1960.943846438544; // x position of the perpendicular encoder (in tick units)
     }
 
     public static Params PARAMS = new Params();

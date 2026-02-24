@@ -94,6 +94,7 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
 
 
         MecanumDrive drive = this.bread.drive.drive;
+        BreadGlobal.universalDrive = this.bread.drive.drive;
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose, poseTransform)
@@ -143,10 +144,10 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
                 fireAll(0.5),
                 getFirstLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootFirstLine),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
                 fireAll(0.5),
                 new AutoActions.OpenGateAction(),
                 new AutoActions.SpinUpIntakeAction(),
@@ -166,13 +167,18 @@ public abstract class LargeZoneAuto3Plus3 extends BreadAutonomous {
         Actions.runBlocking(
                 new ParallelAction(
                         fullAuto,
-                        new AutoActions.UpdateSubsystemsAction()
+                        new AutoActions.UpdateSubsystemsAction(drive.localizer)
                 )
         );
 
-        drive.updatePoseEstimate();
-        BreadGlobal.startPose = drive.localizer.getPose();
+    }
 
+    public Action openGate () {
+        return new SequentialAction(
+                new SleepAction(0.3),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2)
+        );
     }
 
     public Action getLine(Pose2d pose, Action driveTo) {

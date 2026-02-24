@@ -95,6 +95,9 @@ public abstract class LargeZoneAuto3Plus0 extends BreadAutonomous {
 
         MecanumDrive drive = this.bread.drive.drive;
 
+
+        BreadGlobal.universalDrive = this.bread.drive.drive;
+
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose, poseTransform)
                         .setTangent(-Math.PI/2)
@@ -137,12 +140,11 @@ public abstract class LargeZoneAuto3Plus0 extends BreadAutonomous {
         Actions.runBlocking(
                 new ParallelAction(
                         fullAuto,
-                        new AutoActions.UpdateSubsystemsAction()
+                        new AutoActions.UpdateSubsystemsAction(drive.localizer)
                 )
         );
 
-        drive.updatePoseEstimate();
-        BreadGlobal.startPose = drive.localizer.getPose();
+
 
     }
 
@@ -194,16 +196,26 @@ public abstract class LargeZoneAuto3Plus0 extends BreadAutonomous {
         );
     }
 
+//    public Action fireAll(double threshold) {
+//        return new SequentialAction(
+//                new AutoActions.OpenGateAction(),
+//                new SleepAction(0.22),
+//                new AutoActions.ShootActionTeleOp(threshold),
+//                new SleepAction(0.12),
+//                new AutoActions.ShootActionTeleOp(threshold),
+//                new SleepAction(0.12),
+//                new AutoActions.ShootActionTeleOp(threshold),
+//                new SleepAction(0.25),
+//                new AutoActions.StopShooterAction(),
+//                new AutoActions.CloseGateAction()
+//        );
+//    }
+
     public Action fireAll(double threshold) {
         return new SequentialAction(
                 new AutoActions.OpenGateAction(),
-                new SleepAction(0.22),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.12),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.12),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.25),
+                new SleepAction(0.2),
+                new AutoActions.ShootAllAction(1, threshold),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

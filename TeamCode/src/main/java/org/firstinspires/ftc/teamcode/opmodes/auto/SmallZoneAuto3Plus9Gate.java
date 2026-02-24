@@ -17,7 +17,6 @@ import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.bread.AutoActions;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadAutonomous;
@@ -27,7 +26,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
 import java.util.Arrays;
 
 
-public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
+public abstract class SmallZoneAuto3Plus9Gate extends BreadAutonomous {
 
 
     PoseMap poseTransform;
@@ -44,7 +43,7 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
 
 
 
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.5 - shootLocation.y, BreadConstants.TILE_LEN * 2.6 - shootLocation.x) + Math.PI;
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.7 - shootLocation.y, BreadConstants.TILE_LEN * 2.6 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -70,9 +69,9 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
     );
 
     Pose2d gatePose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5 - 3,
-            BreadConstants.TILE_LEN*2.5+5,
-            Math.PI * 0.3
+            -BreadConstants.TILE_LEN * 0.5+3.25,
+            BreadConstants.TILE_LEN*2.5+5.3,
+            Math.PI * 0.42
     );
 
     double intakePauseY = BreadConstants.TILE_LEN+7;
@@ -112,6 +111,7 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
 
 
         MecanumDrive drive = this.bread.drive.drive;
+        BreadGlobal.universalDrive = this.bread.drive.drive;
 
         Action driveToShoot = new SequentialAction(
                 drive.actionBuilder(pose,poseTransform)
@@ -194,21 +194,21 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(0.8825), backBallsUp(), driveToShoot),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.5),
                 getFirstLine,
-                new ParallelAction(spinUp(0.875), backBallsUp(), driveToShootFirstLine),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.5),
                 getFromGate,
-                new ParallelAction(spinUp(0.875), backBallsUp(), driveToShootGate),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootGate),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.5),
                 getSecondLine,
-                new ParallelAction(spinUp(), backBallsUp(), driveToShootSecondLine),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootSecondLine),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.5),
                 gtfo
         );
 
@@ -239,12 +239,10 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
         Actions.runBlocking(
                 new ParallelAction(
                         fullAuto,
-                        new AutoActions.UpdateSubsystemsAction()
+                        new AutoActions.UpdateSubsystemsAction(drive.localizer)
                 )
         );
 
-        drive.updatePoseEstimate();
-        BreadGlobal.startPose = drive.localizer.getPose();
     }
 
     public Action getLine(Pose2d pose, Action driveTo) {
@@ -267,7 +265,7 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.8775 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.856 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -293,16 +291,17 @@ public abstract class SmallZoneAutoGate3Plus9 extends BreadAutonomous {
         );
     }
 
+    public Action openGate () {
+        return new SequentialAction(
+                new SleepAction(0.3),
+                new AutoActions.OpenGateAction(),
+                new SleepAction(0.2)
+        );
+    }
+
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.OpenGateAction(),
-                new SleepAction(0.16),
-                new AutoActions.ShootActionTeleOp(threshold),
-                spinUp(0.8725),
-                new SleepAction(0.03),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.03),
-                new AutoActions.ShootActionTeleOp(threshold),
+                new AutoActions.ShootAllActionFar(1, threshold),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

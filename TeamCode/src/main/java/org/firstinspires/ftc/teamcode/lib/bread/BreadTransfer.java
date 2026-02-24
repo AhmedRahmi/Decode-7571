@@ -2,13 +2,11 @@ package org.firstinspires.ftc.teamcode.lib.bread;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
-import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.lib.motion.PositionableMotor;
-import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 
 public class BreadTransfer {
 
@@ -21,6 +19,10 @@ public class BreadTransfer {
 
     NormalizedRGBA noBall = new NormalizedRGBA(); // bowler chucked it at his head! dangerous stuff!
     Double range = Double.POSITIVE_INFINITY;
+
+
+    int loopsSinceLastRead = 0;
+    int maxWaitLoops = 2;
 
 
 
@@ -53,11 +55,18 @@ public class BreadTransfer {
 
 //        this.colorSensor.setGain(colorSensorGain);
         this.rangeSensor = rangeSensor;
-        updateColor();
+        updateRangeSensor();
         this.ballScore = 0;
     }
 
-    public void updateColor () {
+    public void updateRangeSensor() {
+        if(loopsSinceLastRead < maxWaitLoops-1) {
+            loopsSinceLastRead ++;
+            return;
+        }
+
+        loopsSinceLastRead = 0;
+
         range = rangeSensor.getDistance(DistanceUnit.INCH);
     }
 
@@ -86,12 +95,12 @@ public class BreadTransfer {
             return 0;
         }
 
-        else if (time - this.gateOpenTime < 40) {
+        else if (time - this.gateOpenTime < 30) {
             stop();
             return 1;
         }
 
-        else if (time - this.gateOpenTime < 70) {
+        else if (time - this.gateOpenTime < 60) {
             spinUp();
             return 2;
         }
