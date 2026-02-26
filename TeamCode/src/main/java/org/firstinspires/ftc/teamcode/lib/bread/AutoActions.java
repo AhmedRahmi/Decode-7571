@@ -543,9 +543,12 @@ public class AutoActions {
         }
 
         @Override
-        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+        public boolean run(@NonNull TelemetryPacket t) {
 
             double currTime = deltaTimer.milliseconds();
+
+
+            t.put("shooter times: ", numFired);
 
             if(firstTime) {
                 firstTime = false;
@@ -566,7 +569,7 @@ public class AutoActions {
             firstShot = true;
 
 
-            if(!breadBot.shooter.isAtSpeed(threshold)) {
+            if(!breadBot.shooter.isAtSpeed(threshold*4)) {
                 if(!isOut) {
                     numFired ++;
                 }
@@ -578,6 +581,11 @@ public class AutoActions {
             }
 
             isOut = false;
+
+            if(!breadBot.shooter.isAtSpeed(threshold)) {
+                breadBot.transfer.stop();
+                return true;
+            }
 
 
             breadBot.transfer.spinUp();

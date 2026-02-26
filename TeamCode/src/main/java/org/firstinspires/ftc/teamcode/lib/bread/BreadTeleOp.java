@@ -79,7 +79,6 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         bread.voltageSensor.newLoop();
-        if(dt < 0.01) bread.transfer.updateRangeSensor();
 
 
         bread.shooter.update();
@@ -238,41 +237,17 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
                 bread.shooter.spinUp(shooterRPM);
 
-                if(deltaTimer.milliseconds() - shootStart < 150) {
+                if(deltaTimer.milliseconds() - shootStart < 250) {
                     // uwu
+                    bread.transfer.stop();
                     dashTelem.addLine("we are waiting for the gate >.<");
                 } else if(fire) {
-
-
-                    if(bread.shooter.isAtSpeed() || bread.transfer.isShooting()) {
-
-                        if(bread.transfer.isBallDetected() || bread.transfer.isShooting()) {
-                            shotStatus = bread.transfer.passToShooter(deltaTimer.milliseconds());
-                        } else {
-                            bread.transfer.cancelShot();
-                            bread.transfer.spinUp();
-                        }
-
-                        if(gamepad2.left_trigger > 0.95) {
-                            bread.transfer.spinUp();
-                        }
+                    if(bread.shooter.isAtSpeed()) {
+                        bread.transfer.spinUp();
                     } else {
-
-
-                        if(!bread.transfer.isBallDetected()) {
-                            bread.transfer.spinUp(BreadConstants.CONVEYOR_SLOW);
-                        } else {
-                            bread.transfer.stop();
-                        }
-//                        bread.transfer.closeGate();
-                        bread.transfer.cancelShot();
-
+                        bread.transfer.stop();
                     }
-
                 } else {
-                    bread.transfer.cancelShot();
-
-
                     bread.transfer.stop();
 
                     if(exitShooting) {
