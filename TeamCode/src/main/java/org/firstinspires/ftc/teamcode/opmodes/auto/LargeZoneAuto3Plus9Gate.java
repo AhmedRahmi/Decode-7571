@@ -11,7 +11,6 @@ import com.acmerobotics.roadrunner.PoseMap;
 import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
-import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
@@ -259,7 +258,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.675 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.6775 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }

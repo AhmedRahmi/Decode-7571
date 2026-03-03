@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -19,7 +20,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
     public double gyroOffset = 0.0;
 
-    public double shootStart = 0;
+    public double modeChangeTime = 0;
+
+    public boolean isRapidFiring = false;
     int shotStatus;
 
 
@@ -44,7 +47,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
     public void setup() {
 
-        initialize(hardwareMap);
+        if(BreadGlobal.universalDrive == null) {
+            initialize(hardwareMap);
+        } else {
+            initialize(hardwareMap, BreadGlobal.universalDrive);
+        }
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
@@ -52,9 +59,12 @@ public abstract class BreadTeleOp extends BreadOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        bread.drive.drive = BreadGlobal.universalDrive;
+//        bread.drive.drive.localizer.setPose(BreadGlobal.startPose);
 
-        bread.drive.drive.localizer.setPose(BreadGlobal.startPose);
+        // apparently motor reverse or not resets between opmodes
+        // but since I reuse my mecanumdrive I need to do this to make it work
+        bread.drive.drive.leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        bread.drive.drive.leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
         deltaTimer = new ElapsedTime();
 
@@ -63,6 +73,10 @@ public abstract class BreadTeleOp extends BreadOpMode {
         } else {
             gyroOffset = -Math.PI/2;
         }
+
+
+        // actual setup stuff
+        bread.transfer.closeGate();
 
     }
 
@@ -180,7 +194,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 bread.transfer.closeGate();
 
 
-                if (hawk) {
+                if(deltaTimer.milliseconds() - modeChangeTime < 350) {
+                    // uwu
+                    bread.transfer.stop();
+                    dashTelem.addLine("we are waiting for the gate >.<");
+                } else if (hawk) {
                     bread.intake.spinUp();
                     bread.transfer.spinUp();
                 } else if (tuah) {
@@ -196,7 +214,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
                     if (startShooting) {
                         currentControlMode = ControlMode.SHOOT;
 
-                        shootStart = deltaTimer.milliseconds();
+                        modeChangeTime = deltaTimer.milliseconds();
 
                         // code for initializing SHOOT
                         double shooterRPM = BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist);
@@ -237,27 +255,37 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
                 bread.shooter.spinUp(shooterRPM);
 
-                if(deltaTimer.milliseconds() - shootStart < 250) {
+                if(deltaTimer.milliseconds() - modeChangeTime < 350) {
                     // uwu
                     bread.transfer.stop();
                     dashTelem.addLine("we are waiting for the gate >.<");
                 } else if(fire) {
-                    if(bread.shooter.isAtSpeed()) {
+
+                    // I guessed 125 in away was farthest second time, good enough
+                    if(!isRapidFiring && bread.shooter.isAtSpeed() && bread.drive.effectiveDist < 125) {
+                        isRapidFiring = true;
+                    }
+
+                    if(bread.shooter.isAtSpeed() || isRapidFiring) {
                         bread.transfer.spinUp();
                     } else {
                         bread.transfer.stop();
                     }
+
                 } else {
+                    isRapidFiring = false;
+
                     bread.transfer.stop();
 
                     if(exitShooting) {
                         currentControlMode = ControlMode.INTAKE;
 
+                        modeChangeTime = deltaTimer.milliseconds();
+
                         bread.transfer.closeGate();
                         bread.shooter.stop();
-                        bread.transfer.spinUp();
-                        bread.intake.spinUp();
-
+                        bread.transfer.stop();
+                        bread.intake.stop();
                     }
                 }
 
@@ -299,6 +327,9 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
 //        dashTelem.addData("headingCorrection", headingCorrection / BreadConstants.MAX_ANGULAR_VEL);
+
+
+
 
 
         TelemetryPacket packet = new TelemetryPacket();

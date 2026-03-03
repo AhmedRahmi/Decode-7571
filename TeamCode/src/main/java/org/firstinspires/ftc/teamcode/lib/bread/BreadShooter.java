@@ -126,7 +126,7 @@ public class BreadShooter {
         motorRPS = getRPS();
 
 
-        return Math.abs (motorRPS - targetVel) < 0.5;
+        return Math.abs (motorRPS - targetVel) < 1.5;
 
 //        return true;
     }

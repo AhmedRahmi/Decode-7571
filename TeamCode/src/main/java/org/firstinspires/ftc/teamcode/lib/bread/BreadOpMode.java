@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.util.GamepadEx;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
@@ -71,6 +72,18 @@ public abstract class BreadOpMode extends LinearOpMode {
         this.gamepadEx1 = new GamepadEx(gamepad1);
         this.gamepadEx2 = new GamepadEx(gamepad2);
     }
+
+    public void initialize(HardwareMap hardwareMap, MecanumDrive drive){ //initialize everything
+        // construct abe
+        this.bread = new BreadBot(hardwareMap, drive);
+
+        // construct global timer
+        this.globalTimer = new ElapsedTime();
+
+        this.gamepadEx1 = new GamepadEx(gamepad1);
+        this.gamepadEx2 = new GamepadEx(gamepad2);
+    }
+
 
     public void updateControllerStates(){
         gamepadEx1.updateControllerStates();

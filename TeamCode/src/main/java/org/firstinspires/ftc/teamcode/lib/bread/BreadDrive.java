@@ -90,6 +90,37 @@ public class BreadDrive {
         headingSmoother.initialize(0.0, lastTargetUpdate);
     }
 
+    public BreadDrive(HardwareMap hardwareMap, CachingVoltageSensor voltageSensor, MecanumDrive drive){
+        this.drive = drive;
+
+        this.voltageSensor = voltageSensor;
+
+        this.xSmoother = new JerkLimitedExponentialSmootherDouble(
+                BreadConstants.FORWARD_TAU,
+                BreadConstants.MAX_FORWARD_JERK/BreadConstants.MAX_FORWARD_VEL,
+                BreadConstants.MAX_FORWARD_ACC/BreadConstants.MAX_FORWARD_VEL,
+                BreadConstants.MAX_FORWARD_DEC/BreadConstants.MAX_FORWARD_VEL
+        );
+
+        this.ySmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.LATERAL_TAU,
+                BreadConstants.MAX_LATERAL_JERK/BreadConstants.MAX_LATERAL_VEL,
+                BreadConstants.MAX_LATERAL_ACC/BreadConstants.MAX_LATERAL_VEL,
+                BreadConstants.MAX_LATERAL_DEC/BreadConstants.MAX_LATERAL_VEL
+        );
+
+        this.headingSmoother = new JerkLimitedExponentialSmootherDouble(BreadConstants.ANGULAR_TAU,
+                BreadConstants.MAX_ANGULAR_JERK/BreadConstants.MAX_ANGULAR_VEL,
+                BreadConstants.MAX_ANGULAR_ACC/BreadConstants.MAX_ANGULAR_VEL
+        );
+
+        deltaTimer = new ElapsedTime();
+        lastTime = deltaTimer.seconds();
+
+        xSmoother.initialize(0.0, lastTargetUpdate);
+        ySmoother.initialize(0.0, lastTargetUpdate);
+        headingSmoother.initialize(0.0, lastTargetUpdate);
+    }
+
     public MecanumDrive getDrive(){
         return drive;
     }
@@ -176,7 +207,7 @@ public class BreadDrive {
         double errorRadiansBackwards = actualHeadingBackwards.minus(targetHeading);
 
 
-        if(Math.abs(errorRadiansBackwards) < errorRadians) {
+        if(Math.abs(errorRadiansBackwards) < Math.abs(errorRadians)) {
             errorRadians = errorRadiansBackwards;
         }
 

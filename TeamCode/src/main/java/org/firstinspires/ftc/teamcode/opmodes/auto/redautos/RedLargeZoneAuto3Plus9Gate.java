@@ -4,7 +4,6 @@ import com.acmerobotics.roadrunner.Pose2dDual;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
-import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus12Gate;
 import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus9Gate;
 
 

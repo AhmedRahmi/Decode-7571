@@ -29,6 +29,8 @@ public class BreadTransfer {
     double ballScore = 0;
     boolean ballDetected = false;
 
+    boolean gateOpen = false;
+
 
     double gateOpenTime = Double.NaN;
 
@@ -85,7 +87,7 @@ public class BreadTransfer {
     }
 
     public void spitOut () {
-        conveyor.rotateSpeed(-BreadConstants.MAX_TRANSFER_SPEED);
+        conveyor.rotateSpeed(-BreadConstants.MAX_TRANSFER_SPEED * 0.5);
     }
 
     public int passToShooter (double time) {
@@ -148,11 +150,25 @@ public class BreadTransfer {
 
 
     public void openGate () {
+
+        if(gateOpen) {
+            return;
+        }
+
+        gateOpen = true;
+
         leftGate.setPosition(BreadConstants.TRIGGER_OPEN);
         rightGate.setPosition(BreadConstants.TRIGGER_OPEN);
     }
 
     public void closeGate () {
+
+        if(!gateOpen) {
+            return;
+        }
+
+        gateOpen = false;
+
         leftGate.setPosition(BreadConstants.TRIGGER_CLOSE);
         rightGate.setPosition(BreadConstants.TRIGGER_CLOSE);
     }

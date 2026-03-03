@@ -321,14 +321,26 @@ public class AutoActions {
                 return true;
             }
 
+            if(!firstShot) {
+                shooterTime = currTime;
+            }
+
+            firstShot = true;
+
             if(currTime - shooterTime < 60) {
                 return true;
             }
 
-            firstShot = true;
             breadBot.transfer.spinUp();
 
-            if(!breadBot.shooter.isAtSpeed(threshold*4)) {
+
+            double fireThreshold = threshold * 4;
+
+            if(numFired == 2) {
+                fireThreshold = threshold * 1;
+            }
+
+            if(!breadBot.shooter.isAtSpeed(fireThreshold)) {
                 if(!isOut) {
                     numFired ++;
                 }
@@ -340,10 +352,7 @@ public class AutoActions {
             isOut = false;
 
 
-
-
-
-            if(currTime - shootStartTime < 1400 && numFired < 3) {
+            if(currTime - shooterTime < 1400 && numFired < 3) {
 
                 return true;
             }
@@ -533,6 +542,8 @@ public class AutoActions {
 
         boolean isOut = false;
 
+        double waitTime = 60;
+
         public ShootAllActionFar(int id) {
             this.id = id;
         }
@@ -542,6 +553,13 @@ public class AutoActions {
             this.threshold = threshold;
         }
 
+        public ShootAllActionFar(int id,double threshold, double waitTime) {
+            this.id = id;
+            this.threshold = threshold;
+
+            this.waitTime = waitTime;
+        }
+
         @Override
         public boolean run(@NonNull TelemetryPacket t) {
 
@@ -549,6 +567,7 @@ public class AutoActions {
 
 
             t.put("shooter times: ", numFired);
+            t.put("shooter startTime: ", shooterTime);
 
             if(firstTime) {
                 firstTime = false;
@@ -562,12 +581,15 @@ public class AutoActions {
                 return true;
             }
 
-            if(currTime - shooterTime < 60) {
-                return true;
+            if(!firstShot) {
+                shooterTime = currTime;
             }
 
             firstShot = true;
 
+            if(currTime - shooterTime < waitTime) {
+                return true;
+            }
 
             if(!breadBot.shooter.isAtSpeed(threshold*4)) {
                 if(!isOut) {
@@ -591,7 +613,7 @@ public class AutoActions {
             breadBot.transfer.spinUp();
 
 
-            if(currTime - shootStartTime < 2000 && numFired < 3) {
+            if((currTime - shooterTime < 2000) && numFired < 3) {
 
                 return true;
             }

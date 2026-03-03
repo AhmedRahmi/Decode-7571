@@ -35,18 +35,18 @@ public class BreadConstants {
     public static double KD_ANGULAR_POS = 0.0;
 
 
-    public static double MIN_TURN_TOWARDS_SPEED = 0.5;
+    public static double MIN_TURN_TOWARDS_SPEED = 0.15;
     public static double MAX_FORWARD_VEL = 125; // inches/sec, just a guess
     public static double MAX_LATERAL_VEL = 125; // should be same as forward bcs its one of the field axis
     public static double MAX_ANGULAR_VEL = Math.PI * 2; // we using radians/sec IG
 
 
-    public static double MAX_FORWARD_ACC = 200;
-    public static double MAX_LATERAL_ACC = 200;
+    public static double MAX_FORWARD_ACC = 250;
+    public static double MAX_LATERAL_ACC = 250;
     public static double MAX_ANGULAR_ACC = Math.PI * 5;
 
-    public static double MAX_FORWARD_DEC = -150;
-    public static double MAX_LATERAL_DEC = -150;
+    public static double MAX_FORWARD_DEC = -200;
+    public static double MAX_LATERAL_DEC = -200;
     public static double MAX_ANGULAR_DEC = -Math.PI * 5;
 
 

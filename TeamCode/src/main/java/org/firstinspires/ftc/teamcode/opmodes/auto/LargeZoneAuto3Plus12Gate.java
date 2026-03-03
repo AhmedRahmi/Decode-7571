@@ -45,7 +45,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
     Pose2d line1Pose = new Pose2d(
             BreadConstants.TILE_LEN * 0.5-2,
-            BreadConstants.TILE_LEN+6.5,
+            BreadConstants.TILE_LEN+3,
             Math.PI/2
     );
 
@@ -62,8 +62,8 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
     );
 
     Pose2d gatePose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5-2.5,
-            BreadConstants.TILE_LEN*2.5+4.5,
+            -BreadConstants.TILE_LEN * 0.5-1.5,
+            BreadConstants.TILE_LEN*2.5+4.9,
             Math.PI * 0.42
     );
 
@@ -88,7 +88,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
                 new AngularVelConstraint(MecanumDrive.PARAMS.maxAngVel)
         ));
 
-        AccelConstraint superAccel = new ProfileAccelConstraint(-35, 90);
+        AccelConstraint superAccel = new ProfileAccelConstraint(-40, 90);
 
 
 
@@ -123,7 +123,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
                 .strafeToSplineHeading(new Vector2d(shootPose.position.x - 4, shootPose.position.y), Math.PI, superSpeed, superAccel)
                 .splineTo(line2Pose.position,Math.PI/2, superSpeed);
 
-        Action getFirstLine = getLine(line2Pose, driveToFirstLine, 7.4);
+        Action getFirstLine = getLine(line2Pose, driveToFirstLine, 8.5);
 
 
         Action driveToShootFirstLine =
@@ -143,13 +143,13 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
         Action driveToGate1 = drive.actionBuilder(shootPose, poseTransform)
                 .setTangent(Math.PI * 3/4)
-                .strafeToSplineHeading(new Vector2d(shootPose.position.x-7, shootPose.position.y+9), Math.PI*5/8, superSpeed,superAccel)
+                .strafeToSplineHeading(new Vector2d(shootPose.position.x-12, shootPose.position.y+12), Math.PI*5/8, superSpeed,superAccel)
                 .splineTo(gatePose.position, gatePose.heading, superSpeed, new ProfileAccelConstraint(-40,70))
                 .build();
 
         Action getFromGate1 = new SequentialAction(new ParallelAction(
                 driveToGate1,
-                new AutoActions.SpinUpIntakeAction(0.75)
+                new AutoActions.SpinUpIntakeAction(0.95)
 
         ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(), 50),new SleepAction(1));
 
@@ -161,7 +161,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
         Action driveToGate2 = drive.actionBuilder(shootPose, poseTransform)
                 .setTangent(Math.PI * 3/4)
-                .strafeToSplineHeading(new Vector2d(shootPose.position.x-7, shootPose.position.y+9), Math.PI*5/8, superSpeed,superAccel)
+                .strafeToSplineHeading(new Vector2d(shootPose.position.x-12, shootPose.position.y+12), Math.PI*5/8, superSpeed,superAccel)
                 .splineTo(gatePose.position, gatePose.heading, superSpeed, new ProfileAccelConstraint(-40,70))
                 .build();
 
@@ -169,7 +169,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
         Action getFromGate2 = new SequentialAction(new ParallelAction(
                 driveToGate2,
 
-                new AutoActions.SpinUpIntakeAction(0.75)
+                new AutoActions.SpinUpIntakeAction(0.95)
 
         ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(),50),new SleepAction(1));
 
@@ -182,7 +182,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
         TrajectoryActionBuilder driveToSecondLine = drive.actionBuilder(shootPose, poseTransform)
                 .setTangent(Math.PI/2)
-                .splineToSplineHeading(line1Pose,Math.PI/2,superSpeed,superAccel);
+                .splineToSplineHeading(line1Pose,Math.PI/2,superSpeed);
 
         Action getSecondLine = getLine(line1Pose, driveToSecondLine,0);
 
@@ -194,7 +194,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
                                 Math.PI/2
                         ), poseTransform)
                         .setReversed(true)
-                        .splineTo(new Vector2d(shootPose.position.x, shootPose.position.y+14), -Math.PI/2, superSpeed, superAccel)
+                        .splineTo(new Vector2d(shootPose.position.x, shootPose.position.y+18), -Math.PI/2, superSpeed, superAccel)
                         .strafeToSplineHeading(shootPose.position, shootPose.heading, superSpeed, superAccel)
                         .build();
 
@@ -209,16 +209,16 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
                 fireAll(1.5),
                 getFirstLine,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
-                fireAll(1.5),
+                fireAll(1.0),
                 getFromGate1,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootGate1),
-                fireAll(1.5),
+                fireAll(1.0),
                 getFromGate2,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootGate2),
-                fireAll(1.5),
+                fireAll(1.0),
                 getSecondLine,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootSecondLine),
-                fireAll(1.5),
+                fireAll(1.0),
                 new AutoActions.OpenGateAction(),
                 new AutoActions.SpinUpIntakeAction(),
                 new SleepAction(0.05),
@@ -259,12 +259,10 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
     public Action getLine(Pose2d pose, TrajectoryActionBuilder driveTo, double extraDist) {
         return new SequentialAction(
-                new ParallelAction(new AutoActions.SpinUpIntakeAction(1),
+                new ParallelAction(new AutoActions.SpinUpIntakeAction(0.5),
                         driveTo.setTangent(Math.PI/2)
                                 .lineToY(intakeEndY + extraDist)
-                                .build()),
-                new AutoActions.StopIntakeAction(),
-                new AutoActions.StopTransferAction()
+                                .build())
         );
     }
 
@@ -275,7 +273,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.675 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.6775 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
