@@ -272,6 +272,8 @@ public class AutoActions {
         double spinUpEndTime;
         double threshold;
 
+        double beltMult = 1;
+
         boolean firstResetTime = false;
 
         double shootStartTime;
@@ -304,6 +306,12 @@ public class AutoActions {
             this.threshold = threshold;
         }
 
+        public ShootAllAction(int id,double threshold, double beltMult) {
+            this.id = id;
+            this.threshold = threshold;
+            this.beltMult = beltMult;
+        }
+
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
 
@@ -331,7 +339,7 @@ public class AutoActions {
                 return true;
             }
 
-            breadBot.transfer.spinUp();
+            breadBot.transfer.spinUp(beltMult);
 
 
             double fireThreshold = threshold * 4;

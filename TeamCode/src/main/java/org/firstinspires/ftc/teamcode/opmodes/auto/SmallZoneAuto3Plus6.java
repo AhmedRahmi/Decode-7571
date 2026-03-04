@@ -171,17 +171,17 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShoot),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(1.5),
                 getFirstLine,
-                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShootFirstLine),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(1.5),
                 getSecondLine,
-                new ParallelAction(spinUp(0.86), openGate(), backBallsUp(), driveToShootSecondLine),
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootSecondLine),
                 correctShootingPosition(),
-                fireAll(1.0),
+                fireAll(1.5),
                 gtfo
         );
 //
@@ -232,7 +232,7 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.8775 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.84 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -259,14 +259,18 @@ public abstract class SmallZoneAuto3Plus6 extends BreadAutonomous {
         );
     }
 
+
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.02),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.02),
-                new AutoActions.ShootActionTeleOp(threshold),
-                new SleepAction(0.02),
+                new AutoActions.ShootAllActionFar(1, threshold),
+                new AutoActions.StopShooterAction(),
+                new AutoActions.CloseGateAction()
+        );
+    }
+
+    public Action fireAll(double threshold, double waitTime) {
+        return new SequentialAction(
+                new AutoActions.ShootAllActionFar(1, threshold, waitTime),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

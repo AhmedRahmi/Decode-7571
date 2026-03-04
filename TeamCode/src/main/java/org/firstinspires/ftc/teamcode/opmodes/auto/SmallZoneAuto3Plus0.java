@@ -124,9 +124,9 @@ public abstract class SmallZoneAuto3Plus0 extends BreadAutonomous {
                 .build();
 
         Action fullAuto = new SequentialAction(
-                new ParallelAction(spinUp(0.86), backBallsUp(), driveToShoot),
+                new ParallelAction(spinUp(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(0.35),
+                fireAll(1.5),
                 gtfo
         );
 //

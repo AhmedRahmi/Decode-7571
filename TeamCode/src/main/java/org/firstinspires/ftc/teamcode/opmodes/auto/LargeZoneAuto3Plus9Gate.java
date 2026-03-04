@@ -61,7 +61,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
     );
 
     Pose2d gatePose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5-2.7,
+            -BreadConstants.TILE_LEN * 0.5-3.6,
             BreadConstants.TILE_LEN*2.5+4.9,
             Math.PI * 0.42
     );
@@ -151,7 +151,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
                 driveToGate1,
                 new AutoActions.SpinUpIntakeAction(0.75)
 
-        ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(), 50),new SleepAction(1));
+        ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(), 50),new SleepAction(0.75));
 
         Action driveToShootGate1 = drive.actionBuilder(gatePose, poseTransform)
                 .setReversed(true)
@@ -184,22 +184,22 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
 
         Action gtfo = drive.actionBuilder(shootPose, poseTransform)
                 .setTangent(0)
-                .lineToX(shootPose.position.x+15, superSpeed,superAccel)
+                .lineToX(shootPose.position.x+18, superSpeed,superAccel)
                 .build();
 
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
-                fireAll(1.5),
+                fireAll(1.0),
                 getFirstLine,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
-                fireAll(1.5),
+                fireAll(1.0),
                 getFromGate1,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootGate1),
-                fireAll(1.5),
+                fireAll(1.0),
                 getSecondLine,
                 correctShootingPosition(),
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootSecondLine),
-                fireAll(1.5),
+                fireAll(1.0),
                 new AutoActions.OpenGateAction(),
                 new AutoActions.SpinUpIntakeAction(),
                 new SleepAction(0.5),
@@ -288,7 +288,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
 
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.ShootAllAction(1, threshold),
+                new AutoActions.ShootAllAction(1, threshold, 0.8),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

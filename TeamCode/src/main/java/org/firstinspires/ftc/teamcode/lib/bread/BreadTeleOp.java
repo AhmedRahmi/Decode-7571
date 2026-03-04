@@ -76,7 +76,6 @@ public abstract class BreadTeleOp extends BreadOpMode {
 
 
         // actual setup stuff
-        bread.transfer.closeGate();
 
     }
 

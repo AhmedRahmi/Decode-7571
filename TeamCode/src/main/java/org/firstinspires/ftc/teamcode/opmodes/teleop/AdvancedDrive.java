@@ -25,6 +25,8 @@ public class AdvancedDrive extends BreadTeleOp {
 
         waitForStart();
 
+        bread.transfer.closeGate();
+
         while(!isStopRequested()){
 
             update();

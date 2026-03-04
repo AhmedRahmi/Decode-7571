@@ -62,7 +62,7 @@ public abstract class LargeZoneAuto3Plus12Gate extends BreadAutonomous {
     );
 
     Pose2d gatePose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5-1.5,
+            -BreadConstants.TILE_LEN * 0.5-2.7,
             BreadConstants.TILE_LEN*2.5+4.9,
             Math.PI * 0.42
     );
