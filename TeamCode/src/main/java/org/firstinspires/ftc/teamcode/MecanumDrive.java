@@ -70,7 +70,7 @@ public final class MecanumDrive {
         // drive model parameters
         public double inPerTick = 0.00198653131767;
         public double lateralInPerTick = 0.0013123439972246161;
-        public double trackWidthTicks = 8516.966220629907;
+        public double trackWidthTicks = 7134.385022545026;
 
         // feedforward parameters (in tick units)
         public double kS = 1.257; // 1.05

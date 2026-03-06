@@ -81,6 +81,9 @@ public class FlywheelFeedbackTuning extends BreadTeleOp {
             motor.setTrajectoryLimits(trajectoryTau, maxJerk, maxAcc);
             motor.setFeedback(kP, kI);
 
+
+            double voltage = bread.voltageSensor.getVoltage();
+
             bread.shooter.spinUp(targetRPS);
             bread.shooter.update();
 

@@ -66,6 +66,7 @@ public abstract class BreadTeleOp extends BreadOpMode {
         bread.drive.drive.leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
         bread.drive.drive.leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
+
         deltaTimer = new ElapsedTime();
 
         if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
