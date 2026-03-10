@@ -58,7 +58,7 @@ public class BreadBot {
                 .setDrawTagOutline(true)
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setTagLibrary(AprilTagGameDatabase.getDecodeTagLibrary())
-                .setLensIntrinsics(822.317,  822.317, 319.495, 242.502)
+//                .setLensIntrinsics(822.317,  822.317, 319.495, 242.502)
                 .build();
 
 

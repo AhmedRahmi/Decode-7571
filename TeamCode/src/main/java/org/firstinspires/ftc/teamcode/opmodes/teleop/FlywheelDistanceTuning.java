@@ -4,6 +4,8 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.ftc.LynxFirmware;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -11,7 +13,9 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadBallistics;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 
-@TeleOp @Config @Disabled
+import java.util.List;
+
+@TeleOp @Config
 public class FlywheelDistanceTuning extends BreadTeleOp {
 
     public static double FLYWHEEL_RPS = 30;
@@ -27,9 +31,15 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
         waitForStart();
 
 
+        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
+
 
         while(opModeIsActive() && !isStopRequested()) {
             double dt = getDelta();
+
+            for (LynxModule hub : allHubs) {
+                hub.clearBulkCache();
+            }
 
 
             PoseVelocity2d vel = bread.drive.drive.updatePoseEstimate();
@@ -54,7 +64,7 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
             bread.intake.stop();
             bread.transfer.closeGate();
 
-            bread.shooter.update();
+
 
             if(gamepad1.b) {
                 bread.transfer.closeGate();
@@ -64,7 +74,7 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
             } else if(gamepad1.right_trigger > 0.5) {
                 bread.transfer.openGate();
 
-                bread.shooter.spinUp(BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
+                bread.shooter.spinUp(FLYWHEEL_RPS);
 
                 if(bread.shooter.isAtSpeed()) {
 
@@ -80,9 +90,11 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
                 }
             }
 
+            bread.shooter.update();
+
             dashTelem.addData("distance", distance);
             dashTelem.addData("effective distance", bread.drive.effectiveDist);
-            dashTelem.addData("targetRPS", BreadBallistics.getFlywheelVelocityStationary(bread.drive.effectiveDist));
+            dashTelem.addData("targetRPS", FLYWHEEL_RPS);
             dashTelem.addData("error", bread.drive.lastErrorRadians * distance);
             dashTelem.update();
         }

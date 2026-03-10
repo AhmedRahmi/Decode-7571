@@ -2,8 +2,11 @@ package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Rotation2d;
+import com.acmerobotics.roadrunner.Twist2d;
 
 import org.ejml.simple.SimpleMatrix;
+import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 import java.util.Map;
@@ -202,13 +205,32 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
     private StateCovariancePair interpolate (long timestamp) {
 
-        Map.Entry<Long, StateCovariancePair> preEntry = stateCovPairMap.floorEntry(timestamp);
+        Map.Entry<Long, StateCovariancePair> beforeEntry = stateCovPairMap.floorEntry(timestamp);
+        Map.Entry<Long, StateCovariancePair> afterEntry = stateCovPairMap.ceilingEntry(timestamp);
 
-        double dt = (timestamp - Objects.requireNonNull(preEntry).getKey()) / 1e9;
+        // I think simply interpolating is fine tbh
+
+        StateCovariancePair before = beforeEntry.getValue();
+        StateCovariancePair after = afterEntry.getValue();
 
 
-        // this one is an approximation that holds well enough imo, its fine if a detection messes this up
-        SimpleMatrix resultP = preEntry.getValue().P.plus(Q.scale(dt));
+        long beforeTime = Objects.requireNonNull(beforeEntry).getKey();
+        long afterTime = Objects.requireNonNull(afterEntry).getKey();
+
+        // 0 - 1 its the lerp coeff
+        double k = (double) (timestamp - beforeTime) / (double) (afterTime - beforeTime);
+
+
+        SimpleMatrix resultX = new SimpleMatrix(new double[] {
+                before.x.get(0) + (after.x.get(0) - before.x.get(0)) * k,
+                before.x.get(1) + (after.x.get(1) - before.x.get(1)) * k,
+                before.x.get(2) + Rotation2d.fromDouble(after.x.get(2)).minus(Rotation2d.fromDouble(before.x.get(2))) * k
+        });
+
+
+
+        // this one is an approximation that holds well enough imo, idrk
+        SimpleMatrix resultP = beforeEntry.getValue().P.plus(Q.scale(dt));
 
         return new StateCovariancePair(x, resultP); // placeholder
     }

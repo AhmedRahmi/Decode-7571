@@ -272,7 +272,7 @@ public class AutoActions {
         double spinUpEndTime;
         double threshold;
 
-        double beltMult = 1;
+        double beltMult = 0.9;
 
         boolean firstResetTime = false;
 

@@ -61,7 +61,7 @@ public class BreadVision {
         this.visionPortal = new VisionPortal.Builder()
                 .setCamera(camera)
                 .addProcessors(aprilTagProcessor, artifactProcessor, dashboardProcessor)
-                .setCameraResolution(new Size(640, 480))
+                .setCameraResolution(new Size(960, 720))
                 .setStreamFormat(VisionPortal.StreamFormat.YUY2)
                 .setAutoStopLiveView(true)
                 .build();

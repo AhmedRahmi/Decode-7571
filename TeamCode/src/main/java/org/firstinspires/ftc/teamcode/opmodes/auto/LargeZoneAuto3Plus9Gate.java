@@ -61,7 +61,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
     );
 
     Pose2d gatePose = new Pose2d(
-            -BreadConstants.TILE_LEN * 0.5-3.6,
+            -BreadConstants.TILE_LEN * 0.5-2.7,
             BreadConstants.TILE_LEN*2.5+4.9,
             Math.PI * 0.42
     );
@@ -288,7 +288,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
 
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.ShootAllAction(1, threshold, 0.8),
+                new AutoActions.ShootAllAction(1, threshold, 0.7),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
