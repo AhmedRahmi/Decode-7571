@@ -81,6 +81,8 @@ public class BreadVision {
         return tagLibrary.lookupTag(id);
     }
 
+
+    // ignore these these are bum methods from a different swiveling camera design
     public void lookUp () {
         aim.setPosition(BreadConstants.CAMERA_UP);
 

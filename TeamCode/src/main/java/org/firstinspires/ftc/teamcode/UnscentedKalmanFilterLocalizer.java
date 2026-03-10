@@ -2,12 +2,13 @@ package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Twist2d;
 
 import org.ejml.simple.SimpleMatrix;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
+import java.util.Map;
 import java.util.NavigableMap;
+import java.util.Objects;
 
 
 public class UnscentedKalmanFilterLocalizer implements Localizer {
@@ -15,6 +16,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
     // credit where credit is due I do owe a lot of the ideas/implementation tricks to how pedro handles
     // propagating old measurements into the estimate to make the filter work better
+    // like literally most of it lmao, props davis baron or whoever is to be credited for that,
     // pedro's implementation in FusionLocalizer only takes a pose as a measurement, it is similar
     // to the WPILib PoseEstimator in that respect, but it is improved in that its actually properly updating K and redoing predicts
     // since I have no limelight I have to calculate the pose of the tag myself, so the
@@ -43,6 +45,16 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         AprilTagDetection get ();
     }
 
+    public class StateCovariancePair {
+        public SimpleMatrix x;
+        public SimpleMatrix P;
+
+        public StateCovariancePair(SimpleMatrix x, SimpleMatrix P) {
+            this.x = x;
+            this.P = P;
+        }
+    }
+
     public DetectionCollector detectionCollector;
 
     // some stuff
@@ -57,14 +69,13 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
     // history stuff for accounting for time delays in sensors
     // we do some projecting stuff so we dont technically have to store a lot of things
     // makes more efficient so we dont have to do full reupdates
-    private NavigableMap<Long, SimpleMatrix> uMap;
-    private SimpleMatrix lastUpdatedP;
-    private long lastUpdateTime; // remember you idiot you have to use acquisition time NOT the time you ran the update time
+    private NavigableMap<Long, StateCovariancePair> stateCovPairMap;
 
     // stored pose to compute u vector
     private Pose2d lastUpdatePose;
 
     private long lastPredictTime;
+    private long lastUpdateTime;
 
     public UnscentedKalmanFilterLocalizer (Localizer deadReckoning) {
         this.deadReckoning = deadReckoning;
@@ -147,17 +158,45 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         P = P.plus(Q.scale(deltaTimePredict)); // this is an exact integration, idk why tf it took me so long to figure that out
 
 
-        uMap.put(currTime, u);
-
+        stateCovPairMap.put(currTime, new StateCovariancePair(x, P));
 
         // UPDATE
 
         AprilTagDetection tag = detectionCollector.get();
         long updateTime = tag.frameAcquisitionNanoTime;
 
+        // fix later
+        if(!(tag.id == 20 || tag.id == 24)) {
+            // also bye bye!
+            return vel;
+        }
+
+        if(updateTime < stateCovPairMap.firstKey()) {
+            // bye bye! we dont have data so we cant do this
+            return vel;
+        }
+
+        // I apologize if ive hurt anyone, I didn't mean to I just don't want to figure out outer products
+        SimpleMatrix[] ySigmas = new SimpleMatrix[7];
+        SimpleMatrix[] zSigmas = new SimpleMatrix[7];
+
 
 
 
         return vel;
+    }
+
+
+    private StateCovariancePair interpolate (long timestamp) {
+
+        Map.Entry<Long, StateCovariancePair> preEntry = stateCovPairMap.floorEntry(timestamp);
+
+        double dt = (timestamp - Objects.requireNonNull(preEntry).getKey()) / 1e9;
+
+
+        // this one is an approximation that holds well enough imo, its fine if a detection messes this up
+        SimpleMatrix resultP = preEntry.getValue().P.plus(Q.scale(dt));
+
+        return new StateCovariancePair(x, resultP); // placeholder
     }
 }
