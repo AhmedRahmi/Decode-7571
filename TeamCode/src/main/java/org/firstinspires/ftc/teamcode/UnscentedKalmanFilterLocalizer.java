@@ -37,6 +37,11 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         public double [] Qinitial = {0.3,0.3,0.005}; // idk needs tuning
         public double [] Rinitial = {2,2,0.03};
+
+
+        public double alpha = 0.5;
+        public double kappa = 0; // (3-n) so thats zero
+        public double beta = 2;
     }
 
     public static Params PARAMS = new Params();
@@ -180,6 +185,14 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         SimpleMatrix[] ySigmas = new SimpleMatrix[7];
         SimpleMatrix[] zSigmas = new SimpleMatrix[7];
 
+        double[] stateWeights = new double[7];
+        double[] covWeights = new double[7];
+
+        double n = x.getNumElements();
+        double lambda = PARAMS.alpha * PARAMS.alpha * (n - PARAMS.kappa) - n;
+
+        stateWeights[0] = lambda / (n + lambda);
+        covWeights[0] = lambda / (n + lambda) + 1 + PARAMS.alpha * PARAMS.alpha + PARAMS.beta;
 
 
 
