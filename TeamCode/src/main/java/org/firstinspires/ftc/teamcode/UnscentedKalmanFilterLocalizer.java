@@ -217,6 +217,9 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         long beforeTime = Objects.requireNonNull(beforeEntry).getKey();
         long afterTime = Objects.requireNonNull(afterEntry).getKey();
 
+
+        double dt = (double) (timestamp - beforeTime) / 1e9;
+
         // 0 - 1 its the lerp coeff
         double k = (double) (timestamp - beforeTime) / (double) (afterTime - beforeTime);
 

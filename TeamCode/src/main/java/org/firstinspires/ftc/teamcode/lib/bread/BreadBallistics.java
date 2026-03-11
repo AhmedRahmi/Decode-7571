@@ -4,8 +4,8 @@ public class BreadBallistics {
     // cleanest code ever known to man >w<
 
     // from regression x/sqrt(bx-a) for velo
-    private static double veloB = 0.0383324;
-    private static double veloA = 1.04426;
+    private static double veloB = 0.0381942;
+    private static double veloA = 0.523098;
 
     // from regression sqrt(bx-a) for time, these are different because the flywheel isnt 100% efficient and our math isnt 100% correct
 

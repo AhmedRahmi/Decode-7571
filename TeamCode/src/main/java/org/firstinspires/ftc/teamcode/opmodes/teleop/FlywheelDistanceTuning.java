@@ -95,6 +95,7 @@ public class FlywheelDistanceTuning extends BreadTeleOp {
             dashTelem.addData("distance", distance);
             dashTelem.addData("effective distance", bread.drive.effectiveDist);
             dashTelem.addData("targetRPS", FLYWHEEL_RPS);
+            dashTelem.addData("realRPS", bread.shooter.getRPS());
             dashTelem.addData("error", bread.drive.lastErrorRadians * distance);
             dashTelem.update();
         }
