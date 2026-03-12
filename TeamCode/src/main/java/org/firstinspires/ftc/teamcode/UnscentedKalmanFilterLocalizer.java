@@ -5,9 +5,15 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Rotation2d;
 import com.acmerobotics.roadrunner.Twist2d;
 
+import org.ejml.data.DMatrixRMaj;
+import org.ejml.dense.row.factory.DecompositionFactory_DDRM;
+import org.ejml.interfaces.decomposition.CholeskyDecomposition_F64;
 import org.ejml.simple.SimpleMatrix;
+import org.firstinspires.ftc.teamcode.lib.pipelines.AprilTagDetectionPipeline;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagMetadata;
+import org.firstinspires.ftc.vision.apriltag.AprilTagPoseRaw;
 
 import java.util.Map;
 import java.util.NavigableMap;
@@ -26,7 +32,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
     // but in exchange for this I can use the UKF algorithm to accurately represent how the noise is
     // more dependant on angles and distance measurements noise than x, y and theta
 
-    // of course the rolling shutter cameras are ass for this, we will switch to arducam if our season doesnt end
+    // of course the rolling shutter cameras are ass for this, we will switch to arducam if our season doesnt end (March 15 GO ALUMINEERS AT MASS STATES)
     // then we can get measurements on the move, for now I will probably just reject bad measurements/on the move ones
 
     //========================================================================
@@ -74,6 +80,9 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
     private SimpleMatrix Q;
     private SimpleMatrix R;
 
+    // cholsky solver
+    CholeskyDecomposition_F64<DMatrixRMaj> cholsky;
+
     // history stuff for accounting for time delays in sensors
     // we do some projecting stuff so we dont technically have to store a lot of things
     // makes more efficient so we dont have to do full reupdates
@@ -102,6 +111,8 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         R = SimpleMatrix.diag(PARAMS.Rinitial);
 
         P = Q.copy();  // this isnt quite great but its alr for now
+
+        cholsky = DecompositionFactory_DDRM.chol(P.getNumRows(),true);;
 
 
         lastPredictTime = System.nanoTime();
@@ -170,11 +181,11 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         // UPDATE
 
-        AprilTagDetection tag = detectionCollector.get();
-        long updateTime = tag.frameAcquisitionNanoTime;
+        AprilTagDetection detection = detectionCollector.get();
+        long updateTime = detection.frameAcquisitionNanoTime;
 
         // fix later
-        if(!(tag.id == 20 || tag.id == 24)) {
+        if(!(detection.id == 20 || detection.id == 24)) {
             // also bye bye!
             return vel;
         }
@@ -188,14 +199,76 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         SimpleMatrix[] ySigmas = new SimpleMatrix[7];
         SimpleMatrix[] zSigmas = new SimpleMatrix[7];
 
-        double[] stateWeights = new double[7];
-        double[] covWeights = new double[7];
-
         double n = x.getNumElements();
         double lambda = PARAMS.alpha * PARAMS.alpha * (n - PARAMS.kappa) - n;
 
-        stateWeights[0] = lambda / (n + lambda);
-        covWeights[0] = lambda / (n + lambda) + 1 + PARAMS.alpha * PARAMS.alpha + PARAMS.beta;
+        double meanWeight0 = lambda / (n + lambda);
+        double covWeight0 = lambda / (n + lambda) + 1 - PARAMS.alpha * PARAMS.alpha + PARAMS.beta;
+
+        double sigmaWeight = 1 / (2 * (n + lambda));
+
+
+        // create my sigmas, means first then the outers
+        StateCovariancePair xPMeasureTime = interpolate(updateTime);
+
+        ySigmas[0] = xPMeasureTime.x;
+        zSigmas[0] = H(xPMeasureTime.x, detection);
+
+        // get the cholsky decomposition
+        cholsky.decompose(xPMeasureTime.P.getDDRM());
+        SimpleMatrix L = SimpleMatrix.wrap(cholsky.getT(null));
+
+        SimpleMatrix muZ = zSigmas[0].scale(meanWeight0);
+
+
+        for(int i = 0; i < 3; i ++) {
+            SimpleMatrix LCol = L.getColumn(i);
+
+            ySigmas[i + 1] = ySigmas[0].plus(LCol);
+            ySigmas[i + 4] = ySigmas[0].minus(LCol);
+
+            zSigmas[i + 1] = H(ySigmas[i + 1], detection);
+            zSigmas[i + 4] = H(ySigmas[i + 4], detection);
+
+            muZ = muZ
+                    .plus(zSigmas[i+1].scale(sigmaWeight))
+                    .plus(zSigmas[i+4].scale(sigmaWeight));
+        }
+
+        SimpleMatrix meanDiffZ = zSigmas[0].minus(muZ);
+        SimpleMatrix meanDiffY = ySigmas[0].minus(xPMeasureTime.x);
+
+        SimpleMatrix Pzz = meanDiffZ.mult(meanDiffZ.transpose()).scale(covWeight0);
+        SimpleMatrix Pyz = meanDiffY.mult(meanDiffZ.transpose()).scale(covWeight0);
+
+        for(int i = 1; i < 7; i ++) {
+            meanDiffZ = zSigmas[i].minus(muZ);
+            meanDiffY = ySigmas[i].minus(xPMeasureTime.x);
+
+            Pzz = meanDiffZ.mult(meanDiffZ.transpose()).scale(sigmaWeight);
+            Pyz = meanDiffY.mult(meanDiffZ.transpose()).scale(sigmaWeight);
+        }
+
+        Pzz = Pzz.plus(R);
+
+        // owie super expensive step ... ok maybe the stupid loops are more expensive
+        SimpleMatrix K = Pyz.mult(Pzz.invert());
+
+        SimpleMatrix z = prepareMeasurement(detection);
+
+        SimpleMatrix y = residual(z, muZ);
+        // x + Ky, Phat + KPzzKT
+        SimpleMatrix xAtMeasureTime = xPMeasureTime.x.plus(K.mult(y));
+        SimpleMatrix PAtMeasureTime = xPMeasureTime.P.plus(
+                K.mult(Pzz.mult(K.transpose()))
+        );
+
+
+        for(Map.Entry<Long, StateCovariancePair> xPEntry:stateCovPairMap.tailMap(updateTime).entrySet()) {
+            // todo dont burn out test ts I want some form of it on bot so we can port this john
+        }
+
+
 
 
 
@@ -236,5 +309,53 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         SimpleMatrix resultP = beforeEntry.getValue().P.plus(Q.scale(dt));
 
         return new StateCovariancePair(x, resultP); // placeholder
+    }
+
+
+    private SimpleMatrix H (SimpleMatrix z, AprilTagDetection detection) {
+        double botTheta = z.get(2);
+
+        double rotatedXOff = Math.cos(botTheta) * PARAMS.CAM_OFFSET_X - Math.sin(botTheta) * PARAMS.CAM_OFFSET_Y;
+        double rotatedYOff = Math.sin(botTheta) * PARAMS.CAM_OFFSET_X + Math.cos(botTheta) * PARAMS.CAM_OFFSET_Y;
+
+        double camX = z.get(0) - rotatedXOff;
+        double camY = z.get(1) - rotatedYOff;
+        double camTheta = botTheta + PARAMS.CAM_OFFSET_HEADING;
+
+
+        double dx = camX + detection.metadata.fieldPosition.get(0);
+        double dy = camY + detection.metadata.fieldPosition.get(1);
+
+
+
+
+        return z; // placeholder
+    }
+
+    private SimpleMatrix prepareMeasurement(AprilTagDetection detection) {
+        AprilTagPoseRaw tagRawPose = detection.rawPose;
+
+
+        // me hate the sdk matrix, me love SimpleMatrix
+        double rawP = Math.asin(-tagRawPose.R.get(1,2));
+        double rawH;
+
+        if(Math.cos(rawP) != 0) {
+            rawH = Math.atan2(tagRawPose.R.get(0, 2), tagRawPose.R.get(2, 2));
+        } else {
+            rawH = Math.atan2(tagRawPose.R.get(0, 0), tagRawPose.R.get(2, 0));
+        }
+
+
+        return new SimpleMatrix(new double[] {
+                tagRawPose.z,
+                tagRawPose.x,
+                rawH
+        });
+    }
+
+
+    private SimpleMatrix residual(SimpleMatrix z, SimpleMatrix muZ) {
+        return z; // placeholder
     }
 }

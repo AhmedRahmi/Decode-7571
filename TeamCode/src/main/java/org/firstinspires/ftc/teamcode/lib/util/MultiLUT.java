@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.lib.util;
 
 import java.util.ArrayList;
+
+
+// defunct class idrk if it works? maybe it does!
 public class MultiLUT {
 
 
