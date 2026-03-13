@@ -31,7 +31,7 @@ public class BreadConstants {
     public static double KP_FORWARD_VEL = 1.45;
     public static double KP_LATERAL_VEL = 1.5;
     public static double KP_ANGULAR_VEL = 1.3;
-    public static double KP_ANGULAR_POS = 3.5;
+    public static double KP_ANGULAR_POS = 4.5;
     public static double KD_ANGULAR_POS = 0.0;
 
 

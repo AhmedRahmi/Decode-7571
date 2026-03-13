@@ -266,6 +266,14 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         for(Map.Entry<Long, StateCovariancePair> xPEntry:stateCovPairMap.tailMap(updateTime).entrySet()) {
             // todo dont burn out test ts I want some form of it on bot so we can port this john
+            long entryTime = xPEntry.getKey();
+            double dt = (double) (entryTime - updateTime) / 1e9;
+
+
+
+
+            SimpleMatrix PUpdate = PAtMeasureTime.plus(Q.scale((dt)));
+
         }
 
 

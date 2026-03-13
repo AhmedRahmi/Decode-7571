@@ -108,12 +108,20 @@ public abstract class BreadTeleOp extends BreadOpMode {
         }
 
         Pose2d goalPose;
-        Vector2d goalOffset = BreadBallistics.getGoalOffset(pose);
+        Vector2d goalOffset;
         if (BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8 + goalOffset.x, BreadConstants.TILE_LEN * 2.8 + goalOffset.y, 0);
+            goalOffset = BreadBallistics.getGoalOffset(pose);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.95 + goalOffset.x, BreadConstants.TILE_LEN * 2.95 + goalOffset.y, 0);
         } else {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8 + goalOffset.x, -BreadConstants.TILE_LEN * 2.8 - goalOffset.y, 0);
+            goalOffset = BreadBallistics.getGoalOffset(new Pose2d(pose.position.x, -pose.position.y, -pose.heading.toDouble()));
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.95 + goalOffset.x, -BreadConstants.TILE_LEN * 2.95 - goalOffset.y, 0);
         }
+
+        dashTelem.addData("x",goalOffset.x);
+        dashTelem.addData("y",goalOffset.y);
+
+        dashTelem.addData("px",pose.position.x);
+        dashTelem.addData("py",pose.position.y);
 
 
         boolean pointAtGoal = gamepad1.x;
@@ -124,6 +132,23 @@ public abstract class BreadTeleOp extends BreadOpMode {
         double forward;
         double strafe;
         double rotate;
+
+        if(gamepad1.left_trigger > 0.05) {
+            if(BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
+                bread.drive.drive.localizer.setPose(new Pose2d(
+                        BreadConstants.TILE_LEN * -3 + 9,
+                        BreadConstants.TILE_LEN * 3 - 9,
+                        Math.PI/2
+                ));
+            } else {
+                bread.drive.drive.localizer.setPose(new Pose2d(
+                    BreadConstants.TILE_LEN * -3 + 9,
+                        BreadConstants.TILE_LEN * -3 + 9,
+                     -Math.PI/2
+                ));
+            }
+        }
+
 
         //drive -- fast, slow, reg
         if (gamepad1.a) {
@@ -264,11 +289,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
                 } else if(fire) {
 
                     // I guessed 125 in away was farthest second time, good enough
-                    if(!isRapidFiring && bread.shooter.isAtSpeed() && bread.drive.effectiveDist < 125) {
+                    if(!isRapidFiring && bread.shooter.isAtSpeed(0.95) && bread.drive.effectiveDist < 125) {
                         isRapidFiring = true;
                     }
 
-                    if(bread.shooter.isAtSpeed() || isRapidFiring) {
+                    if(bread.shooter.isAtSpeed(0.95) || isRapidFiring) {
                         bread.transfer.spinUp();
                     } else {
                         bread.transfer.stop();

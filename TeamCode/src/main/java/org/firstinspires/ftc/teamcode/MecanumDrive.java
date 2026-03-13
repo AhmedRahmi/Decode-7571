@@ -97,7 +97,7 @@ public final class MecanumDrive {
         public double headingGain = 10; // shared with turn
 
         public double axialVelGain = 1.5;
-        public double lateralVelGain = 0.0;
+        public double lateralVelGain = 0.8;
         public double headingVelGain = 0.8; // shared with turn
     }
 

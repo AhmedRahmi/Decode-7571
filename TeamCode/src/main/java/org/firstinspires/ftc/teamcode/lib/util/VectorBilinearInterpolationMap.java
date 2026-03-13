@@ -42,7 +42,7 @@ public class VectorBilinearInterpolationMap {
 
         for(int i = 0; i < xs.length-1; i ++) {
             if(x > xs[i]) {
-                tx = (x - xs[i]) / (xs[i] - xs[i+1]);
+                tx = (x - xs[i]) / (xs[i+1] - xs[i]);
                 ix = i;
             }
 
@@ -51,7 +51,7 @@ public class VectorBilinearInterpolationMap {
 
         for(int i = 0; i < ys.length-1; i ++) {
             if(y > ys[i]) {
-                ty = (y - ys[i]) / (ys[i] - ys[i+1]);
+                ty = (y - ys[i]) / (ys[i+1] - ys[i]);
                 iy = i;
             }
 
