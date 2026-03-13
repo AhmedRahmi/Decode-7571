@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.lib.bread;
 
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Vector2d;
+
+import org.firstinspires.ftc.teamcode.lib.util.VectorBilinearInterpolationMap;
+
 public class BreadBallistics {
     // cleanest code ever known to man >w<
 
@@ -11,6 +16,24 @@ public class BreadBallistics {
 
     private static double timeB = 0.0258734;
     private static double timeA = 1.41082;
+
+
+    private static VectorBilinearInterpolationMap goalPoseMap = new VectorBilinearInterpolationMap(
+            new double[] {-72,-30, 0, 30, 72},
+            new double[] {-72,-40, 0, 30, 72},
+
+            new Vector2d[][] {
+                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0)},
+                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(-2,0), new Vector2d(-5,0)},
+                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(-1,0), new Vector2d(-5,0)},
+                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(-5,0)},
+                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0)},
+            }
+    );
+
+    public static Vector2d getGoalOffset (Pose2d botPose) {
+        return goalPoseMap.compute(botPose.position.x, botPose.position.y);
+    }
 
     public static double getFlywheelVelocityStationary (double distance) {
         if(distance < 70) distance = 70;

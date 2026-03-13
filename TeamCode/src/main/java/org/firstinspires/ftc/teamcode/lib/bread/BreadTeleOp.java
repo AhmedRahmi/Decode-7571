@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -107,10 +108,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
         }
 
         Pose2d goalPose;
+        Vector2d goalOffset = BreadBallistics.getGoalOffset(pose);
         if (BreadGlobal.alliance == BreadGlobal.Alliance.BLUE_ALLIANCE) {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8, BreadConstants.TILE_LEN * 2.8, 0);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8 + goalOffset.x, BreadConstants.TILE_LEN * 2.8 + goalOffset.y, 0);
         } else {
-            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8, -BreadConstants.TILE_LEN * 2.8, 0);
+            goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.8 + goalOffset.x, -BreadConstants.TILE_LEN * 2.8 - goalOffset.y, 0);
         }
 
 
