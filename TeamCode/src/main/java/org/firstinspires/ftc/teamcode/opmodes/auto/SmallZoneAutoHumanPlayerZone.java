@@ -43,7 +43,7 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
 
 
 
-    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.5 - shootLocation.y, BreadConstants.TILE_LEN * 2.6 - shootLocation.x) + Math.PI;
+    double shootAngle = Math.atan2(BreadConstants.TILE_LEN * 2.6 - shootLocation.y, BreadConstants.TILE_LEN * 2.6 - shootLocation.x) + Math.PI;
 
     Pose2d shootPose = new Pose2d(
             shootLocation,
@@ -64,6 +64,12 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
 
     Pose2d line3Pose = new Pose2d(
             -BreadConstants.TILE_LEN * 1.5 - 2,
+            BreadConstants.TILE_LEN+2,
+            Math.PI/2
+    );
+
+    Pose2d humanPlayerZone = new Pose2d(
+            -BreadConstants.TILE_LEN * 2.5 + 5,
             BreadConstants.TILE_LEN+2,
             Math.PI/2
     );
@@ -132,6 +138,8 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
         Action getFirstLine = getLine(line3Pose, driveToFirstLine);
 
 
+
+
         Action driveToShootFirstLine =
                 drive.actionBuilder(new Pose2d(
                                 line3Pose.position.x,
@@ -142,6 +150,61 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
                         .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
                         .build();
 
+        Action driveToHPZ = drive.actionBuilder(shootPose,poseTransform)
+                .setTangent(Math.PI/4)
+                .splineToSplineHeading(humanPlayerZone,Math.PI/2)
+                .build();
+
+        Action getHPZ = getLine(humanPlayerZone, driveToHPZ);
+
+        Action strafeHPZ = new ParallelAction(
+                new AutoActions.SpinUpIntakeAction(),
+                drive.actionBuilder(new Pose2d(
+                        humanPlayerZone.position.x,
+                        intakeEndY,
+                        Math.PI/2
+                ), poseTransform)
+                        .strafeToLinearHeading(new Vector2d(humanPlayerZone.position.x-6,
+                                intakeEndY), Math.PI/2 + 0.1, superSpeed, superAccel)
+                        .build()
+        );
+
+        Action driveToShootHPZ =
+                drive.actionBuilder(new Pose2d(
+                                humanPlayerZone.position.x-6,
+                                intakeEndY,
+                                Math.PI/2 + 0.1
+                        ),poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .build();
+
+        Action driveToHPZ2 = drive.actionBuilder(shootPose,poseTransform)
+                .setTangent(Math.PI/4)
+                .splineToSplineHeading(new Pose2d(
+                        humanPlayerZone.position.x-6,
+                        intakeEndY,
+                        Math.PI/2
+                ),Math.PI/2)
+                .build();
+
+        Action getHPZ2 = getLine(new Pose2d(
+                humanPlayerZone.position.x-6,
+                intakeEndY,
+                Math.PI/2
+        ), driveToHPZ);
+
+        Action driveToShootHPZ2 =
+                drive.actionBuilder(new Pose2d(
+                                humanPlayerZone.position.x-6,
+                                intakeEndY,
+                                Math.PI/2
+                        ),poseTransform)
+                        .setTangent(-Math.PI/2)
+                        .splineToSplineHeading(shootPose, -Math.PI * 3/4, superSpeed, superAccel)
+                        .build();
+
+
         Action gtfo = drive.actionBuilder(shootPose,poseTransform)
                 .setTangent(Math.PI/4)
                 .lineToY(shootPose.position.y+10, superSpeed,superAccel)
@@ -150,11 +213,20 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
         Action fullAuto = new SequentialAction(
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShoot),
                 correctShootingPosition(),
-                fireAll(1.5),
+                fireAll(1.0),
                 getFirstLine,
                 new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootFirstLine),
                 correctShootingPosition(),
-                fireAll(1.5),
+                fireAll(1.0),
+                getHPZ,
+                strafeHPZ,
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootHPZ),
+                correctShootingPosition(),
+                fireAll(1.0),
+                getHPZ2,
+                new ParallelAction(spinUp(), openGate(), backBallsUp(), driveToShootHPZ2),
+                correctShootingPosition(),
+                fireAll(1.0),
                 gtfo
         );
 //
@@ -196,7 +268,7 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
 
     public Action spinUp () {
         return new ParallelAction(
-                new AutoActions.SpinUpShooterAction(0.8775 * BreadConstants.SHOOTER_VELOCITY)
+                new AutoActions.SpinUpShooterAction(0.82 * BreadConstants.SHOOTER_VELOCITY)
 //                new AutoActions.BackTransferAction()
         );
     }
@@ -218,7 +290,7 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
 
     public Action fireAll(double threshold) {
         return new SequentialAction(
-                new AutoActions.ShootAllActionFar(1, threshold),
+                new AutoActions.ShootAllAction(1, threshold,0.3),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );
@@ -226,7 +298,7 @@ public abstract class SmallZoneAutoHumanPlayerZone extends BreadAutonomous {
 
     public Action fireAll(double threshold, double waitTime) {
         return new SequentialAction(
-                new AutoActions.ShootAllActionFar(1, threshold, waitTime),
+                new AutoActions.ShootAllAction(1, threshold,0.3),
                 new AutoActions.StopShooterAction(),
                 new AutoActions.CloseGateAction()
         );

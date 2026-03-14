@@ -10,6 +10,10 @@ import org.ejml.data.DMatrixRMaj;
 import org.ejml.dense.row.factory.DecompositionFactory_DDRM;
 import org.ejml.interfaces.decomposition.CholeskyDecomposition_F64;
 import org.ejml.simple.SimpleMatrix;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
+import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 import org.firstinspires.ftc.teamcode.lib.pipelines.AprilTagDetectionPipeline;
 import org.firstinspires.ftc.teamcode.lib.util.MathUtils;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -355,6 +359,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
     private SimpleMatrix H (SimpleMatrix z, AprilTagDetection detection) {
         double botTheta = z.get(2);
+        Orientation tagOrientation = detection.metadata.fieldOrientation.toOrientation(AxesReference.EXTRINSIC, AxesOrder.XYZ, AngleUnit.RADIANS);
 
         double rotatedXOff = Math.cos(botTheta) * PARAMS.CAM_OFFSET_X - Math.sin(botTheta) * PARAMS.CAM_OFFSET_Y;
         double rotatedYOff = Math.sin(botTheta) * PARAMS.CAM_OFFSET_X + Math.cos(botTheta) * PARAMS.CAM_OFFSET_Y;
@@ -371,10 +376,13 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         double rawZ  = Math.cos(-locationRotAngle) * dx - Math.sin(-locationRotAngle) * dy;
         double rawX = Math.sin(-locationRotAngle) * dx + Math.cos(-locationRotAngle) * dy;
 
-//        double detectionRotation =
+        double detectionRotation = Rotation2d.fromDouble(tagOrientation.thirdAngle).minus(Rotation2d.fromDouble(camTheta));
 
-
-        return z; // placeholder
+        return new SimpleMatrix(new double[] {
+                rawZ,
+                -rawX,
+                detectionRotation + Math.PI/2
+        }); // placeholder
     }
 
     private SimpleMatrix prepareMeasurement(AprilTagDetection detection) {

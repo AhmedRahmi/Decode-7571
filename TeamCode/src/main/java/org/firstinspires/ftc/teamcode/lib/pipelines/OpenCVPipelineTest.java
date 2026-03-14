@@ -19,6 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.Quaternion;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.Drawing;
+import org.firstinspires.ftc.teamcode.Localizer;
+import org.firstinspires.ftc.teamcode.UnscentedKalmanFilterLocalizer;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadVision;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -49,6 +51,8 @@ public class OpenCVPipelineTest extends BreadTeleOp {
         setup();
 
         MultipleTelemetry dashTelem = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        Localizer kalmanFilter = new UnscentedKalmanFilterLocalizer(bread.drive.drive.localizer);
 
         waitForStart();
 
@@ -121,7 +125,7 @@ public class OpenCVPipelineTest extends BreadTeleOp {
 
 
                 double CAM_YAW_OFFSET = Math.PI;
-                double CAM_X_OFFSET = -9; // TODO: correct the math!
+                double CAM_X_OFFSET = 9; // TODO: correct the math!
                 double CAM_Y_OFFSET = 0;
 
 
