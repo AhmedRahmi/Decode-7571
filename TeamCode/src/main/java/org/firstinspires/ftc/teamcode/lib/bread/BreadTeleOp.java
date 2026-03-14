@@ -117,11 +117,11 @@ public abstract class BreadTeleOp extends BreadOpMode {
             goalPose = new Pose2d(BreadConstants.TILE_LEN * 2.95 + goalOffset.x, -BreadConstants.TILE_LEN * 2.95 - goalOffset.y, 0);
         }
 
-        dashTelem.addData("x",goalOffset.x);
-        dashTelem.addData("y",goalOffset.y);
-
-        dashTelem.addData("px",pose.position.x);
-        dashTelem.addData("py",pose.position.y);
+//        dashTelem.addData("x",goalOffset.x);
+//        dashTelem.addData("y",goalOffset.y);
+//
+//        dashTelem.addData("px",pose.position.x);
+//        dashTelem.addData("py",pose.position.y);
 
 
         boolean pointAtGoal = gamepad1.x;

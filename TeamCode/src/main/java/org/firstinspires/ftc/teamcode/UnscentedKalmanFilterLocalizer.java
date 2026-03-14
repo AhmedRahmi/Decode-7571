@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Rotation2d;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
 
-
+@Config
 public class UnscentedKalmanFilterLocalizer implements Localizer {
     // TODO: write explanaition readme in postseason, move this yapsesh
 
@@ -37,7 +38,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
     //========================================================================
 
-    // extraneous params, for now just camera position stuff
+    // extraneous params, for now just camera position stuff, Q,R and sigma point parameters
     public static class Params {
         public double CAM_OFFSET_HEADING = Math.PI;
         public double CAM_OFFSET_X = -9;
@@ -50,7 +51,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         public double alpha = 0.5;
         public double kappa = 0; // (3-n) so thats zero
-        public double beta = 2;
+        public double beta = 2; // uhh shit 2 for now but like this problem is defo non gausian so mean needs more weight
     }
 
     public static Params PARAMS = new Params();
@@ -110,7 +111,7 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         Q = SimpleMatrix.diag(PARAMS.Qinitial);
         R = SimpleMatrix.diag(PARAMS.Rinitial);
 
-        P = Q.copy();  // this isnt quite great but its alr for now
+        P = Q.copy();  // this isnt quite right I dont think but its alr for now
 
         cholsky = DecompositionFactory_DDRM.chol(P.getNumRows(),true);;
 
@@ -143,6 +144,8 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         // I have no fkn clue about any situation where I could reset
         // position of the bot and somehow have a covariance to my uncertainty
+        // ok lie maybe I do those goofballs are probably inaccurate resetting auto
+        // /resetting gyro at auto start, but I don't wanna use ts in auto
         P = SimpleMatrix.diag(variances);
     }
 
@@ -258,29 +261,59 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
         SimpleMatrix y = residual(z, muZ);
         // x + Ky, Phat + KPzzKT
-        SimpleMatrix xAtMeasureTime = xPMeasureTime.x.plus(K.mult(y));
-        SimpleMatrix PAtMeasureTime = xPMeasureTime.P.plus(
+        SimpleMatrix xUpdate = xPMeasureTime.x.plus(K.mult(y));
+        SimpleMatrix PUpdate = xPMeasureTime.P.plus(
                 K.mult(Pzz.mult(K.transpose()))
         );
 
 
+        Pose2d measureEstPose = matToPose2d(xPMeasureTime.x);
+        Pose2d measureUpdPose = matToPose2d(xUpdate);
+
         for(Map.Entry<Long, StateCovariancePair> xPEntry:stateCovPairMap.tailMap(updateTime).entrySet()) {
-            // todo dont burn out test ts I want some form of it on bot so we can port this john
             long entryTime = xPEntry.getKey();
+            StateCovariancePair xPCurr = xPEntry.getValue();
+
             double dt = (double) (entryTime - updateTime) / 1e9;
 
+            Pose2d currPose = matToPose2d(xPCurr.x);
 
 
+            Twist2d odoTwist = currPose.minus(measureEstPose);
 
-            SimpleMatrix PUpdate = PAtMeasureTime.plus(Q.scale((dt)));
+            SimpleMatrix xPropogate = pose2dToMat(measureUpdPose.plus(odoTwist));
+            SimpleMatrix PPropogate = PUpdate.plus(Q.scale((dt)));
 
+            stateCovPairMap.put(entryTime, new StateCovariancePair(xPropogate, PPropogate));
         }
 
 
+        StateCovariancePair xP = stateCovPairMap.lastEntry().getValue();
 
+        x = xP.x;
+        P = xP.P;
 
 
         return vel;
+    }
+
+
+    private Pose2d matToPose2d (SimpleMatrix x) {
+        return new Pose2d(
+                x.get(0),
+                x.get(1),
+                x.get(2)
+        );
+    }
+
+    private SimpleMatrix pose2dToMat (Pose2d pose) {
+        return new SimpleMatrix(
+                new double[] {
+                       pose.position.x,
+                       pose.position.y,
+                       pose.heading.toDouble()
+                }
+        );
     }
 
 
@@ -334,7 +367,11 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
         double dx = camX + detection.metadata.fieldPosition.get(0);
         double dy = camY + detection.metadata.fieldPosition.get(1);
 
+        double locationRotAngle = camTheta + Math.PI;
+        double rawZ  = Math.cos(-locationRotAngle) * dx - Math.sin(-locationRotAngle) * dy;
+        double rawX = Math.sin(-locationRotAngle) * dx + Math.cos(-locationRotAngle) * dy;
 
+//        double detectionRotation =
 
 
         return z; // placeholder
@@ -364,6 +401,6 @@ public class UnscentedKalmanFilterLocalizer implements Localizer {
 
 
     private SimpleMatrix residual(SimpleMatrix z, SimpleMatrix muZ) {
-        return z; // placeholder
+        return z.minus(muZ); // placeholder, not correct you need angle wrap
     }
 }
