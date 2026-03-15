@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadOpMode;
 import org.firstinspires.ftc.teamcode.lib.util.Imu;
 
 
-@TeleOp(name="AdvancedDrive", group="Comp")
+@TeleOp(name="AdvancedDrive", group="A Comp TeleOp")
 
 public class AdvancedDrive extends BreadTeleOp {
 

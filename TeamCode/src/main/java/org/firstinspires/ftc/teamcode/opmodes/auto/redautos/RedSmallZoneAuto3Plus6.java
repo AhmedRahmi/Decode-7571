@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
 import org.firstinspires.ftc.teamcode.opmodes.auto.SmallZoneAuto3Plus6;
 
 
-@Autonomous(name="RED | small zone 3+6", group="Comp Red Autos", preselectTeleOp = "AdvancedDrive")
+@Autonomous(name="RED | small zone 3+6", group="Small Zone Comp Red Autos", preselectTeleOp = "AdvancedDrive")
 public class RedSmallZoneAuto3Plus6 extends SmallZoneAuto3Plus6 {
     @Override
     public void runOpMode() {

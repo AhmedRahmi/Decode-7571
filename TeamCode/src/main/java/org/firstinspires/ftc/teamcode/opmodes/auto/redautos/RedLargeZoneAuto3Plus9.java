@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus6;
 import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus9;
 
 
-@Autonomous(name="RED | large zone 3+9", group="Comp Red Autos", preselectTeleOp = "AdvancedDrive")
+@Autonomous(name="RED | large zone 3+9", group="Large Zone Comp Red Autos", preselectTeleOp = "AdvancedDrive")
 public class RedLargeZoneAuto3Plus9 extends LargeZoneAuto3Plus9 {
     @Override
     public void runOpMode() {

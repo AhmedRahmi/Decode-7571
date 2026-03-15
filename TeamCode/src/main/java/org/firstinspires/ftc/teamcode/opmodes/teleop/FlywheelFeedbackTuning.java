@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadConstants;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 import org.firstinspires.ftc.teamcode.lib.motion.PIDFMotor;
 
-@TeleOp @Config
+@TeleOp @Config @Disabled
 public class FlywheelFeedbackTuning extends BreadTeleOp {
 
     public static double Q = 50;

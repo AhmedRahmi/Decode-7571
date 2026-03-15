@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.opmodes.auto.SmallZoneAuto3Plus9Gate;
 import org.firstinspires.ftc.teamcode.opmodes.auto.SmallZoneAutoHumanPlayerZone;
 
 
-@Autonomous(name="RED | small zone 3+9 HPZ", group="Comp Red Autos", preselectTeleOp = "AdvancedDrive")
+@Autonomous(name="RED | small zone 3+9 HPZ", group="Small Zone Comp Red Autos", preselectTeleOp = "AdvancedDrive")
 public class RedSmallZoneAutoHumanPlayerZone extends SmallZoneAutoHumanPlayerZone {
     @Override
     public void runOpMode() {

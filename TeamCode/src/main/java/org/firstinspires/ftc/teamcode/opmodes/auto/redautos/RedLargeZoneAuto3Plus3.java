@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.lib.bread.BreadGlobal;
 import org.firstinspires.ftc.teamcode.opmodes.auto.LargeZoneAuto3Plus3;
 
-@Autonomous(name="RED | large zone 3+3", group="Comp Red Autos", preselectTeleOp = "AdvancedDrive")
+@Autonomous(name="RED | large zone 3+3", group="Large Zone Comp Red Autos", preselectTeleOp = "AdvancedDrive")
 public class RedLargeZoneAuto3Plus3 extends LargeZoneAuto3Plus3 {
     @Override
     public void runOpMode() {

@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.lib.bread.BreadTeleOp;
 
 import java.util.List;
 
-@TeleOp @Config
+@TeleOp @Config @Disabled
 public class FlywheelDistanceTuning extends BreadTeleOp {
 
     public static double FLYWHEEL_RPS = 30;
