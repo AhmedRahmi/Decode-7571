@@ -151,7 +151,7 @@ public abstract class LargeZoneAuto3Plus9Gate extends BreadAutonomous {
                 driveToGate1,
                 new AutoActions.SpinUpIntakeAction(1.35)
 
-        ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(), 50),new SleepAction(0.75));
+        ),drive.new CorrectionAction(poseTransform.map(Pose2dDual.constant(gatePose,3)).value(), 50),new SleepAction(1.45));
 
         Action driveToShootGate1 = drive.actionBuilder(gatePose, poseTransform)
                 .setReversed(true)

@@ -23,7 +23,7 @@ public class BreadBallistics {
             new double[] {-72,-40, 0, 30, 72},
 
             new Vector2d[][] {
-                    {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0)},
+                    {new Vector2d(0,0), new Vector2d(1,1), new Vector2d(2,2), new Vector2d(1,2), new Vector2d(0,0)},
                     {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0)},
                     {new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0), new Vector2d(0,0)},
                     {new Vector2d(-3,0), new Vector2d(-3,0), new Vector2d(-3,0), new Vector2d(-1,0), new Vector2d(0,0)},
